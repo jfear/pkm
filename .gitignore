@@ -4,6 +4,7 @@
 *~
 
 # Local-only scratch and privacy quarantine — never commit
+.agent-work/
 local/
 private/
 drafts-*.md

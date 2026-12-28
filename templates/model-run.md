@@ -4,12 +4,31 @@ tags: [running-log]
 updated: YYYY-MM-DD
 ---
 
-# Model run: <topic short name>
+# Model run: <run-id> — <model alias>
 
-- Model: <provider/model-id>
+- Model: `<served-model-id>` (local inference host)
 - Date: YYYY-MM-DD
-- Prompt file: `prompts/<name>.md` (kept beside runs for reproducibility)
-- Sibling runs: <wikilinks to the other runs of this prompt>
+- Prompt file: `prompt.md` in this run directory, given verbatim in a fresh
+  context
+- Raw transcript sha256: `<sha256 of the pre-format transcript>`
+
+## Run mechanics
+
+Not part of the answer; recorded because it affects interpretation.
+
+  | Item             | Value                                                         |
+  | ---              | ---                                                           |
+  | Sampling         | `temperature: X`, `max_tokens: N`, non-streaming              |
+  | Server reasoning | enabled / disabled, `reasoning-effort: high` (server default) |
+  | Tokens           | prompt N · completion N (reasoning N)                         |
+  | Finish reason    | `stop` / `length`                                             |
+  | Trimming         | none — full assistant body below                              |
+
+The transcript is verbatim except for `panache format` whitespace (table
+padding, rule length, rewrapping); the sha256 above is of the pre-format
+original. An empty answer (`finish_reason: length`, `content: ""`) means the
+model spent the whole budget on hidden reasoning — raise `max_tokens` and re-run
+instead of accepting it.
 
 ## Prompt
 
@@ -17,9 +36,9 @@ updated: YYYY-MM-DD
 
 ## Raw output
 
-<verbatim model output; trim only boilerplate preambles, note any trimming>
+<the assistant message body, unedited>
 
 ## Assessment
 
-<How this run compares to siblings: unique claims, supported claims,
-confabulations spotted. Feeds the synthesis note, not the vault directly.>
+Deferred: in a round-robin run, critique happens only in `verify.md`. A
+standalone run (no siblings) may fill this in here instead.

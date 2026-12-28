@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [moc]
-updated: 2026-01-03
+updated: 2026-12-28
 ---
 
 # Index — Map of Content
@@ -18,7 +18,8 @@ updated: 2026-01-03
 
 ## Working projects
 
-Nothing yet — active questions live under `projects/`.
+- [[session-core-app]] — Rust app architecture: one session core, GUI/CLI/agent
+  clients (round-robin run done; open spikes in `verify.md`)
 
 ## Seedling areas
 
