@@ -44,13 +44,14 @@ updated: 2026-12-28
   ([[dioxus-react-like-rust-ui]]) — at that point consider whether a plain
   browser + local server serving the same JSON-RPC is simpler still.
 - Framework choice is survivable only if the GUI is one thin crate over the
-  protocol; enforced by [[session-core-architecture]].
+  protocol; enforced by the session-core architecture.
 
 ## Related
 
-- [[session-core-app]] — the project making this call
-- [[daemon-core-many-clients-pattern]] — why the GUI is "just a client"
-- [[session-core-event-log-replay]] — the push mechanism the GUI consumes
+- [[egui-immediate-mode-rust-gui]] — lowest-friction render plane for a
+  daemon-pushed client
+- [[iced-elm-rust-gui]] — subscription-driven alternative with built-in async
+- [[tauri-rust-webview-framework]] — JS-ecosystem path and its IPC tax
 
 ## References
 

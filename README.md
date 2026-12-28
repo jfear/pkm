@@ -16,9 +16,9 @@ pkm/
 ├── index.md      # top-level Map of Content — start here
 ├── notes/        # atomic thinking notes (flat, the bulk of the vault)
 ├── sources/      # literature notes: one file per article/repo/paper
-├── projects/     # time-bound questions, one dir each (runs/ inside)
+├── projects/     # time-bound questions, one dir each (synthesis docs)
 ├── inbox/        # raw captures, processed to zero
-├── templates/    # note / source / project / model-run
+├── templates/    # note / source / project
 └── docs/         # conventions, tags vocabulary, privacy rules
 ```
 

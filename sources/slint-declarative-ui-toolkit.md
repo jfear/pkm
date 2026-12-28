@@ -52,7 +52,8 @@ updated: 2026-12-28
   offers natively, with more plumbing; see [[rust-gui-framework-tradeoffs]].
 - Licensing: free GPLv3 for an open-source app is clean ("your own files can
   stay MIT"), but the GPL copyleft on the binary is a real consideration where
-  egui/iced are MIT — decide before adoption, not after ([[session-core-app]]).
+  egui/iced are MIT — decide before adoption, not after, for the session-core
+  app.
 
 ## References
 

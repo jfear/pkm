@@ -47,9 +47,9 @@ updated: 2026-12-28
 
 ## My take (my claims, linked to my notes)
 
-- For [[daemon-core-many-clients-pattern]] GUIs this is the lowest-friction
-  native option: push events drain a channel at the top of `ui()`, then repaint
-  — no framework-level state machine to fight (see [[session-core-app]] design
+- For daemon-core, many-client GUIs this is the lowest-friction native option:
+  push events drain a channel at the top of `ui()`, then repaint — no
+  framework-level state machine to fight (see the session-core app design
   notes).
 - The performance contract is explicit: you cull to viewport, you batch shapes,
   and past ~tens of thousands of primitives you escalate to a `PaintCallback`

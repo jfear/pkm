@@ -18,7 +18,7 @@ updated: 2026-01-03
   | `tooling` | Software, editors, CLIs, LSPs |
   | `neovim` | Neovim-specific |
   | `research` | Synthesis of external sources (has References) |
-  | `running-log` | Append-only chronology (model runs, experiments) |
+  | `running-log` | Append-only chronology (experiments, logs) |
 
 Rules:
 

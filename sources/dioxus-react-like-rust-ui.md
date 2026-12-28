@@ -41,7 +41,7 @@ updated: 2026-12-28
 
 ## My take (my claims, linked to my notes)
 
-- Two honest futures for Dioxus in [[session-core-app]]: either the webview
+- Two honest futures for Dioxus in the session-core app: either the webview
   renderer (accept the JS tax that Tauri also imposes —
   [[tauri-rust-webview-framework]] — for a React-like authoring model), or bet
   the app's GUI layer on an alpha renderer. Both fail the "cleanest way to draw

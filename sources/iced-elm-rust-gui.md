@@ -43,16 +43,16 @@ updated: 2026-12-28
 
 ## My take (my claims, linked to my notes)
 
-- For [[daemon-core-many-clients-pattern]], iced's control-plane ergonomics beat
-  egui: a session socket is literally `Subscription::run` and progress is just
-  another `Message`. The [[session-core-app]] decision turned on the *render
+- For a daemon-core, many-clients architecture, iced's control-plane ergonomics
+  beat egui: a session socket is literally `Subscription::run` and progress is
+  just another `Message`. The session-core app decision turned on the *render
   plane* instead, where egui's immediate-mode canvas is more direct.
 - The mesh-cache path is the serious answer to "thousands of objects": one
   batched vertex pass per frame, no per-interval widget `Tree` (widget-per-
   object is the documented anti-pattern of any retained toolkit).
 - Strategic risk is real: single lead author + breaking releases (0.12→0.13→
   0.14 all breaking, 0.15 again) means the GUI layer must be a thin, replace-
-  able crate — which [[session-core-architecture]] enforces anyway.
+  able crate — which the session-core architecture enforces anyway.
 
 ## References
 

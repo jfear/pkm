@@ -30,7 +30,7 @@ principle of associative ontologies over hierarchical taxonomies
        │ cited by
        ▼
  ┌───────────────┐
- │ projects/<t>/ │  expiring questions; runs/ holds raw model outputs
+ │ projects/<t>/ │  expiring questions; synthesis docs live here
  └───────────────┘
 ```
 

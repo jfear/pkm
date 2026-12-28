@@ -18,8 +18,7 @@ updated: 2026-12-28
 
 ## Working projects
 
-- [[session-core-app]] — Rust app architecture: one session core, GUI/CLI/agent
-  clients (round-robin run done; open spikes in `verify.md`)
+None active yet.
 
 ## Seedling areas
 

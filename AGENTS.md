@@ -11,7 +11,6 @@ ripgrep. Content is mostly research on problems the owner is thinking through.
   each)
 - A time-bound question being worked → `projects/<topic>/` (one dir per project)
 - Raw, unprocessed capture → `inbox/` (process to zero; never link from here)
-- Raw outputs of a single model run → `projects/<topic>/runs/`
 
 Everything topical is organized by **MOC notes** (Maps of Content), not folders.
 `index.md` is the top-level MOC. When you add a note, link it from the relevant
@@ -20,7 +19,8 @@ MOC or create one if none fits.
 ## Naming and links
 
 - Filenames: `kebab-case-slug.md`, **unique vault-wide** (markdown-oxide errors
-  on duplicate note names). No dates in note filenames; dates live in git.
+  on duplicate note names; hidden tool dirs `.agents/` and `.agent-work/` are
+  not vault notes). No dates in note filenames; dates live in git.
 - Links: bare wikilinks `[[kebab-slug]]`, aliases `[[kebab-slug|display]]`,
   headings `[[kebab-slug#section]]`. Never relative paths, never HTML `<a>`.
 - Backlinks are the LSP's `references`; do not maintain manual backlink lists.
@@ -60,8 +60,9 @@ folders to reflect maturity. Do not invent tags — add new ones to
 markdown-oxide provides **no formatting** (verified v0.25.12: no formatting
 provider, no code actions) — it is navigation/completion/diagnostics only. The
 formatter is **panache**: `panache format <file>` after editing (in neovim,
-conform runs it on save). Agents: run `panache fmt` on markdown files you touch;
-its global config controls wrapping — do not fight it by hand.
+conform runs it on save). Agents: run `panache format` and `panache lint` on
+markdown files you touch; its global config controls wrapping — do not fight it
+by hand.
 
 ## Privacy (public repo — hard rules)
 
@@ -81,19 +82,34 @@ internals) must be genericized to role names.
 
 Newly generated content gets a second-opinion pass before commit (a different
 agent or model): verify links resolve, citations support claims, privacy rules
-hold, and the note is atomic. Record the reviewer in the commit message
-(`reviewed-by: <model>`).
+hold, and the note is atomic. Agent-authored commits end with `agent: <model>`;
+if reviewed, also add `reviewed-by: <model>`.
 
 The workflow lives in project skills: `.agents/skills/pkm-note-author` (write
 path) and `.agents/skills/pkm-note-review` (gate). Panache lint runs clean on
 committed files; `undefined-references` is ignored vault-wide because
 `[[wikilinks]]` are the house syntax, not citations.
 
-## Multi-model research runs
+## Multi-model research runs (five-phase lifecycle)
 
-For hard topics, run one prompt across several models (homelab runs one large or
-two small models at a time; the owner switches models between runs). The full
-lifecycle — proposal → frozen prompt → per-model results → `verify.md` synthesis
-— is an artifact flow; raw outputs use `templates/model-run.md`
-under `projects/<topic>/runs/<run-id>/results/`, and the synthesis graduates
-durable insight into `notes/` citing runs by wikilink.
+For hard topics: explore the problem, freeze it into one self-contained prompt,
+run that prompt across several models in fresh sessions (homelab serves one
+large or two small models at a time; the owner swaps models between sessions),
+then summarize with verification and archive the artifacts. One skill per phase;
+**the run directory is the state** — no checklists:
+
+  | Phase       | Skill           | Produces                                                                                |
+  | ---         | ---             | ---                                                                                     |
+  | 1 Explore   | `pkm-explore`   | `.agent-work/<run-id>/problem.md` (interrogated problem statement)                      |
+  | 2 Prompt    | `pkm-prompt`    | `prompt.md` — frozen once approved; a changed question is a new run                     |
+  | 3 Loop      | `pkm-loop`      | `answers/<YYYY-MM-DD>-<model-slug>.md`, one per model session                           |
+  | 4 Summarize | `pkm-summarize` | `summary.md` — agreements, disagreements, spot-checked citations, coherent final answer |
+  | 5 Archive   | `pkm-archive`   | synthesis in `projects/<topic>/`, graduated `notes/`, MOC updates                       |
+
+- `<run-id>` is `YYYY-MM-DD-<kebab-slug>` (date the run opened). The run
+  directory lives in untracked `.agent-work/` scratch.
+- **Only Archive writes tracked files.** The prompt, raw model answers, and
+  draft summary are working artifacts and are deliberately not kept in git;
+  model names may be attributed inline in the synthesis (public names only).
+- Archive ends with the `pkm-note-review` gate; graduated notes follow
+  `pkm-note-author`.

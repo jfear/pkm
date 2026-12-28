@@ -40,7 +40,7 @@ updated: 2026-12-28
 ## My take (my claims, linked to my notes)
 
 - Webviews can't open Unix sockets: every byte from the session daemon crosses
-  Rust→IPC→JS, so [[session-core-app]]'s event stream gets serialized twice.
+  Rust→IPC→JS, so the session-core app's event stream gets serialized twice.
   Manageable with raw-byte channels + client-side culling, but it is pure
   overhead a native renderer doesn't pay.
 - The decisive quote from the source audit: Tauri provides **no

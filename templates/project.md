@@ -15,13 +15,23 @@ updated: YYYY-MM-DD
 ## Current answer
 
 <Best current thinking, linked from notes/. This section is the deliverable —
-update it as evidence moves it.>
+update it as evidence moves it. Sourced claims need an inline footnote reference
+like this[^1].>
 
 ## Evidence & runs
 
-- One link per model run note in `runs/` (replace this line with wikilinks)
+- Link the synthesis doc(s) in this directory (replace this line with wikilinks)
 - Links to the external `sources/` notes relied on
 
 ## Done when
 
 - [ ] <observable condition>
+
+## Related
+
+- `[[example-link-style]]` — replace with real wikilinks (MOC, sibling notes,
+  synthesis docs); one-clause reason each
+
+## References
+
+[^1]: <author, title, URL — one per cited claim cluster>

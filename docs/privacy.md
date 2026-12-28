@@ -1,7 +1,7 @@
 ---
 status: evergreen
-tags: [meta, privacy]
-updated: 2026-01-03
+tags: [meta]
+updated: 2026-12-28
 ---
 
 # Privacy rules (public repo)
@@ -16,8 +16,8 @@ The vault is public. Once pushed, deletion is not retraction.
 1. **No secrets.** API keys, tokens, passwords, hostnames with credentials,
    private keys — even in examples. A gitleaks pre-commit hook blocks; never
    bypass it. Use obviously-fake placeholders (`<TOKEN>`, `example.com`).
-2. **No local absolute paths.** No `/home/<user>/...`; write `~/...` or name the
-   repo instead.
+2. **No local absolute paths.** No `/home/<user>/...` or `/var/home/<user>/...`;
+   write `~/...`, a project-relative path, or name the repo instead.
 3. **No homelab identities.** Machine/toolbox names, usernames, IPs, internal
    service URLs, ports, network topology → genericize to roles ("the database
    host", "host A"). Same for the AI stack beyond public software names.
@@ -30,7 +30,7 @@ The vault is public. Once pushed, deletion is not retraction.
 ## Review gate
 
 Agents: run the privacy pass *before* staging, not after. Checklist:
-`rg -in 'jfear|/home/|192\.168|10\.0|\.local|token|secret|password|api[_-]?key'`
+`rg -in 'jfear|/home/|/var/home/|192\.168|10\.0|\.local|token|secret|password|api[_-]?key'`
 across changed files, then read hits in context (words like "password" in a
 security note are fine; values are not).
 
