@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Pre-commit privacy gate for a public vault. Requires gitleaks on PATH.
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact
+else
+  echo "WARNING: gitleaks not installed — secret scan skipped, genericity scan only" >&2
+fi
+
+# Genericity scan: flag identity/infra patterns in staged markdown.
+# AGENTS.md and docs/privacy.md define these very patterns, so they are
+# exempt from the grep (gitleaks above still covers them for real secrets).
+hits=$(git diff --cached -U0 -- '*.md' ':!AGENTS.md' ':!docs/privacy.md' | grep -E '^\+' \
+  | grep -Ein 'jfear|/home/[a-z]|/var/home|192\.168\.|10\.[0-9]+\.[0-9]+\.[0-9]+|[a-z0-9-]+\.homelab|api[_-]?key\s*[:=]\s*[A-Za-z0-9]' || true)
+if [ -n "$hits" ]; then
+  echo "Privacy scan flagged staged lines (see docs/privacy.md):" >&2
+  echo "$hits" >&2
+  exit 1
+fi

@@ -1,0 +1,13 @@
+# OS / editor cruft
+.DS_Store
+*.swp
+*~
+
+# Local-only scratch and privacy quarantine — never commit
+local/
+private/
+drafts-*.md
+
+# Tool state
+.qmd/
+.markdownlintcache
