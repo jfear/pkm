@@ -3,43 +3,44 @@ name: pkm-round-robin
 description: Multi-model round-robin research runs in the pkm vault — one
   prompt, several local models, then synthesis. Use when asked to run a question
   across models, start/continue a round-robin run, aggregate model outputs, or
-  work in projects/<topic>/runs/. Mirrors the OpenSpec artifact lifecycle
-  (proposal → tasks → results → verify) with plain files.
+  work in projects/<topic>/runs/. OpenSpec-style lifecycle (proposal → frozen
+  prompt → results → verify) with plain files; state is read from the
+  filesystem, never from checklists.
 ---
 
 # PKM round-robin runs
 
-Spec-driven multi-model research, OpenSpec-style: each **run** is a directory of
-durable artifacts with checkboxes; you always act on the first missing or
-unchecked item. No CLI — plain files, checked by reading.
+Spec-driven multi-model research, OpenSpec-flavored: each **run** is a directory
+of durable artifacts. There is no task checklist — the directory listing *is*
+the state.
 
 A run lives at `projects/<topic>/runs/<run-id>/` where `<run-id>` is
-`YYYY-MM-DD-<kebab-slug>` (today's date + short question slug). Unique:
-`find ~/Projects/pkm -name '<run-id>'` before creating.
+`YYYY-MM-DD-<kebab-slug>`. Unique: `find ~/Projects/pkm -name '<run-id>'` before
+creating.
 
-## Artifacts (create in this order — do not skip ahead)
+## Artifacts
 
-  | File                 | Mirrors           | Content                                                                             |
-  | ---                  | ---               | ---                                                                                 |
-  | `proposal.md`        | openspec proposal | WHY: the question, what "answered" looks like, model lineup, capacity note          |
-  | `prompt.md`          | spec contract     | The single verbatim prompt every model receives. Frozen after the owner approves it |
-  | `tasks.md`           | openspec tasks    | Checkbox per model run + synthesis task, from `assets/tasks.md`                     |
-  | `results/<model>.md` | —                 | Raw output per model, from vault `templates/model-run.md`                           |
-  | `verify.md`          | openspec verify   | The synthesis: agreement, disagreement, unique claims, verdict                      |
+  | File                 | Mirrors           | Content                                                                    |
+  | ---                  | ---               | ---                                                                        |
+  | `proposal.md`        | openspec proposal | WHY: the question, what "answered" looks like, model lineup, capacity note |
+  | `prompt.md`          | spec contract     | The single verbatim prompt every model receives. Frozen once committed     |
+  | `results/<model>.md` | —                 | Raw output per model, from vault `templates/model-run.md`                  |
+  | `verify.md`          | openspec verify   | The synthesis: agreement, disagreement, unique claims, verdict             |
 
-Templates for these are in this skill's `assets/` directory.
+Templates live in this skill's `assets/` directory.
 
 ## Phase detection (run this first, every invocation)
 
-1. If the requester named a run, `cd` there; else list in-flight runs:
-   `rg -l '\- \[ \]' ~/Projects/pkm/projects/*/runs/*/tasks.md` and confirm
-   which to work on (or create a new one via the propose phase below).
-2. The phase is decided by what is missing, in artifact order:
+1. If the requester named a run, use it; else list runs and their state:
+   `ls ~/Projects/pkm/projects/*/runs/*/` and confirm which to work on (or
+   create a new one).
+2. State is what exists, in artifact order:
    - no `proposal.md` → **propose**
-   - no `prompt.md` (or proposal just changed) → **freeze prompt**
-   - unchecked task boxes → **run** the next one
-   - all model runs checked, no `verify.md` → **synthesize**
-   - `verify.md` exists and checked → **close**
+   - proposal exists, prompt not yet committed → **freeze prompt**
+   - lineup from proposal.md incomplete in `results/` → **run** the missing
+     model(s)
+   - all results present, no `verify.md` → **synthesize**
+   - `verify.md` present → **close** (or closed, if committed)
 
 ## Propose
 
@@ -50,19 +51,20 @@ Templates for these are in this skill's `assets/` directory.
 2. Draft `prompt.md` — self-contained (a model with no other context must be
    able to answer it); include the question, any shared context block, and a
    request for the model to list its sources.
-3. Write `tasks.md` from `assets/tasks.md`: one box per model run, one final
-   synthesis box. Ask the owner to approve proposal + prompt before any run
-   executes; freeze the prompt in git once approved.
+3. The owner approves proposal + prompt; **committing the prompt freezes it** —
+   never edit `prompt.md` after its first commit (a changed question is a new
+   run).
 
-## Run (one unchecked box at a time)
+## Run (one model at a time)
 
 1. Ask the owner to load the target model on the inference host (or use the
    homelab swap flow if invoked from `~/Projects/homelab`). Confirm loaded.
 2. Send `prompt.md` **verbatim** to that model. Save the raw answer to
    `results/<model-id>.md` from vault `templates/model-run.md` — verbatim body,
    trimming only boilerplate preambles, and note any trimming.
-3. Do not critique or edit the output in its result file. Mark the box done
-   (`N.M` per tasks.md numbering). Next model = the owner swaps, then re-invoke.
+3. Do not critique or edit the output in its result file. Next model = the owner
+   swaps, then re-invoke. A result file's existence marks the step done;
+   re-running a model means deliberately replacing its file.
 
 ## Synthesize (verify.md)
 
@@ -75,11 +77,12 @@ Templates for these are in this skill's `assets/` directory.
    - **Verdict**: the current best answer, feeding the project's
      `Current answer` section
 2. Graduate durable insight into a `notes/` note (run the `pkm-note-author`
-   skill; cite runs by wikilink) and update `index.md`/project. Mark the
-   synthesis box done.
+   skill; cite runs by wikilink), update the project's `Current answer` and
+   `index.md`.
 
 ## Close
 
-1. Run the `pkm-note-review` gate over all changed vault files.
-2. Commit: one commit for results (trailer per model, e.g. `model-run: <id>`),
-   one for the synthesis (`reviewed-by:` per gate verdict).
+Run the `pkm-note-review` gate over all changed vault files, then commit: one
+commit for results (trailer per model, e.g. `model-run: <id>`), one for the
+synthesis (`reviewed-by:` per gate verdict). A committed `verify.md` is the
+closed marker.
