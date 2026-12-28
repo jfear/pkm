@@ -46,8 +46,16 @@ semantics any tool can speak:
 
 Install: pacman/Nix/brew/apt via cargo-binstall; nvim setup is
 `vim.lsp.config('markdown_oxide', {...})` + `vim.lsp.enable` (nvim ≥ 0.11).
-It replaces the need for a markdown formatter (table alignment, code-block
-tidying built in) — panache was dropped to keep one markdown LSP.
+
+**It is not a formatter — verified hands-on (v0.25.12):**
+`textDocument/formatting` returns *Method not found*, and code actions over
+messy tables and code blocks are empty. Its `executeCommand` list is
+navigation + daily-notes only. So the stack pairs it with **panache** as the
+formatter: conform formats `.md` with the panache CLI, while the panache *LSP*
+narrowed to `quarto`/`rmd` — one markdown LSP per buffer, no overlap.
+Navigation features that were verified working in this vault: wikilink
+definitions (`gd`), backlinks as references (`gr` — returned all 5 incoming
+links for this note), and dead-link diagnostics.
 
 **Rejected alternatives:**
 - *obsidian.nvim* (Lua, 6.2k★ original / 2.3k★ active fork) — duplicates
@@ -78,9 +86,11 @@ tidying built in) — panache was dropped to keep one markdown LSP.
 
 ## Formatting & linting
 
-markdown-oxide formats. markdownlint-cli2 optionally in CI/pre-commit;
-currently advisory-only warnings are tolerated — the house style in
-[[pkm-vault-conventions]] is what matters, not MD060 table-pipe cosmetics.
+**panache** (Rust, jolars) formats `.md` via conform on save; its LSP handles
+`quarto`/`rmd` where markdown-oxide does not apply. markdownlint-cli2
+optionally in CI/pre-commit; currently advisory-only warnings are tolerated —
+the house style in [[pkm-vault-conventions]] is what matters, not MD060
+table-pipe cosmetics.
 
 ## Related
 

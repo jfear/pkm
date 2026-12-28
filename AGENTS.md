@@ -55,9 +55,11 @@ folders to reflect maturity. Do not invent tags — add new ones to
 
 ## Formatting
 
-markdown-oxide (the LSP) handles formatting: table alignment and code-block
-tidying via `gq`/format in neovim. Agents: keep tables aligned and fences
-balanced by hand; do not reflow prose aggressively.
+markdown-oxide provides **no formatting** (verified v0.25.12: no
+formatting provider, no code actions) — it is navigation/completion/diagnostics
+only. The formatter is **panache**: `panache fmt <file>` after editing (in
+neovim, conform runs it on save). Agents: run `panache fmt` on markdown files
+you touch; its global config controls wrapping — do not fight it by hand.
 
 ## Privacy (public repo — hard rules)
 
