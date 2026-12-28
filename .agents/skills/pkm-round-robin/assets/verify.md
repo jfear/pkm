@@ -27,8 +27,8 @@ Prompt: `prompt.md` (frozen YYYY-MM-DD) · Results: `results/` · Models:
 
 ## Confabulated / dead
 
-- <claim or citation that failed checking> (<model>); spot-checks: <which URLs
-  fetched, outcome>
+- <claim or citation that failed checking> (<model>); spot-checks[^1]: <which
+  URLs fetched, outcome>
 
 ## Verdict
 
