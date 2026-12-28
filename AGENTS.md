@@ -94,7 +94,6 @@ committed files; `undefined-references` is ignored vault-wide because
 For hard topics, run one prompt across several models (homelab runs one large or
 two small models at a time; the owner switches models between runs). The full
 lifecycle — proposal → frozen prompt → per-model results → `verify.md` synthesis
-— is an OpenSpec-style artifact flow defined in
-`.agents/skills/pkm-round-robin`; raw outputs use `templates/model-run.md` under
-`projects/<topic>/runs/<run-id>/results/`, and the synthesis graduates durable
-insight into `notes/` citing runs by wikilink.
+— is an artifact flow; raw outputs use `templates/model-run.md`
+under `projects/<topic>/runs/<run-id>/results/`, and the synthesis graduates
+durable insight into `notes/` citing runs by wikilink.
