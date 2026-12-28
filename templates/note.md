@@ -10,8 +10,9 @@ updated: YYYY-MM-DD
 
 ## <Section per sub-idea — rename, don't keep this boilerplate>
 
-<Short paragraphs. Tables for comparisons. ASCII diagrams (fenced `text`)
-when structure is clearer drawn than written.>
+<Short paragraphs. Tables for comparisons. ASCII diagrams (fenced `text`) when
+structure is clearer drawn than written. Research claims need an inline footnote
+reference like this[^1] pointing at a `## References` entry.>
 
 ## Related
 

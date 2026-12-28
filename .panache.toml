@@ -1,0 +1,6 @@
+# Vault-local panache config (layers over the user's global config).
+# The vault's core syntax is Obsidian-style [[wikilinks]], which pandoc
+# flavor reads as citation/reference labels — silence that false positive.
+# Everything else (formatting, other lints) stays at the inherited defaults.
+[lint]
+ignore = ["undefined-references"]

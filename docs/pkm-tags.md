@@ -10,15 +10,15 @@ updated: 2026-01-03
 > before using them in notes; prefer fewer, broader tags — links do the
 > fine-grained work.
 
-| Tag | Means |
-|---|---|
-| `moc` | Map of Content — a hub note organizing other notes |
-| `meta` | About this vault itself (conventions, tools-of-the-system) |
-| `pkm` | Knowledge-management subject matter |
-| `tooling` | Software, editors, CLIs, LSPs |
-| `neovim` | Neovim-specific |
-| `research` | Synthesis of external sources (has References) |
-| `running-log` | Append-only chronology (model runs, experiments) |
+  | Tag | Means |
+  | --- | --- |
+  | `moc` | Map of Content — a hub note organizing other notes |
+  | `meta` | About this vault itself (conventions, tools-of-the-system) |
+  | `pkm` | Knowledge-management subject matter |
+  | `tooling` | Software, editors, CLIs, LSPs |
+  | `neovim` | Neovim-specific |
+  | `research` | Synthesis of external sources (has References) |
+  | `running-log` | Append-only chronology (model runs, experiments) |
 
 Rules:
 

@@ -6,8 +6,8 @@ updated: 2026-01-03
 
 # Privacy rules (public repo)
 
-> TL;DR: genericize identities and infrastructure, never commit secrets,
-> review generated content before committing.
+> TL;DR: genericize identities and infrastructure, never commit secrets, review
+> generated content before committing.
 
 The vault is public. Once pushed, deletion is not retraction.
 
@@ -16,12 +16,11 @@ The vault is public. Once pushed, deletion is not retraction.
 1. **No secrets.** API keys, tokens, passwords, hostnames with credentials,
    private keys — even in examples. A gitleaks pre-commit hook blocks; never
    bypass it. Use obviously-fake placeholders (`<TOKEN>`, `example.com`).
-2. **No local absolute paths.** No `/home/<user>/...`; write `~/...` or name
-   the repo instead.
+2. **No local absolute paths.** No `/home/<user>/...`; write `~/...` or name the
+   repo instead.
 3. **No homelab identities.** Machine/toolbox names, usernames, IPs, internal
-   service URLs, ports, network topology → genericize to roles
-   ("the database host", "host A"). Same for the AI stack beyond public
-   software names.
+   service URLs, ports, network topology → genericize to roles ("the database
+   host", "host A"). Same for the AI stack beyond public software names.
 4. **No employer-internal or confidential material**, including NDA'd project
    names, internal doc quotes, or client identities. Frame work problems
    abstractly.

@@ -5,9 +5,9 @@ deliberately shallow folder structure. Written jointly by a human (neovim +
 [markdown-oxide](https://oxide.md)) and AI agents (ripgrep + conventions in
 [AGENTS.md](AGENTS.md)). Public — see [privacy rules](docs/privacy.md).
 
-> TL;DR: flat `notes/` of atomic, densely-linked thinking; `sources/` for
-> other people's artifacts; `projects/` for expiring questions; MOC notes
-> instead of deep folders.
+> TL;DR: flat `notes/` of atomic, densely-linked thinking; `sources/` for other
+> people's artifacts; `projects/` for expiring questions; MOC notes instead of
+> deep folders.
 
 ## Layout
 
@@ -24,9 +24,9 @@ pkm/
 
 ## Reading
 
-No viewer required — any text editor works, links are `[[like-this]]`.
-In neovim, install the `markdown-oxide` language server for wikilink
-navigation, backlinks (as references), tag completion, and diagnostics.
+No viewer required — any text editor works, links are `[[like-this]]`. In
+neovim, install the `markdown-oxide` language server for wikilink navigation,
+backlinks (as references), tag completion, and diagnostics.
 [markview.nvim](https://github.com/OXY2DEV/markview.nvim) adds in-buffer
 rendering. Diagrams are ASCII box-drawing, so they render everywhere.
 

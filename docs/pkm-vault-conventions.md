@@ -6,8 +6,8 @@ updated: 2026-01-03
 
 # Vault conventions
 
-> TL;DR: kebab-case unique filenames, bare wikilinks, minimal frontmatter,
-> ASCII diagrams, References section on every note.
+> TL;DR: kebab-case unique filenames, bare wikilinks, minimal frontmatter, ASCII
+> diagrams, References section on every note.
 
 ## Layout rationale
 
@@ -45,8 +45,8 @@ principle of associative ontologies over hierarchical taxonomies
 - `[[slug]]` — preferred; folder-independent, rename-safe via LSP.
 - `[[slug|alias]]`, `[[slug#heading]]` — allowed.
 - Markdown path links and HTML anchors — forbidden.
-- External URLs — normal markdown `[text](url)`, and record important ones as
-  a `sources/` note.
+- External URLs — normal markdown `[text](url)`, and record important ones as a
+  `sources/` note.
 
 ## Frontmatter
 
