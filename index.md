@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [moc]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Index — Map of Content
@@ -18,11 +18,34 @@ updated: 2026-12-28
 
 ## Working projects
 
-None active yet.
+- [[session-core]] — what architecture should a Rust session-core process use?
+  (answered by [[session-core-rust-architecture]], two live questions)
+
+## Systems: sessions, protocols, daemons
+
+Grew from the [[session-core]] run; a candidate area MOC if it keeps
+accumulating.
+
+- [[session-core-rust-architecture]] — the synthesis: single-writer core,
+  commands in / revisioned state out, and 24 designs that break
+- [[session-core-authority-hybrid]] — why the replicated log loses when
+  nondeterminism enters through child processes
+- [[snapshot-attach-not-event-replay]] — epoch + revision; heal by re-snapshot
+- [[per-connection-queue-backpressure]] — fan-out is enqueue; drop policy per
+  message class
+- [[child-process-kill-semantics]] — abort ≠ kill; group TERM→grace→KILL; reap
+  once
+- [[daemon-attach-or-start-handshake]] — election lock vs rendezvous socket;
+  unhealthy ≠ absent
+- [[in-process-transport-test-seam]] — duplex pipes + a fake task backend
+- [[capability-flags-not-version-negotiation]] — cheap per-feature gating
+- [[rust-gui-framework-tradeoffs]] — the client side: pick for the render plane
+  and pushed events
+- Sources: [[openai-codex-app-server-architecture]], [[agent-client-protocol]]
 
 ## Seedling areas
 
-No area has earned its own MOC yet; promote one from `notes/` when it
+No further area has earned its own MOC yet; promote one from `notes/` when it
 accumulates three or more related notes.
 
 ## How to navigate

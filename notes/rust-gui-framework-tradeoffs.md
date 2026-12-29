@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [tooling, research]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Rust GUI frameworks, 2026: pick for the render plane, not the widgets
@@ -48,6 +48,9 @@ updated: 2026-12-28
 
 ## Related
 
+- [[session-core-rust-architecture]] — the daemon side of this design: how the
+  pushed events and snapshots this ranking consumes actually get produced and
+  healed
 - [[egui-immediate-mode-rust-gui]] — lowest-friction render plane for a
   daemon-pushed client
 - [[iced-elm-rust-gui]] — subscription-driven alternative with built-in async
