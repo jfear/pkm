@@ -20,6 +20,8 @@ updated: 2026-12-29
 
 - [[session-core]] — what architecture should a Rust session-core process use?
   (answered by [[session-core-rust-architecture]], two live questions)
+- [[rust-idioms]] — collating nine Rust idiom sources into compile-verified
+  notes for a future `rust-idioms` skill (plan frozen; scan wave next)
 
 ## Systems: sessions, protocols, daemons
 

@@ -18,6 +18,7 @@ updated: 2026-01-03
   | `tooling` | Software, editors, CLIs, LSPs |
   | `neovim` | Neovim-specific |
   | `research` | Synthesis of external sources (has References) |
+  | `rust` | Rust the language: idioms, patterns, tooling behavior |
   | `running-log` | Append-only chronology (experiments, logs) |
 
 Rules:
