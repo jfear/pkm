@@ -25,9 +25,12 @@ MOC or create one if none fits.
   headings `[[kebab-slug#section]]`. Never relative paths, never HTML `<a>`.
 - Backlinks are the LSP's `references`; do not maintain manual backlink lists.
 - Every note ends with `## References`: footnote citations `[^1]: <url>`, plus
-  `[[source-notes]]` for anything in `sources/`. Cite-or-cut: any factual claim
-  from research gets a citation. Every footnote needs an inline `[^n]` reference
-  in the body — pandoc renders an unreferenced definition as literal text.
+  `[[source-notes]]` for anything in `sources/`. Bounded exception:
+  [[rust-idioms]] corpus notes end with `## Sources` instead (chapter-level
+  cites plus an upstream URL), per that project's frozen recipe schema.
+  Cite-or-cut: any factual claim from research gets a citation. Every footnote
+  needs an inline `[^n]` reference in the body — pandoc renders an unreferenced
+  definition as literal text.
 
 ## Frontmatter (minimal)
 

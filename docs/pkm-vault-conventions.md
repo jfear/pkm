@@ -59,7 +59,9 @@ Only three keys: `status` (`seed` / `growing` / `evergreen`), `tags` (from
 2. `> TL;DR:` one-liner.
 3. Body: short paragraphs, tables for comparisons, ASCII diagrams.
 4. `## Related` — the 3–6 most load-bearing links, each with a clause why.
-5. `## References` — numbered footnotes; cite-or-cut for research claims.
+5. `## References` — numbered footnotes; cite-or-cut for research claims
+   (exception: [[rust-idioms]] corpus notes close with `## Sources`,
+   chapter-level cites per [[rust-idioms-recipe]]).
 
 ## Diagrams
 

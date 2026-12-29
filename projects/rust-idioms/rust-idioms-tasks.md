@@ -13,10 +13,15 @@ updated: 2026-12-29
 ## Where we are
 
 Wave A (scan) complete: 8 extraction sources + cheats.rs cross-check scanned;
-ledger holds 161 `indexed` rows and 73 recorded-and-cut rows (234 total), with
-21 contested-register entries and per-source scan artifacts in
-`.agent-work/waveA-scan/`. No notes written. **Next action: wave 0**
-(infrastructure), then wave 1 (error handling, 17 rows).
+Wave A left 161 kept rows — now 159 `indexed` + 2 `committed` — plus 73
+recorded-and-cut rows (234 total), with 21 contested-register entries and
+per-source scan artifacts in `.agent-work/waveA-scan/`. Wave 0 (infrastructure)
+complete 2026-12-29: `.agent-work/verify_snippets.py` enforces the contract and
+passed both pilot notes plus an 11-mode fault injection; `panache format`
+confirmed fence-safe. Both pilots are promoted vault notes —
+[[propagate-errors-with-question-mark]] and [[no-self-referential-structs]] —
+their rows are the 2 `committed` rows (histogram: 159 indexed). Waves 1/2 skip
+those rows. **Next action: wave 1** (error handling, 16 rows left).
 
 ## Wave A — scan → ledger (the only wave needing judgment about *shape*)
 
@@ -50,12 +55,24 @@ ledger holds 161 `indexed` rows and 73 recorded-and-cut rows (234 total), with
 
 ## Wave 0 — infrastructure
 
-- [ ] `.agent-work/verify_snippets.py` implementing the recipe's verification
+- [x] `.agent-work/verify_snippets.py` implementing the recipe's verification
   contract exactly (self-contained blocks, `-D warnings` on idiomatic,
-  `ignore` blocks need a `// fails:` line, run-where-behavior-matters)
-- [ ] Prove the script on 2 pilot notes, one per hardest case: a normal idiom
-  note and an anti-pattern note with one `ignore` block
-- [ ] Confirm `panache format` does not rewrap fenced blocks (it must not)
+  `ignore` blocks need a `// fails:` line, run-where-behavior-matters).
+  Extras found necessary: `ignore` blocks must *fail* to compile and the
+  declared `// fails:` text is matched against real rustc output; fence
+  attribute `run` plus auto-run of any block containing `assert*!`; unknown
+  fence attributes are hard errors; `deps:` line in `## Sources` switches
+  the build to cargo (smoke-tested with itoa).
+- [x] Prove the script on 2 pilot notes, one per hardest case: a normal idiom
+  note and an anti-pattern note with one `ignore` block. Pilots in
+  `.agent-work/wave0/` (rows [[propagate-errors-with-question-mark]],
+  [[no-self-referential-structs]]); the script caught two real bugs in pilot
+  A (`io::Error` is not `PartialEq`; unread enum field under `-D warnings`).
+  `.agent-work/wave0/faultcheck.md` breaks every contract clause (11 modes)
+  and each fails loudly with an actionable message.
+- [x] Confirm `panache format` does not rewrap fenced blocks (it must not).
+  Confirmed byte-identical fences on both pilots (prose rewrap only); lint
+  clean; re-verify after format passes.
 
 **Exit:** script passes both pilots; a broken snippet fails loudly.
 
@@ -64,6 +81,12 @@ ledger holds 161 `indexed` rows and 73 recorded-and-cut rows (234 total), with
 Each wave: claim rows (`indexed → drafted`), read all cited chapters, draft to
 schema, verify (`→ verified`), `panache format`/`lint`, commit (`→ committed`),
 then wire the notes into `index.md` and a `rust` MOC once ≥5 notes exist.
+
+**Unwritten-slug convention:** dead wikilinks are a review-gate BLOCK, so
+`## Related` lines pointing at uncommitted ledger concepts cite the slug as
+inline code marked *(unwritten)*. When you commit a note, convert every
+backticked mention of its slug vault-wide into a wikilink (the pilot notes carry
+six such mentions).
 
 - [ ] Wave 1 — error handling
 - [ ] Wave 2 — ownership & types
