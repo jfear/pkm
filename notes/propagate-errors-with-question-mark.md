@@ -116,12 +116,12 @@ conversion in one place instead of inside every arm.
 
 ## Related
 
-- `domain-error-enum-per-crate` *(unwritten)* — the enum `?` converts *into*;
-  without it `?` has only the foreign type to propagate
-- `unwrap-in-tiny-scopes` *(unwritten)* — `?` is the default; `unwrap()` needs a
-  scope small enough to prove infallible
-- `avoid-stringly-typed-errors` *(unwritten)* — the same failure mode with the
-  error type erased to `String`
+- [[domain-error-enum-per-crate]] — the enum `?` converts *into*; without it `?`
+  has only the foreign type to propagate
+- [[unwrap-in-tiny-scopes]] — `?` is the default; `unwrap()` needs a scope small
+  enough to prove infallible
+- [[avoid-stringly-typed-errors]] — the same failure mode with the error type
+  erased to `String`
 
 ## Sources
 

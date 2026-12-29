@@ -21,7 +21,18 @@ passed both pilot notes plus an 11-mode fault injection; `panache format`
 confirmed fence-safe. Both pilots are promoted vault notes —
 [[propagate-errors-with-question-mark]] and [[no-self-referential-structs]] —
 their rows are the 2 `committed` rows (histogram: 159 indexed). Waves 1/2 skip
-those rows. **Next action: wave 1** (error handling, 16 rows left).
+those rows.
+
+Wave 1 (error handling) complete 2026-12-29: 16 rows written by four worker
+batches of four (`.agent-work/wave1/` drafts), every note verify-green (compile
+`-D warnings`, assertions run, `ignore` blocks fail as declared),
+panache-formatted, then committed with the review gate. All three contested rows
+([[concrete-error-types-not-erased]], [[panic-only-unrecoverable]],
+[[unwrap-in-tiny-scopes]]) present both positions with citations. Histogram now
+143 `indexed` + 18 `committed`. The note hub is [[rust-idioms-moc]], wired into
+`index.md`; committed notes' slugs are now wikilinks everywhere, incl. the pilot
+`## Related` lines. **Next action: wave 2** (ownership & types, 44 rows left —
+[[no-self-referential-structs]] is already committed).
 
 ## Wave A — scan → ledger (the only wave needing judgment about *shape*)
 
@@ -88,7 +99,7 @@ inline code marked *(unwritten)*. When you commit a note, convert every
 backticked mention of its slug vault-wide into a wikilink (the pilot notes carry
 six such mentions).
 
-- [ ] Wave 1 — error handling
+- [x] Wave 1 — error handling (16 notes, 2026-12-29; hub: [[rust-idioms-moc]])
 - [ ] Wave 2 — ownership & types
 - [ ] Wave 3 — API design
 - [ ] Wave 4 — GoF patterns
