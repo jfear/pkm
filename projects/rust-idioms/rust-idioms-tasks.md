@@ -12,30 +12,38 @@ updated: 2026-12-29
 
 ## Where we are
 
-Planning done. Nothing scanned, no notes written. **Next action: wave A.**
+Wave A (scan) complete: 8 extraction sources + cheats.rs cross-check scanned;
+ledger holds 161 `indexed` rows and 73 recorded-and-cut rows (234 total), with
+21 contested-register entries and per-source scan artifacts in
+`.agent-work/waveA-scan/`. No notes written. **Next action: wave 0**
+(infrastructure), then wave 1 (error handling, 17 rows).
 
 ## Wave A — scan → ledger (the only wave needing judgment about *shape*)
 
-- [ ] Index headings/rules from the 8 extraction sources into candidate rows
+- [x] Index headings/rules from the 8 extraction sources into candidate rows
   (`~/Sources` paths in [[rust-idioms-recipe]] §Source table)
-- [ ] Index the two **code-first** sources as code — there is no prose to read:
+- [x] Index the two **code-first** sources as code — there is no prose to read:
   `idiomatic-rust-book` (50 crates, ch02–ch10) and
   `Design-Patterns-and-Best-Practices-in-Rust` (124 `.rs`, 289 markdown
   lines in the whole repo). Guidance lives in doc comments, `fn main`
   bodies, and the crate boundaries themselves.
-- [ ] Read both halves of `design-patterns-rust`: its 32 md files name each
+- [x] Read both halves of `design-patterns-rust`: its 32 md files name each
   pattern, its 112 `.rs` files hold the shape — the prose alone yields a
-  pattern blurb, not Rust.
-- [ ] Dedupe: same rule under different names collapses to one row with all
+  pattern blurb, not Rust. (Note: the checkout is
+  fadeevab/Refactoring.Guru's repo, not VignetteLabs; rows cite the actual
+  checkout — see ledger References.)
+- [x] Dedupe: same rule under different names collapses to one row with all
   sources listed
-- [ ] Tier each row (`core`/`useful`/`marginal`); `marginal` → `cut` + reason
-- [ ] Assign wave 1–5 using the earliest-covering-wave tie-break
-- [ ] Mark `contested` and `single-source` flags; fill the contested register
-- [ ] Cross-check the finished ledger against cheats.rs; add rows for gaps it
-  reveals, hardest on `single-source` rows
-- [ ] Update the status histogram with the real row count. The 150–250 candidate
+- [x] Tier each row (`core`/`useful`/`marginal`); `marginal` → `cut` + reason
+- [x] Assign wave 1–5 using the earliest-covering-wave tie-break
+- [x] Mark `contested` and `single-source` flags; fill the contested register
+- [x] Cross-check the finished ledger against cheats.rs; add rows for gaps it
+  reveals, hardest on `single-source` rows (6 new rows, 11 audit cuts, and a
+  corroborations/anchors table for the writing waves)
+- [x] Update the status histogram with the real row count. The 150–250 candidate
   estimate is a pre-census guess from directory shapes, not a derived number
-  — replace it with the count Wave A produces.
+  — replace it with the count Wave A produces. (Census: 234 rows — 161 kept,
+  73 cut.)
 
 **Exit:** every chapter of the 8 extraction sources maps to a row or a cut row
 (including the code-first crates); histogram reads `indexed` for all kept rows.
