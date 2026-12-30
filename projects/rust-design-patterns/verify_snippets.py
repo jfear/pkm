@@ -10,7 +10,8 @@ Implements the contract in projects/rust-idioms/rust-idioms-recipe.md
   `// …` inside comments), and each block compiles alone — so no block may
   rely on items declared in another block.
 - `## Idiomatic` (and, in the design-patterns schema, `## The Rust
-  rendering`) blocks compile with zero warnings (-D warnings).
+  rendering`) blocks compile with zero warnings (-D warnings). Any other
+  block may opt in explicitly with the `warn` fence attribute.
 - Every other block must compile too: an anti-pattern is *legal but worse*.
   Exception: a block whose fence info marks it `ignore` must FAIL to compile
   and must carry a one-line `// fails: <error text>` comment; the script
@@ -22,9 +23,10 @@ Implements the contract in projects/rust-idioms/rust-idioms-recipe.md
   declares a dependency with a `deps:` fragment, e.g. `- deps: thiserror = "2"` — then blocks are
   built with cargo (needs network for the crates registry).
 
-Fence info grammar: `rust` then zero or more of `ignore`, `run`, separated
-by spaces or commas (rustdoc-style `rust,ignore` works). Unknown attributes
-are a hard error, so typos never pass silently.
+Fence info grammar: `rust` then zero or more of `ignore`, `run`, `warn`,
+separated by spaces or commas (rustdoc-style `rust,ignore` works). `warn`
+compiles the block with `-D warnings`. Unknown attributes are a hard error,
+so typos never pass silently.
 
 Usage: verify_snippets.py NOTE.md [NOTE.md ...]
 Exit 0 = every block in every note passes; 1 = any failure; 2 = bad usage.
@@ -40,7 +42,7 @@ from pathlib import Path
 EDITION = "2021"
 COMPILE_TIMEOUT = 120
 RUN_TIMEOUT = 15
-KNOWN_ATTRS = {"ignore", "run"}
+KNOWN_ATTRS = {"ignore", "run", "warn"}
 AUTO_RUN_RE = re.compile(r"\bassert(?:_eq|_ne|_matches|_unreachable)?!\s*\(")
 HAS_MAIN_RE = re.compile(r"\bfn\s+main\s*[\(<]")
 FAILS_RE = re.compile(r"^\s*//\s*fails:\s*(.+?)\s*$", re.MULTILINE | re.IGNORECASE)
@@ -136,6 +138,9 @@ def static_checks(block: Block):
                     f"(allowed: {sorted(KNOWN_ATTRS)})")
     if "ignore" in block.attrs and "run" in block.attrs:
         errs.append("`ignore` and `run` contradict each other")
+    if "ignore" in block.attrs and "warn" in block.attrs:
+        errs.append("`ignore` and `warn` contradict each other "
+                    "(an ignore block must not compile at all)")
     if not HAS_MAIN_RE.search(block.src):
         errs.append("block is not self-contained: no `fn main`")
     for offset, ln in enumerate(block.src.splitlines()):
@@ -209,7 +214,7 @@ def verify_block(block: Block, deps) -> list[str]:
     with tempfile.TemporaryDirectory(prefix="verify_snippet_") as t:
         tmp = Path(t)
         ignore = "ignore" in block.attrs
-        strict = block.is_idiomatic and not ignore
+        strict = (block.is_idiomatic or "warn" in block.attrs) and not ignore
         rc, stderr, binary = build(block, tmp, strict, deps)
 
         if ignore:

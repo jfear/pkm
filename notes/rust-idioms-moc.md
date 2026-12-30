@@ -310,6 +310,9 @@ their reasons).
 
 ## Rendering GoF patterns: creational
 
+Human-readable counterparts — the pattern's OOP origin, structure, and full
+verdict — are in [[rust-design-patterns-moc]].
+
 Prior question for all three GoF sections:
 
 - [[skip-gof-patterns-rust-features-cover]] — check whether enums, iterators,

@@ -34,6 +34,12 @@ Hub: [[rust-idioms-moc]] — atomic, compile-verified idiom notes; all five
 writing waves complete — error handling, ownership & types, API design, GoF
 patterns, and Community & FFI.
 
+## Rust design patterns
+
+Hub: [[rust-design-patterns-moc]] — detailed GoF-in-Rust reference notes (OOP
+origin, Rust rendering, verdict); wave 1 creational written, structural &
+behavioral waves pending.
+
 ## Systems: sessions, protocols, daemons
 
 Grew from the [[session-core]] run; a candidate area MOC if it keeps

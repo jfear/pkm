@@ -72,6 +72,16 @@ section (replace it with "the problem in unidiomatic Rust").
 ## References               ← GoF bibliographic + ≥1 source backing the verdict
 ```
 
+**Example domains (owner addendum, 2026-12-30).** The
+`## The pattern (OOP origin)` sections keep the classic GoF vocabulary (GUI
+widgets, maze, car, printer spool) — that is the history being taught. Snippets
+in `## The Rust rendering` and `## When the language ate it` prefer **genomics /
+bioinformatics** domains where they fit naturally (reads and filters, record/
+index families, alignment configs, QC thresholds); never force the metaphor.
+Snippets remain original writing from the concept — where a source's worked
+example is canonical (e.g. the clone-a-circle demo), pick different values and
+domain so the note is clearly independent, per the license firewall.
+
 Length guidance: ~150–250 lines of body. Longer only when a genuinely distinct
 second rendering (e.g. enum-vs-trait for Strategy) needs its own subsection.
 Dead-in-Rust patterns get the same structure; their `Motivation` and
@@ -118,10 +128,10 @@ the vendored copy `projects/rust-design-patterns/verify_snippets.py`.
   collected from `## References` as well as `## Sources`, and
   `## The Rust rendering` is treated as the strict section (`-D warnings`)
   wherever `## Idiomatic` was in the ancestor schema.
-- Wave-0 task before any wave-1 commit: extend the fence grammar with `warn` (=
-  `-D warnings`) and mark every `## The Rust rendering` snippet with it, so
-  showcase code is warning-free. Until `warn` lands, the review gate checks
-  warnings by eye.
+- Wave-0 task (done 2026-12-30): the fence grammar now includes `warn` (=
+  `-D warnings`; `ignore,warn` is a contradiction error). Mark every
+  `## The Rust rendering` snippet `rust,warn` so showcase code is warning-free;
+  the script also auto-strictens that section — the attribute states the intent.
 - A ledger row reaches `verified` only when the script passes; nothing
   half-verified is committed.
 
@@ -139,7 +149,7 @@ the vendored copy `projects/rust-design-patterns/verify_snippets.py`.
 
   | Wave | Content                                                                                                                                     | Batch size               |
   | ---  | ---                                                                                                                                         | ---                      |
-  | 0    | Vendor verify script (done), add `warn` fence attr                                                                                          | —                        |
+  | 0    | Vendor verify script (done), `warn` fence attr (done)                                                                                       | —                        |
   | 1    | Creational: abstract-factory, builder, factory-method, prototype, singleton                                                                 | 1 batch of 5 (may split) |
   | 2    | Structural: adapter, bridge, composite, decorator, facade, flyweight, proxy                                                                 | 3–4 per batch            |
   | 3    | Behavioral: chain-of-responsibility, command, interpreter, iterator, mediator, memento, observer, state, strategy, template-method, visitor | 3–4 per batch            |
