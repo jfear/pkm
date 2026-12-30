@@ -99,12 +99,26 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
   implementation set: semver headroom for traits users call and bound on, never
   implement
 
-## Rust-native patterns (waves 6–7, to be written)
+## Rust-native: runtime & state (wave 6 — written)
 
-Runtime & state (RAII guards, `mem::take/replace`, the interior-mutability
-ladder, on-stack dynamic dispatch) and composition & modules (pipelines,
-combinators, extension traits, modules-as-interfaces, contained mutability):
-frozen rows in [[rust-design-patterns-ledger]].
+- [[raii-guard-in-rust]] — the language is already the pattern: `Drop` releases
+  at scope end, and the guard type makes use-after-release a compile error;
+  `commit(self)` guards undo by default
+- [[mem-take-replace-in-rust]] — swap a cheap placeholder into the borrow and
+  carry the value out owned; setup-only `mut` closes with a nested block or a
+  rebind
+- [[interior-mutability-ladder-in-rust]] — every shared-mutability type is an
+  `UnsafeCell` plus an enforcement mechanism; pick the cheapest rung your access
+  shape and thread boundary allow
+- [[on-stack-dynamic-dispatch-in-rust]] — `let r: &mut dyn Trait = if … else …`:
+  one ascription buys the vtable, no heap; erase-vs-generic is the contested
+  seam *(contested; note shows both positions)*
+
+## Rust-native patterns (wave 7, to be written)
+
+Composition & modules (pipelines, combinators, extension traits,
+modules-as-interfaces, contained mutability): frozen rows in
+[[rust-design-patterns-ledger]].
 
 ## Related
 

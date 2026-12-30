@@ -96,12 +96,12 @@ every note: record the de facto crate(s) embodying the pattern via
 
 ## Wave 6 — Rust-native: runtime & state
 
-  | Pattern (note slug)                | Source                                          | Atomic counterparts                                                                  | ⚔                                                               | Status  |
-  | ---                                | ---                                             | ---                                                                                  | ---                                                             | ---     |
-  | raii-guard-in-rust                 | CB RAII, EW ch12                                | [[destructors-never-fail-or-block]] (adjacent)                                       |                                                                 | indexed |
-  | mem-take-replace-in-rust           | CB mem-replace, temporary-mutability (absorbed) | [[use-mem-take-to-move-out-of-borrow]], [[cell-replace-to-mutate-behind-shared-ref]] |                                                                 | indexed |
-  | interior-mutability-ladder-in-rust | web staple + std docs (web pass at batch start) | [[cell-replace-to-mutate-behind-shared-ref]] (adjacent)                              |                                                                 | indexed |
-  | on-stack-dynamic-dispatch-in-rust  | CB                                              | [[bind-dyn-trait-in-binding-for-stack-dispatch]]                                     | ⚔ CB idiom predates `impl Trait` argument ergonomics; show both | indexed |
+  | Pattern (note slug)                | Source                                                                               | Atomic counterparts                                                                  | ⚔                                                               | Status   |
+  | ---                                | ---                                                                                  | ---                                                                                  | ---                                                             | ---      |
+  | raii-guard-in-rust                 | CB RAII, EW ch12                                                                     | [[destructors-never-fail-or-block]] (adjacent)                                       |                                                                 | reviewed |
+  | mem-take-replace-in-rust           | CB mem-replace, temporary-mutability (absorbed)                                      | [[use-mem-take-to-move-out-of-borrow]], [[cell-replace-to-mutate-behind-shared-ref]] |                                                                 | reviewed |
+  | interior-mutability-ladder-in-rust | web staple + std docs (web pass done 2026-12-30: Bos ch1, Rust Reference, pitdicker) | [[cell-replace-to-mutate-behind-shared-ref]] (adjacent)                              |                                                                 | reviewed |
+  | on-stack-dynamic-dispatch-in-rust  | CB                                                                                   | [[bind-dyn-trait-in-binding-for-stack-dispatch]]                                     | ⚔ CB idiom predates `impl Trait` argument ergonomics; show both | reviewed |
 
 ## Wave 7 — Rust-native: composition & modules
 
