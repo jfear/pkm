@@ -28,10 +28,10 @@ Avoid when:
 
 - The instance is one-off: direct code solves it once and never lies; a language
   pays grammar, parser, and error handling forever after.
-- Instances are known at compile time: `collapse-boilerplate-with-macro-rules`
-  *(unwritten)* — `macro_rules!` is the compile-time cousin — the book's
-  `norm!(x,1,2)` beats "packing `x,1,2` into a `Vec` and calling a function"
-  because expansion happens in the compiler.
+- Instances are known at compile time: [[collapse-boilerplate-with-macro-rules]]
+  — `macro_rules!` is the compile-time cousin — the book's `norm!(x,1,2)` beats
+  "packing `x,1,2` into a `Vec` and calling a function" because expansion
+  happens in the compiler.
 - The language starts demanding precedence, error recovery, tooling: the source
   itself points at grammar transforms (removing left recursion, the Dragon Book)
   — that is parser-generator territory, past this note.
@@ -178,8 +178,8 @@ instance is ill-formed instead of defaulting it into a wrong answer.
 - [[box-recursive-types]] — the mechanical requirement of a recursive AST
 - [[propagate-errors-with-question-mark]] — what the parser should do where the
   toy panics
-- `collapse-boilerplate-with-macro-rules` *(unwritten)* — `macro_rules!`
-  compile-time mini-languages for instances known before runtime
+- [[collapse-boilerplate-with-macro-rules]] — `macro_rules!` compile-time
+  mini-languages for instances known before runtime
 
 ## Sources
 

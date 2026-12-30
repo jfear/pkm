@@ -21,13 +21,14 @@ updated: 2026-12-30
 - [[session-core]] — what architecture should a Rust session-core process use?
   (answered by [[session-core-rust-architecture]], two live questions)
 - [[rust-idioms]] — collating nine Rust idiom sources into compile-verified
-  notes for a future `rust-idioms` skill (plan frozen; waves 1–4 of 5 written)
+  notes for a future `rust-idioms` skill (plan frozen; writing waves 1–5 of 5
+  complete; skill wave pending)
 
 ## Rust idioms
 
-Hub: [[rust-idioms-moc]] — atomic, compile-verified idiom notes; error handling,
-ownership & types, API design, and the GoF patterns are complete, wave 5 pending
-in [[rust-idioms-ledger]].
+Hub: [[rust-idioms-moc]] — atomic, compile-verified idiom notes; all five
+writing waves complete — error handling, ownership & types, API design, GoF
+patterns, and Community & FFI.
 
 ## Systems: sessions, protocols, daemons
 

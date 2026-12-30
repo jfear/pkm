@@ -6,10 +6,10 @@ updated: 2026-12-30
 
 # Tasks: build the Rust idioms corpus, wave by wave
 
-> TL;DR: the current position in [[rust-idioms]]. Wave 5 (Community & FFI
-> patterns) is next; each wave is one line of task text — "per
-> [[rust-idioms-recipe]], scope = ledger rows with wave=N" — because the recipe,
-> not a prompt, carries the contract.
+> TL;DR: the current position in [[rust-idioms]]. Waves 1–5 are complete (161
+> committed notes); wave 6 (the skill) is next; each wave is one line of task
+> text — "per [[rust-idioms-recipe]], scope = ledger rows with wave=N" — because
+> the recipe, not a prompt, carries the contract.
 
 ## Where we are
 
@@ -71,8 +71,22 @@ vocabulary), Visitor legitimacy, closed state machines, the Bridge split (the
 two books disagree with each other and internally), Mediator's ownership and its
 shared-mutability tax, and the missing Template Method super-call. The MOC
 acquires three GoF sections (creational, structural, behavioral); histogram now
-18 `indexed` and 143 `committed`. **Next action: wave 5** (Community & FFI; 18
-wave-5 rows in the ledger).
+18 `indexed` and 143 `committed`.
+
+Wave 5 (Community & FFI) complete 2026-12-30: 18 rows written by five serial
+worker batches (`.agent-work/wave5/` drafts; ivy serves one model at a time, so
+no parallel fan-out), every note verify-green (compile `-D warnings`, assertions
+run, `ignore` blocks fail as declared — none needed this wave; the
+dangling-CString trap is honestly a warning, not a hard error, and the prose
+says so), panache-formatted. FFI blocks link against real libc symbols
+(`strlen`, `getcwd`) declared `extern "C"` — self-contained and runnable; the
+async note hand-rolls a 12-line std executor instead of pulling tokio. The one
+contested row ([[keep-lint-policy-out-of-crate-source]]) presents both positions
+with citations. The MOC acquires five sections (unsafe code policy, crossing the
+FFI boundary, crate structure and lint policy, metaprogramming, performance and
+async) and two new iterator entries; histogram now 0 `indexed` and 161
+`committed` — every kept ledger row is a note. **Next action: wave 6** (the
+`rust-idioms` skill).
 
 ## Wave A — scan → ledger (the only wave needing judgment about *shape*)
 
@@ -144,7 +158,8 @@ six such mentions).
   [[rust-idioms-moc]])
 - [x] Wave 3 — API design (62 notes, 2026-12-30; hub: [[rust-idioms-moc]])
 - [x] Wave 4 — GoF patterns (19 notes, 2026-12-30; hub: [[rust-idioms-moc]])
-- [ ] Wave 5 — Community & FFI patterns
+- [x] Wave 5 — Community & FFI patterns (18 notes, 2026-12-30; hub:
+  [[rust-idioms-moc]])
 
 Per-wave exit: no row in that wave below `verified`, and every committed note
 cites ≥1 source chapter. Run `pkm-note-review` on the wave's diff before commit.

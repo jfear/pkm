@@ -12,8 +12,9 @@ updated: 2026-12-30
 
 Every note here follows [[rust-idioms-recipe]]: an imperative rule, a
 `Use when / avoid when` payload, and a good/bad example pair verified against a
-stable toolchain. Rows still unwritten live in [[rust-idioms-ledger]] (wave 5);
-they appear here only as they get promoted to notes.
+stable toolchain. All five writing waves are complete: every kept row of
+[[rust-idioms-ledger]] is a note here (the 73 cut rows stay recorded there with
+their reasons).
 
 ## Propagating errors
 
@@ -148,6 +149,10 @@ they appear here only as they get promoted to notes.
 - [[treat-option-as-zero-or-one-iterator]] — `Option` as a 0/1 iterator is
   `extend`/`chain` glue; elsewhere `if let` reads better *(contested; note shows
   both positions)*
+- [[avoid-intermediate-collections]] — keep the pipeline lazy; `collect` only
+  where the collection is actually consumed
+- [[reuse-accumulator-in-recursion]] — thread an accumulator through recursive
+  calls instead of concatenating fresh vectors on the way back up
 
 ## Collections and values
 
@@ -393,6 +398,54 @@ Prior question for all three GoF sections:
   `checked_`/`saturating_`/`wrapping_` visibly
 - [[annotate-must-use-on-discarded-returns]] — `#[must_use]` where ignoring the
   return value is a bug; `#[must_use = "…"]` says why
+
+## Unsafe code policy
+
+- [[contain-unsafe-in-minimal-module]] — confine `unsafe` to the smallest module
+  that upholds the invariants; callers meet only the safe façade
+- [[document-unsafe-preconditions]] — every `unsafe fn`/block carries the
+  `// SAFETY:` contract it depends on; speed alone never justifies `unsafe`
+- [[forbid-unsafe-crate-wide]] — `#![forbid(unsafe_code)]` at the root when the
+  crate must contain none; enforcement beats review discipline
+
+## Crossing the FFI boundary
+
+- [[accept-ffi-strings-as-borrowed-cstr]] — turn `*const c_char` into `&CStr`
+  inside a minimal `unsafe` block; validate before use
+- [[keep-cstring-alive-across-ffi-call]] — bind the `CString` so it outlives the
+  call; hand C a `Vec<u8>` when it may write
+- [[export-opaque-pointer-apis]] — hand out opaque pointers Rust owns; keep
+  caller-side transactional types transparent
+- [[consolidate-exported-types-into-one-wrapper]] — fold related exported
+  handles into one wrapper so no cross-type lifetime can be violated in C
+- [[map-rust-errors-to-ffi-int-codes]] — error enums become C int codes at the
+  boundary, with a description accessor
+
+## Crate structure and lint policy
+
+- [[prefer-small-single-purpose-crates]] — split at reuse boundaries, but weigh
+  the conflicting-versions dependency cost the chapter documents
+- [[keep-lint-policy-out-of-crate-source]] — `-D warnings` belongs in CI; a
+  published crate denies *named* lints, never `deny(warnings)` *(contested; note
+  shows both positions)*
+
+## Metaprogramming
+
+- [[collapse-boilerplate-with-macro-rules]] — functions first, traits second,
+  `macro_rules!` only for repetition the type system cannot abstract
+
+## Performance and async
+
+- [[benchmark-data-structure-choices]] — measure candidates at real sizes; folk
+  wisdom guesses wrong
+- [[prefer-vec-over-std-linkedlist]] — `Vec`/`VecDeque` by default; `LinkedList`
+  only for proven O(1) splice needs
+- [[buffer-raw-file-io]] — `BufReader`/`BufWriter` around `File`; raw per-line
+  I/O is a syscall per crumb
+- [[prefer-format-macro-over-string-push]] — `format!` builds strings; pre-sized
+  pushing only once measurement asks for it
+- [[keep-await-points-clean]] — never block inside `async`; don't hold `!Send`
+  values or thread-locals across `.await`
 
 ## Related
 
