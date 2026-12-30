@@ -85,11 +85,26 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
   serde's data model own the open/foreign sets *(contested; note shows both
   positions)*
 
-## Rust-native patterns (wave 4, to be curated)
+## Rust-native: type system (wave 5 — written)
 
-Candidates from Williams ch9–12 and the Community book (typestate, newtype,
-parse-don't-validate, sealed traits, RAII guards, …) await curation with the
-owner; the candidate table is in [[rust-design-patterns-ledger]].
+- [[typestate-in-rust]] — the protocol held by ZST markers and consuming
+  transitions: out-of-protocol calls fail to compile, not at runtime
+- [[newtype-in-rust]] — the one-field tuple struct: zero-cost type distinction
+  std itself is built from; how far `Deref` may reach is the contested seam
+  *(contested; note shows both positions)*
+- [[parse-dont-validate-in-rust]] — validators returning nothing are dead
+  weight; the boundary is parsers returning the checked type (`FromStr`, serde,
+  smart constructors)
+- [[sealed-trait-in-rust]] — three lines of privacy close a trait's
+  implementation set: semver headroom for traits users call and bound on, never
+  implement
+
+## Rust-native patterns (waves 6–7, to be written)
+
+Runtime & state (RAII guards, `mem::take/replace`, the interior-mutability
+ladder, on-stack dynamic dispatch) and composition & modules (pipelines,
+combinators, extension traits, modules-as-interfaces, contained mutability):
+frozen rows in [[rust-design-patterns-ledger]].
 
 ## Related
 
