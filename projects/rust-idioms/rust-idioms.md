@@ -1,14 +1,14 @@
 ---
 status: growing
 tags: [research]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Project: how do we collate nine Rust idiom sources into a write-time skill?
 
-> TL;DR: build a curated backlog of atomic, compile-verified Rust idiom/pattern
-> notes that will power a future `rust-idioms` skill. The ledger is the state;
-> any session can stop and resume where it left off.
+> TL;DR: done — 161 atomic, compile-verified Rust idiom/pattern notes power the
+> `rust-idioms` skill at `.agents/skills/rust-idioms/SKILL.md`. The ledger is
+> the state; any session can stop and resume where it left off.
 
 ## Question
 
@@ -31,6 +31,9 @@ The frozen recipe: see [[rust-idioms-recipe]]. Summary —
 - **Five themed waves** (error handling; ownership & types; API design; GoF
   patterns; Community/FFI patterns), worked after a wave-0 that builds the
   snippet-compile script.
+- **Skill shipped** (wave 6): `.agents/skills/rust-idioms/SKILL.md` triggers on
+  writing/refactoring/reviewing Rust and names the 161 note slugs by wave — it
+  retrieves notes, it does not restate rules.
 
 ## Evidence & runs
 
@@ -48,13 +51,16 @@ The frozen recipe: see [[rust-idioms-recipe]]. Summary —
 
 ## Done when
 
-- [ ] Ledger frozen after the Wave A scan; every source chapter maps to a ledger
-  row or a cut-with-reason row
-- [ ] Every `core`/`useful` row has a note matching the recipe schema, passing
-  the wave-0 verify script, citing ≥1 source chapter
-- [ ] `contested` rows show both positions with citations in their notes
-- [ ] `rust-idioms` skill drafted from the recipe, pruned to patterns that
-  actually appear in written code
+- [x] Ledger frozen after the Wave A scan; every source chapter maps to a ledger
+  row or a cut-with-reason row (234 rows: 161 kept, 73 cut; 2026-12-29)
+- [x] Every `core`/`useful` row has a note matching the recipe schema, passing
+  the wave-0 verify script, citing ≥1 source chapter (waves 1–5 complete
+  2026-12-30; histogram 161 `committed`)
+- [x] `contested` rows show both positions with citations in their notes (29
+  contested rows, all written up both-sides)
+- [x] `rust-idioms` skill drafted from the recipe, pruned to patterns that
+  actually appear in written code (wave 6, 2026-12-30:
+  `.agents/skills/rust-idioms/SKILL.md`)
 
 ## Related
 

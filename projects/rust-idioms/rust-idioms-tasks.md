@@ -6,8 +6,8 @@ updated: 2026-12-30
 
 # Tasks: build the Rust idioms corpus, wave by wave
 
-> TL;DR: the current position in [[rust-idioms]]. Waves 1–5 are complete (161
-> committed notes); wave 6 (the skill) is next; each wave is one line of task
+> TL;DR: the current position in [[rust-idioms]]. All waves are complete: 161
+> committed notes and the `rust-idioms` skill; each wave is one line of task
 > text — "per [[rust-idioms-recipe]], scope = ledger rows with wave=N" — because
 > the recipe, not a prompt, carries the contract.
 
@@ -85,8 +85,19 @@ contested row ([[keep-lint-policy-out-of-crate-source]]) presents both positions
 with citations. The MOC acquires five sections (unsafe code policy, crossing the
 FFI boundary, crate structure and lint policy, metaprogramming, performance and
 async) and two new iterator entries; histogram now 0 `indexed` and 161
-`committed` — every kept ledger row is a note. **Next action: wave 6** (the
-`rust-idioms` skill).
+`committed` — every kept ledger row is a note.
+
+Wave 6 (skill) complete 2026-12-30: `.agents/skills/rust-idioms/SKILL.md`
+drafted from [[rust-idioms-recipe]]. Trigger wording covers writing,
+refactoring, and reviewing Rust; the body restates no rules — it lists all 161
+committed slugs by wave (17 / 45 / 62 / 19 / 18, verified slug-for-slug against
+the ledger) with a one-line topic hint per wave, and a five-step working
+procedure: read every matched note in full before applying, cite slugs in review
+feedback, treat the 29 contested notes as both-positions notes, use
+[[rust-idioms-moc]] as the by-decision index, and fall back to the ledger's cut
+rows before inventing advice. Everything the recipe carries for *producing*
+notes (schema, verification contract, tiering, wave mechanics) is deliberately
+absent — the skill only needs what consuming the notes requires.
 
 ## Wave A — scan → ledger (the only wave needing judgment about *shape*)
 
@@ -166,12 +177,20 @@ cites ≥1 source chapter. Run `pkm-note-review` on the wave's diff before commi
 
 ## Wave 6 — skill
 
-- [ ] Draft `.agents/skills/rust-idioms/SKILL.md` from [[rust-idioms-recipe]],
-  keeping only what the notes actually need
-- [ ] Trigger wording keyed to writing/reviewing Rust; body points at the note
-  slugs by wave rather than restating rules
+- [x] Draft `.agents/skills/rust-idioms/SKILL.md` from [[rust-idioms-recipe]],
+  keeping only what the notes actually need (2026-12-30; no
+  schema/verify/tier content — retrieval and application only)
+- [x] Trigger wording keyed to writing/reviewing Rust; body points at the note
+  slugs by wave rather than restating rules (all 161 slugs listed verbatim,
+  script-checked against the ledger's committed rows)
 
 **Exit:** skill fires on a Rust-writing task and names the right notes.
+Spot-checked retrieval: "public `fn` taking text" →
+`accept-borrowed-types-in-signatures`; borrow-checker pressure →
+`avoid-clone-to-satisfy-borrow-checker`, `use-mem-take-to-move-out-of-borrow`;
+builder design → `use-builder-for-complex-construction`,
+`builder-setters-consume-self`; `CString` across FFI →
+`keep-cstring-alive-across-ffi-call`.
 
 ## Subagent guidance
 
