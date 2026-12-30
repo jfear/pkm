@@ -53,10 +53,37 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
   delegate; std ate the virtual proxy (`LazyLock`) and the protection proxy
   (lock guards)
 
-## Behavioral (wave 3)
+## Behavioral (wave 3 — written)
 
-Not yet written — the eleven rows (chain-of-responsibility through visitor) are
-in [[rust-design-patterns-ledger]].
+- [[chain-of-responsibility-in-rust]] — a live shape only where dispatch order
+  is data; fixed pipelines want plain sequencing *(contested; note shows both
+  positions)*
+- [[command-in-rust]] — alive for undo, queues, replay: the action is a value
+  taking its context as `execute`'s argument
+- [[interpreter-in-rust]] — alive as a problem, dead as a scaffold: recursive
+  enum + `eval` match; the parse half is plain recursive-descent functions
+  *(contested; note shows both positions)*
+- [[iterator-in-rust]] — not a port but a language trait: `impl Iterator` with
+  `next` alone; a private iterator interface is the anti-pattern
+- [[mediator-in-rust]] — alive only inverted: the mediator owns the components
+  and hands itself to them per call
+- [[memento-in-rust]] — the snapshot is a value (`Clone`, serde); the opaque
+  module-token form survives as the fence *(contested; note shows both
+  positions)*
+- [[observer-in-rust]] — alive as the event bus: closures in an event-keyed map;
+  `Weak` handles replace the detach discipline
+- [[state-in-rust]] — the FSM is data: enum + `match` for closed sets,
+  `dyn State` for open ones, typestate for compile-time protocols *(contested;
+  note shows both positions)*
+- [[strategy-in-rust]] — the most alive and least nameable: a generic bound, a
+  stored `fn`, or a closure; the class family is dead *(contested; note shows
+  both positions)*
+- [[template-method-in-rust]] — the default trait method calling required steps;
+  no super-call, so composition-first often wins *(contested; note shows both
+  positions)*
+- [[visitor-in-rust]] — `match` beats it for owned enums; `accept` dispatch and
+  serde's data model own the open/foreign sets *(contested; note shows both
+  positions)*
 
 ## Rust-native patterns (wave 4, to be curated)
 
