@@ -1,0 +1,166 @@
+---
+status: growing
+tags: [rust]
+updated: 2026-12-30
+---
+
+# Import items explicitly — never `use path::*`
+
+> TL;DR: no glob imports of crates, preludes, or enum variants; a glob hides
+> which names the file actually needs, so a dependency update breaks the build
+> with errors pointing nowhere and name-clashes — rename a long enum name
+> locally (`use SomeEnum as Se`) instead of globbing its variants.
+
+## Use when / avoid when
+
+Import explicitly when:
+
+- You depend on crates you do not control: when an update *removes* an item, the
+  compiler complains of undefined symbols "with absolutely no idea where these
+  came from", because the glob line records none of the items the file uses;
+  when an update *adds* an item, it can clash with a bare name you already use.
+- You are tempted to `use SomeEnum::*` to shorten variant-heavy code — bare
+  variants "obscure the types and in some cases the fact that an enum is being
+  handled"; the sanctioned shortcut is renaming the enum itself with
+  `use SomeEnum as Se;` in the small scope that needs it (an acronym of the
+  type, placed at the top of that function).
+- Production code reaches for `use some_crate::prelude::*;` — preludes belong to
+  prototyping convenience, not shipped code.
+
+Avoid when (the sanctioned exceptions):
+
+- Unit-test modules: `use super::*` is "a well-defined idiom" and the guide
+  carves it out by name.
+- You are on the consuming end of a deliberately curated crate prelude —
+  authoring one for others to glob is good practice ([[expose-prelude-module]]);
+  this rule binds everything *else* you import.
+
+## Idiomatic
+
+```rust
+mod remote_service {
+    #[derive(PartialEq, Debug)]
+    pub enum ConnectionState {
+        Idle,
+        Connected,
+        Closed,
+    }
+
+    pub struct Endpoint {
+        pub host: String,
+    }
+
+    pub fn endpoint(host: &str) -> Endpoint {
+        Endpoint {
+            host: host.to_string(),
+        }
+    }
+}
+
+use remote_service::{endpoint, ConnectionState};
+
+fn describe(state: &ConnectionState) -> &'static str {
+    // Long enum name, small scope: rename it; never glob its variants.
+    use ConnectionState as Cs;
+    match state {
+        Cs::Idle => "idle",
+        Cs::Connected => "connected",
+        Cs::Closed => "closed",
+    }
+}
+
+fn main() {
+    let site = endpoint("cache.internal");
+    assert_eq!(site.host, "cache.internal");
+    assert_eq!(describe(&ConnectionState::Idle), "idle");
+    assert_eq!(describe(&ConnectionState::Connected), "connected");
+    assert_eq!(describe(&ConnectionState::Closed), "closed");
+}
+```
+
+## Non-idiomatic
+
+```rust
+mod remote_service {
+    #[derive(PartialEq, Debug)]
+    pub enum ConnectionState {
+        Idle,
+        Connected,
+        Closed,
+    }
+
+    pub struct Endpoint {
+        pub host: String,
+    }
+
+    pub fn endpoint(host: &str) -> Endpoint {
+        Endpoint {
+            host: host.to_string(),
+        }
+    }
+}
+
+use remote_service::*;
+use ConnectionState::*;
+
+fn describe(state: &ConnectionState) -> &'static str {
+    match state {
+        Idle => "idle",
+        Connected => "connected",
+        Closed => "closed",
+    }
+}
+
+fn main() {
+    let site = endpoint("cache.internal");
+    assert_eq!(site.host, "cache.internal");
+    assert_eq!(describe(&Idle), "idle");
+    assert_eq!(describe(&Connected), "connected");
+    assert_eq!(describe(&Closed), "closed");
+}
+```
+
+Worse: shorter, legal — and the file no longer declares what it needs. The
+concrete bill arrives on a dependency update: an item removed behind a glob
+surfaces as an unresolved-name error on a line that never listed what it
+imported, so the audit is "read the whole file for bare names"; an item *added*
+upstream can collide with one of your bare names and break the build from
+someone else's release. rust-analyzer's cognate rule — qualify `hir` and `ast`
+items rather than importing them bare — exists for the same failure: "avoids
+name clashes, makes the layer clear at a glance". The variant glob does a
+quieter damage: `Idle =>` in the `match` arm reads like a local constant, hiding
+both the type and the fact that an enum is being handled, and a second glob from
+another crate can shadow the bare name invisibly. Neither tool saves you —
+rustfmt has no opinion on globbing and no clippy lint rejects it by default —
+and rust-analyzer's flat "avoid local `use MyEnum::*` imports" is consistency,
+enforced by review, standing behind the same rule.
+
+## Related
+
+- [[expose-prelude-module]] — the other side of the transaction: authors ship a
+  curated prelude for users to glob; this rule governs every *other* import
+- [[mod-rs-declarations-only]] — next-door rule in the same chapter: interface
+  lines (declarations, re-exports) kept apart from definitions
+- [[extend-foreign-types-via-extension-traits]] — why the explicit import is
+  load-bearing documentation: an extension trait's methods silently do not exist
+  unless the trait is in scope
+
+## Sources
+
+Upstream: <https://github.com/canonical/rust-best-practices> ,
+<https://github.com/rust-lang/rust-analyzer>
+
+- rust-best-practices — site/src/import-discipline.md, "Don't import all": do
+  not use `*` from a crate — updated crates removing items leave the compiler
+  "complain of undefined symbols, but with absolutely no idea where these came
+  from", and "updates can now cause name-clashes"; preludes should not be used
+  in production code though they remain handy for prototypers (and are still
+  worth *providing*); do not bring enum variants into scope with `*` ("obscures
+  the types and in some cases the fact that an enum is being handled"); a
+  too-long enum name may be renamed locally with `use ... as ...` (acronym, e.g.
+  `TaskStatus` → `Ts`, placed at the top of the function needing it);
+  `use super::*` is the accepted exception inside a unit-test module
+- rust-analyzer — docs/book/src/contributing/style.md, "Import Style": "avoid
+  local `use MyEnum::*` imports" (consistency); qualify items from `hir` and
+  `ast` — rationale "avoids name clashes, makes the layer clear at a glance";
+  prefer `use crate::foo::bar`, the form that works in all cases

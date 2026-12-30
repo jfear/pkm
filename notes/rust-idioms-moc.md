@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [moc, rust]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # MOC: Rust idioms — Map of Content
@@ -13,7 +13,7 @@ updated: 2026-12-29
 Every note here follows [[rust-idioms-recipe]]: an imperative rule, a
 `Use when / avoid when` payload, and a good/bad example pair verified against a
 stable toolchain. Rows still unwritten live in [[rust-idioms-ledger]] (waves
-3–5); they appear here only as they get promoted to notes.
+4–5); they appear here only as they get promoted to notes.
 
 ## Propagating errors
 
@@ -162,6 +162,159 @@ stable toolchain. Rows still unwritten live in [[rust-idioms-ledger]] (waves
 - [[populate-structs-in-field-order]] — fill fields in declaration order,
   shorthand where possible
 
+## Designing a function signature
+
+- [[accept-borrowed-types-in-signatures]] — take `&str`/`&[T]`/`&T`, return
+  owned: accept the widest type, hand back what you built
+- [[let-callers-own-allocations]] — take what you need, borrow the rest; the
+  caller supplies the allocation, not your body
+- [[mutate-through-mut-references]] — change the caller's data in place through
+  `&mut` instead of returning a rebuilt copy
+- [[pass-read-write-by-value]] — take `R: Read` / `W: Write` by value; callers
+  can still hand in `&mut` sources
+- [[generics-minimize-parameter-assumptions]] — bound the capability you use
+  (`impl IntoIterator`), not the container you imagined *(contested; note shows
+  both positions)*
+- [[avoid-monomorphization-at-crate-boundaries]] — keep public faces concrete;
+  funnel generics through a `&mut dyn` core *(contested; note shows both
+  positions)*
+- [[express-preconditions-in-signature]] — demand the proof in the parameter
+  type (`&User`, not `Option<&User>` that swallows `None`)
+- [[hide-generic-params-where-possible]] — elision and `impl Trait` hide type
+  parameters; lifetimes stay visible
+- [[context-parameters-first]] — threaded context goes first; several threads of
+  it become one `Ctx`
+- [[push-control-flow-to-caller]] — no hidden `if` inside the callee; the call
+  site branches
+- [[return-values-not-out-params]] — multiple results come back as tuple or
+  struct, never through `&mut` out-params
+- [[return-intermediate-results]] — hand back the offset/remainder the caller
+  plausibly wants; discarding it forces a re-scan
+- [[accept-callbacks-as-generic-fn-traits]] — accept `impl Fn`/`FnMut`/`FnOnce`;
+  `fn` pointers reject every capturing closure
+- [[return-closures-as-impl-fn]] — return `impl Fn`; naming or boxing the type
+  is rarely needed
+- [[pattern-match-params-in-body]] — destructure tuple/struct params on the
+  body's first line; the signature states the type, not the dissection
+
+## Taming argument lists
+
+- [[replace-bool-params-with-named-types]] — `new(Small, Round)` says what
+  `new(false, true)` hides
+- [[split-function-called-with-literal-bool]] — every caller passes the same
+  literal? Split into two functions
+- [[config-struct-over-many-params]] — many optional parameters become one
+  `Config` struct the caller builds
+- [[model-optional-arguments-with-builders-or-options]] — builders or
+  `Option<T>` params, not trait-per-arity overloading *(contested; note shows
+  both positions)*
+- [[model-flag-sets-with-bitflags]] — a set of flags is a bitflags newtype, not
+  an enum with discriminant arithmetic
+
+## Constructing values
+
+- [[provide-new-associated-constructors]] — `new()` plus named `from_`/variant
+  factories are the public construction surface *(contested; note shows both
+  positions)*
+- [[prefer-default-over-zero-arg-new]] — a sensible empty value belongs in
+  `Default`, not a zero-arg `new` *(contested; note shows both positions)*
+- [[implement-default-for-composeable-types]] — `Default` is what makes
+  `..Default::default()` and `*_or_default` compose
+- [[use-builder-for-complex-construction]] — many optional parts, validation, or
+  flavors call for a builder *(contested; note shows both positions)*
+- [[builder-setters-consume-self]] — chain with `with_x(self) -> Self`; keep
+  `&mut self` builders for non-consuming use *(contested; note shows both
+  positions)*
+- [[hide-builder-constructor-behind-type-builder]] — `MyType::builder()`, never
+  a public `MyTypeBuilder::new()`
+- [[simple-factory-function-returns-enum-or-dyn]] — runtime product choice: a
+  plain function returning an enum or `Box<dyn Trait>`
+
+## Conversions and operator traits
+
+- [[implement-from-and-tryfrom-not-into]] — implement `From`/`TryFrom` on the
+  more specific type; the blanket impls give `Into`/`TryInto`
+- [[use-tryfrom-for-fallible-conversions]] — a conversion that can fail is
+  `TryFrom`; `From` that panics breaks its contract *(contested; note shows both
+  positions)*
+- [[implement-fromiterator-and-extend]] — collection-like types implement
+  `FromIterator` and `Extend` so `.collect()` and `.extend()` work
+- [[derive-common-traits-on-data-types]] — derive `Debug`/`Clone`/comparison
+  eagerly on data; `Copy` stops at the resource boundary *(contested; note shows
+  both positions)*
+- [[overload-operators-only-with-matching-semantics]] — implement `std::ops`
+  only where the operator symbol keeps its usual meaning
+
+## Trait design and dispatch
+
+- [[prefer-static-dispatch-trait-objects-when-open]] — static dispatch when
+  types are known; `Box<dyn Trait>` for the open set *(contested; note shows
+  both positions)*
+- [[use-dyn-for-heterogeneous-collections]] — heterogeneous collections need
+  `dyn` or an enum; generics are not subclasses
+- [[bind-dyn-trait-in-binding-for-stack-dispatch]] — `&mut dyn Trait` on the
+  binding gets dynamic dispatch without a heap allocation
+- [[keep-public-traits-object-safe]] — keep public traits dyn-compatible;
+  quarantine generic methods with `where Self: Sized`
+- [[avoid-downcasting-trait-objects]] — reaching for `downcast_ref` means the
+  trait is missing the behavior *(contested; note shows both positions)*
+- [[share-behavior-via-traits-not-struct-hierarchies]] — trait impls share
+  behavior; embedded-struct forwarding emulates inheritance and fails Liskov
+- [[seal-traits-for-controlled-extension]] — `pub trait Sealed` when downstream
+  must not add implementations
+- [[grant-capabilities-with-blanket-impls]] — `impl<T: Bound> Trait for T`
+  grants a capability to everything that already qualifies
+- [[extend-foreign-types-via-extension-traits]] — methods on foreign types come
+  from an extension trait, not a free function
+- [[bundle-bounds-behind-named-traits]] — a bound list that spans a line becomes
+  one named trait with a blanket impl
+- [[declare-supertrait-bounds]] — supertraits so every implementation inherits
+  the capabilities it needs
+- [[model-trait-outputs-as-associated-types]] — one output per implementor means
+  an associated type; a generic parameter only for multiple inputs
+- [[encode-typestate-in-generic-parameter]] — protocol state in a `PhantomData`
+  parameter: illegal calls don't compile
+
+## API surface and future-proofing
+
+- [[keep-struct-fields-private-unless-data-only]] — fields stay private behind
+  an invariant; public fields only for genuine data-transfer structs
+- [[no-redundant-trait-bounds-on-data-structs]] — don't repeat `Clone`/`Debug`
+  as struct bounds; require them where used
+- [[hide-return-representation-behind-newtype-or-impl-trait]] — return a newtype
+  or `impl Trait`, not `Enumerate<Skip<I>>` *(contested; note shows both
+  positions)*
+- [[mark-public-types-non-exhaustive]] — `#[non_exhaustive]` when adding fields
+  or variants must stay a non-breaking change
+- [[keep-published-types-send-sync]] — publish `Send + Sync` types or document
+  why not; assert it for raw-pointer wrappers *(contested; note shows both
+  positions)*
+- [[gate-serde-impls-behind-feature]] — `Serialize`/`Deserialize` behind a
+  `serde` feature; never force the dependency on consumers
+- [[keep-serde-types-local]] — wire-format types live at the caller's edge; a
+  remote API never dictates internal types
+- [[expose-prelude-module]] — a `prelude` module re-exports what every user
+  needs in one `use`
+- [[smart-pointers-no-shadowed-inherent-methods]] — a smart pointer gets no
+  inherent method `Deref` would shadow
+- [[prefer-methods-over-free-functions]] — when the receiver's state outlives
+  the call, it wants a method *(contested; note shows both positions)*
+- [[prefer-free-functions-over-doer-objects]] — structs hold state; behavior in
+  a `ThingDoer::do_thing()` belongs as a free function *(contested; note shows
+  both positions)*
+
+## Imports and module hygiene
+
+- [[no-glob-imports]] — import items explicitly; globs turn upstream changes
+  into mystery name-clashes
+- [[mod-rs-declarations-only]] — `mod.rs` declares and re-exports; definitions
+  live in the module files
+- [[use-self-alias-in-impls]] — `Self` inside `impl` blocks survives renaming
+  the type
+- [[name-multiline-condition-halves]] — a multi-line condition gets named
+  boolean halves, not a detached wrapped guard
+- [[inline-single-use-helpers]] — a helper used once is a block, not a function
+
 ## Pattern matching
 
 - [[match-exhaustively-on-internal-enums]] — no `_` arm on internal enums: new
@@ -180,6 +333,8 @@ stable toolchain. Rows still unwritten live in [[rust-idioms-ledger]] (waves
 - [[minimal-type-annotations]] — annotate only what inference cannot decide
 - [[name-overflow-behavior-explicitly]] — where overflow is plausible, choose
   `checked_`/`saturating_`/`wrapping_` visibly
+- [[annotate-must-use-on-discarded-returns]] — `#[must_use]` where ignoring the
+  return value is a bug; `#[must_use = "…"]` says why
 
 ## Related
 

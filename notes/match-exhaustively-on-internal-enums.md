@@ -106,8 +106,8 @@ attention of the next maintainer", as the source puts it.
   enums keep the arm list meaningfully small
 - [[domain-error-enum-per-crate]] — the same tripwire on the error path: a new
   error variant should break every handler
-- `mark-public-types-non-exhaustive` *(unwritten)* — the deliberate opposite
-  across an API boundary, where wildcard arms are mandatory
+- [[mark-public-types-non-exhaustive]] — the deliberate opposite across an API
+  boundary, where wildcard arms are mandatory
 
 ## Sources
 
