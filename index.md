@@ -23,6 +23,10 @@ updated: 2026-12-30
 - [[rust-idioms]] — collating nine Rust idiom sources into compile-verified
   notes for the `rust-idioms` skill (closed 2026-12-30: 161 notes, skill
   shipped; hub: [[rust-idioms-moc]])
+- [[rust-design-patterns]] — human-readable design-patterns reference: 23
+  detailed GoF-in-Rust notes (origin, ASCII structure, Rust rendering, verdict),
+  then a curated Rust-native wave (open 2026-12-30; backlog:
+  [[rust-design-patterns-ledger]])
 
 ## Rust idioms
 

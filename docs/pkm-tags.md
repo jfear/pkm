@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [meta]
-updated: 2026-01-03
+updated: 2026-12-30
 ---
 
 # Tag vocabulary
@@ -10,16 +10,17 @@ updated: 2026-01-03
 > before using them in notes; prefer fewer, broader tags — links do the
 > fine-grained work.
 
-  | Tag | Means |
-  | --- | --- |
-  | `moc` | Map of Content — a hub note organizing other notes |
-  | `meta` | About this vault itself (conventions, tools-of-the-system) |
-  | `pkm` | Knowledge-management subject matter |
-  | `tooling` | Software, editors, CLIs, LSPs |
-  | `neovim` | Neovim-specific |
-  | `research` | Synthesis of external sources (has References) |
-  | `rust` | Rust the language: idioms, patterns, tooling behavior |
-  | `running-log` | Append-only chronology (experiments, logs) |
+  | Tag               | Means                                                      |
+  | ---               | ---                                                        |
+  | `moc`             | Map of Content — a hub note organizing other notes         |
+  | `meta`            | About this vault itself (conventions, tools-of-the-system) |
+  | `pkm`             | Knowledge-management subject matter                        |
+  | `tooling`         | Software, editors, CLIs, LSPs                              |
+  | `neovim`          | Neovim-specific                                            |
+  | `research`        | Synthesis of external sources (has References)             |
+  | `rust`            | Rust the language: idioms, patterns, tooling behavior      |
+  | `design-patterns` | Design-pattern reference notes (GoF-in-Rust, Rust-native)  |
+  | `running-log`     | Append-only chronology (experiments, logs)                 |
 
 Rules:
 
