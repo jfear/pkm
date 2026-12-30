@@ -29,15 +29,15 @@ Atomic-note keys link the existing agent-facing notes (unchangeable, link-only).
 
 ## Wave 2 — structural
 
-  | Pattern (note slug) | RG        | EW                                          | CB  | Atomic counterparts                              | ⚔                       | Status  |
-  | ---                 | ---       | ---                                         | --- | ---                                              | ---                     | ---     |
-  | adapter-in-rust     | adapter   | ch6                                         | —   | [[render-adapter-over-local-target-trait]]       |                         | indexed |
-  | bridge-in-rust      | bridge    | ch6                                         | —   | [[split-bridge-only-when-both-dimensions-vary]]  | ⚔ rarely vs when-2-dims | indexed |
-  | composite-in-rust   | composite | ch6                                         | —   | [[render-composite-as-trait-object-tree]]        |                         | indexed |
-  | decorator-in-rust   | decorator | ch6                                         | —   | [[render-decorator-as-wrapping-impl]]            |                         | indexed |
-  | facade-in-rust      | facade    | ch6 (incl. "modules and crates as facades") | —   | [[expose-prelude-module]] (thin)                 |                         | indexed |
-  | flyweight-in-rust   | flyweight | ch6                                         | —   | [[intern-shared-immutable-state-with-rc]] (thin) | ⚔ rare in Rust          | indexed |
-  | proxy-in-rust       | proxy     | ch6                                         | —   | [[gate-service-with-proxy-same-trait]]           |                         | indexed |
+  | Pattern (note slug) | RG        | EW                                          | CB  | Atomic counterparts                              | ⚔                       | Status   |
+  | ---                 | ---       | ---                                         | --- | ---                                              | ---                     | ---      |
+  | adapter-in-rust     | adapter   | ch6                                         | —   | [[render-adapter-over-local-target-trait]]       |                         | verified |
+  | bridge-in-rust      | bridge    | ch6                                         | —   | [[split-bridge-only-when-both-dimensions-vary]]  | ⚔ rarely vs when-2-dims | verified |
+  | composite-in-rust   | composite | ch6                                         | —   | [[render-composite-as-trait-object-tree]]        |                         | verified |
+  | decorator-in-rust   | decorator | ch6                                         | —   | [[render-decorator-as-wrapping-impl]]            |                         | verified |
+  | facade-in-rust      | facade    | ch6 (incl. "modules and crates as facades") | —   | [[expose-prelude-module]] (thin)                 |                         | verified |
+  | flyweight-in-rust   | flyweight | ch6                                         | —   | [[intern-shared-immutable-state-with-rc]] (thin) | ⚔ rare in Rust          | verified |
+  | proxy-in-rust       | proxy     | ch6                                         | —   | [[gate-service-with-proxy-same-trait]]           |                         | verified |
 
 ## Wave 3 — behavioral
 

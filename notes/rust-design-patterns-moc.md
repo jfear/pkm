@@ -34,11 +34,24 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
 - [[singleton-in-rust]] — repudiated as architecture, exact as mechanism: inject
   the value, `OnceLock` as last resort *(contested; note shows both positions)*
 
-## Structural (wave 2)
+## Structural (wave 2 — written)
 
-Not yet written — the seven rows (adapter, bridge, composite, decorator, facade,
-flyweight, proxy) with their sources and contested flags are in
-[[rust-design-patterns-ledger]].
+- [[adapter-in-rust]] — alive and nearly trivial: own the foreign value,
+  implement your trait over it; coherence eats the wrapper when you skip it
+- [[bridge-in-rust]] — split the hierarchy in two only when both halves
+  genuinely vary *(contested; note shows both positions)*
+- [[composite-in-rust]] — trait-object tree for open node sets; recursive enum +
+  `match` when the set is closed
+- [[decorator-in-rust]] — not a port but std's own style: wrapping types that
+  re-implement the trait (`BufReader`, iterator adapters)
+- [[facade-in-rust]] — mostly eaten by the language: modules and crates are the
+  facade; the object stays only where orchestration carries state
+- [[flyweight-in-rust]] — genuine but parochial: `Rc`-intern the shared
+  immutable part, and only after a profile asks *(contested; note shows both
+  positions)*
+- [[proxy-in-rust]] — alive as the gate: same trait as the service, decide then
+  delegate; std ate the virtual proxy (`LazyLock`) and the protection proxy
+  (lock guards)
 
 ## Behavioral (wave 3)
 
