@@ -31,8 +31,19 @@ panache-formatted, then committed with the review gate. All three contested rows
 [[unwrap-in-tiny-scopes]]) present both positions with citations. Histogram now
 143 `indexed` + 18 `committed`. The note hub is [[rust-idioms-moc]], wired into
 `index.md`; committed notes' slugs are now wikilinks everywhere, incl. the pilot
-`## Related` lines. **Next action: wave 2** (ownership & types, 44 rows left —
-[[no-self-referential-structs]] is already committed).
+`## Related` lines.
+
+Wave 2 (ownership & types) complete 2026-12-29: 44 rows written by eleven serial
+worker batches of four (`.agent-work/wave2/` drafts — ivy serves one model at a
+time, so no parallel fan-out this wave), every note verify-green (compile
+`-D warnings`, assertions run, `ignore` blocks fail as declared),
+panache-formatted. All three contested rows
+([[prefer-mut-plumbing-over-rc-refcell]],
+[[prefer-iterator-adapters-over-loops]],
+[[treat-option-as-zero-or-one-iterator]]) present both positions with citations.
+The MOC now groups wave-1 + wave-2 notes by decision, not wave. Histogram: 99
+`indexed` + 62 `committed`. **Next action: wave 3** (API design; 62 wave-3 rows
+in the ledger).
 
 ## Wave A — scan → ledger (the only wave needing judgment about *shape*)
 
@@ -100,7 +111,8 @@ backticked mention of its slug vault-wide into a wikilink (the pilot notes carry
 six such mentions).
 
 - [x] Wave 1 — error handling (16 notes, 2026-12-29; hub: [[rust-idioms-moc]])
-- [ ] Wave 2 — ownership & types
+- [x] Wave 2 — ownership & types (44 notes, 2026-12-29; hub:
+  [[rust-idioms-moc]])
 - [ ] Wave 3 — API design
 - [ ] Wave 4 — GoF patterns
 - [ ] Wave 5 — Community & FFI patterns

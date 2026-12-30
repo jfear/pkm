@@ -101,12 +101,12 @@ bytes.
 
 ## Related
 
-- `reserve-deref-for-smart-pointers` *(unwritten)* — the other way structs fake
-  borrowing: coercion via `Deref` abuse
-- `phase-split-read-write-borrows` *(unwritten)* — restructuring around the
-  borrow checker instead of fighting it, same instinct inside one method
-- `no-raw-pointer-caching` *(unwritten)* — the same failure made unsound: a view
-  kept alive past the bytes it points into
+- [[reserve-deref-for-smart-pointers]] — the other way structs fake borrowing:
+  coercion via `Deref` abuse
+- [[phase-split-read-write-borrows]] — restructuring around the borrow checker
+  instead of fighting it, same instinct inside one method
+- [[no-raw-pointer-caching]] — the same failure made unsound: a view kept alive
+  past the bytes it points into
 
 ## Sources
 
