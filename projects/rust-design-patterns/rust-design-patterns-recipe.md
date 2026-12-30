@@ -51,7 +51,9 @@ updated: YYYY-MM-DD
 ## When the language ate it ← what replaces it; may be "nothing — it survives"
 ## Related                  ← [[skip-gof-patterns-rust-features-cover]], the
                               pattern's atomic counterpart(s), ≥2 sibling notes
-## Rust-native candidates (wave 4 input — not yet frozen)
+## Rust-native candidates (wave 4 — FROZEN 2026-12-30; the curated row list is
+in [[rust-design-patterns-ledger]] §Wave 4; the pool below is kept for
+provenance only)
 
 From Williams ch9–12: data flows downward, contained mutability,
 modules-as-interfaces, pack lightly, newtype, parse-don't-validate, typestate,
@@ -147,13 +149,16 @@ the vendored copy `projects/rust-design-patterns/verify_snippets.py`.
 
 ## Waves and cadence
 
-  | Wave | Content                                                                                                                                     | Batch size               |
-  | ---  | ---                                                                                                                                         | ---                      |
-  | 0    | Vendor verify script (done), `warn` fence attr (done)                                                                                       | —                        |
-  | 1    | Creational: abstract-factory, builder, factory-method, prototype, singleton                                                                 | 1 batch of 5 (may split) |
-  | 2    | Structural: adapter, bridge, composite, decorator, facade, flyweight, proxy                                                                 | 3–4 per batch            |
-  | 3    | Behavioral: chain-of-responsibility, command, interpreter, iterator, mediator, memento, observer, state, strategy, template-method, visitor | 3–4 per batch            |
-  | 4    | Curate Rust-native candidate list (below) with the owner → freeze → Rust-native waves                                                       | —                        |
+  | Wave | Content                                                                                                                                        | Batch size               |
+  | ---  | ---                                                                                                                                            | ---                      |
+  | 0    | Vendor verify script (done), `warn` fence attr (done)                                                                                          | —                        |
+  | 1    | Creational: abstract-factory, builder, factory-method, prototype, singleton                                                                    | 1 batch of 5 (may split) |
+  | 2    | Structural: adapter, bridge, composite, decorator, facade, flyweight, proxy                                                                    | 3–4 per batch            |
+  | 3    | Behavioral: chain-of-responsibility, command, interpreter, iterator, mediator, memento, observer, state, strategy, template-method, visitor    | 3–4 per batch            |
+  | 4    | Curate Rust-native candidate list with the owner → freeze (done 2026-12-30; 13 notes frozen into waves 5–7 in [[rust-design-patterns-ledger]]) | —                        |
+  | 5    | Rust-native type system: typestate, newtype, parse-dont-validate, sealed-trait                                                                 | 1 batch of 4             |
+  | 6    | Rust-native runtime: raii-guard, mem-take-replace, interior-mutability-ladder, on-stack-dynamic-dispatch                                       | 1 batch of 4             |
+  | 7    | Rust-native composition: pipeline-composition, combinator-idioms, extension-trait, modules-as-interfaces, contained-mutability                 | 1 batch of 5             |
 
 - MOC: create `notes/rust-design-patterns-moc.md` with the first wave-1 commit;
   update on every subsequent commit; cross-link from [[rust-idioms-moc]] and
@@ -179,6 +184,9 @@ the vendored copy `projects/rust-design-patterns/verify_snippets.py`.
   <https://github.com/RefactoringGuru/design-patterns-rust> (CC BY-NC-ND 4.0).
 - rust-unofficial. *Patterns* (Community Patterns Idea Book):
   <https://github.com/rust-unofficial/patterns> (MPL-2.0).
+- rust-lang. *Rust API Guidelines*:
+  <https://github.com/rust-lang/api-guidelines> (MIT/Apache) — source key AG,
+  used by `extension-trait-in-rust`.
 - blessed.rs: *Crates for experienced Rust developers*:
   <https://blessed.rs/crates>.
 - Frozen from run `2026-12-30-rust-design-patterns` (`.agent-work/`, problem

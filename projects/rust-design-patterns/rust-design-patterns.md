@@ -64,7 +64,8 @@ the earlier run's source table did not record.[^3]
 
 - Explored and frozen 2026-12-30 in
   `.agent-work/2026-12-30-rust-design-patterns/problem.md` (scratch, untracked).
-- Backlog: [[rust-design-patterns-ledger]] (23 GoF rows + wave-4 input).
+- Backlog: [[rust-design-patterns-ledger]] (23 GoF rows + 13 frozen Rust-native
+  rows).
 - Book TOC (per-pattern chapters) and licenses verified against the local
   checkouts and the PDF copyright page 2026-12-30.
 
@@ -74,8 +75,9 @@ the earlier run's source table did not record.[^3]
   verdicts cited (⚔ rows showing both positions).
 - [ ] `notes/rust-design-patterns-moc.md` exists, wired into `index.md` and
   cross-linked from [[rust-idioms-moc]].
-- [ ] Rust-native candidate list curated with the owner and frozen; Rust-native
-  waves planned in the ledger.
+- [x] Rust-native candidate list curated with the owner and frozen; Rust-native
+  waves planned in the ledger. (2026-12-30: 13 notes frozen into waves 5–7 —
+  type system / runtime & state / composition & modules.)
 
 ## Related
 

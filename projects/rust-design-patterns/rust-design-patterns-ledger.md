@@ -6,16 +6,17 @@ updated: 2026-12-30
 
 # Ledger: design-patterns reference backlog
 
-> TL;DR: resumable backlog for [[rust-design-patterns]] — 23 GoF rows + wave-4
-> Rust-native candidates. Statuses:
-> `indexed → drafted → verified → reviewed → committed`
+> TL;DR: resumable backlog for [[rust-design-patterns]] — 23 GoF rows (waves
+> 1–3, all verified) + 13 frozen Rust-native rows (waves 5–7, curated
+> 2026-12-30). Statuses: `indexed → drafted → verified → reviewed → committed`
 > ([[rust-design-patterns-recipe]]). ⚔ = sources disagree; the note must show
 > both positions.
 
 Source keys: **RG** = RefactoringGuru/design-patterns-rust (CC BY-NC-ND:
 link/paraphrase only); **EW** = Williams, *Design Patterns and Best Practices in
-Rust* (Packt 2026) chapter; **CB** = rust-unofficial/patterns (MPL-2.0).
-Atomic-note keys link the existing agent-facing notes (unchangeable, link-only).
+Rust* (Packt 2026) chapter; **CB** = rust-unofficial/patterns (MPL-2.0); **AG** =
+rust-lang/api-guidelines (MIT/Apache). Atomic-note keys link the existing
+agent-facing notes (unchangeable, link-only).
 
 ## Wave 1 — creational
 
@@ -58,30 +59,59 @@ Atomic-note keys link the existing agent-facing notes (unchangeable, link-only).
 Cross-cutting for every note: [[skip-gof-patterns-rust-features-cover]] (the
 meta-verdict, already `contested` in the atomics).
 
-## Wave 4 input — Rust-native candidates (unfrozen)
+## Wave 4 — curation (done 2026-12-30, frozen with the owner)
 
-Curation happens after wave 3; curation rule in [[rust-design-patterns-recipe]]
-§Rust-native candidates. Sources: EW ch9–12, CB idioms/patterns pages without an
-atomic yet, web staples.
+Candidate pool: EW ch9–12, CB idiom/pattern pages, web staples (pre-freeze table
+in git history `eba7042`). Curation decisions:
 
-  | Candidate                                                                         | Source              | Existing coverage                                                                                         |
-  | ---                                                                               | ---                 | ---                                                                                                       |
-  | typestate                                                                         | EW ch10+11          | [[encode-typestate-in-generic-parameter]] (atomic only)                                                   |
-  | newtype                                                                           | EW ch10, CB newtype | [[freeze-ownership-with-deref-only-newtype]], [[hide-return-representation-behind-newtype-or-impl-trait]] |
-  | parse-don't-validate                                                              | EW ch10             | —                                                                                                         |
-  | sealed trait                                                                      | EW ch10             | —                                                                                                         |
-  | RAII guard                                                                        | CB RAII, EW ch12    | [[destructors-never-fail-or-block]] (adjacent)                                                            |
-  | function pipelines / closures as strategy                                         | EW ch11             | [[render-strategy-as-trait-or-closure]], [[accept-callbacks-as-generic-fn-traits]]                        |
-  | data flows downward / contained mutability / modules-as-interfaces / pack lightly | EW ch9              | [[mod-rs-declarations-only]] (adjacent)                                                                   |
-  | Result/Option combinator idioms                                                   | EW ch12             | [[collect-first-error]], [[de-nest-combinator-chains]]                                                    |
-  | on-stack dynamic dispatch                                                         | CB                  | [[bind-dyn-trait-in-binding-for-stack-dispatch]]                                                          |
-  | mem::take / replace                                                               | CB                  | [[cell-replace-to-mutate-behind-shared-ref]] (adjacent)                                                   |
-  | handles/capabilities, ZSTs, interior-mutability ladder, extension traits          | web                 | scattered atomics                                                                                         |
+- **EW ch9 → 2 notes**: `modules-as-interfaces-in-rust` absorbs "data flows
+  downward"; `contained-mutability-in-rust` stands alone; "pack lightly" dropped
+  — covered by [[prefer-small-single-purpose-crates]] + the CB "Prefer Small
+  Crates" page.
+- **Small CB items folded**: temporary-mutability → `mem-take-replace-in-rust`;
+  generics-as-type-classes → `pipeline-composition-in-rust`. **Dropped**: optics
+  (too niche); return-consumed-arg-on-error — already atomic
+  [[return-consumed-argument-in-error]]; constructor/default idioms — already
+  atomics [[prefer-default-over-zero-arg-new]],
+  [[provide-new-associated-constructors]], [[builder-in-rust]].
+- **Web staples**: ZST zero-value markers absorbed by `typestate-in-rust`;
+  handles/capabilities dropped — no single source, adjacent idea already in
+  [[capability-flags-not-version-negotiation]].
 
-Ecosystem lens for curation: [blessed.rs/crates](https://blessed.rs/crates) —
-for each candidate, record which de facto crate embodies the pattern (typed
-builders, lazy globals, state machines, event buses) so Rust-native notes can
-cite ecosystem practice alongside std.
+Frozen shape: waves 5–7, three batches of 4–5, one `pkm-note-review` gate per
+batch as in waves 1–3. Schema = recipe schema **without**
+`## The pattern (OOP origin)`, replaced by `## The problem in unidiomatic Rust`;
+filenames keep the `<slug>-in-rust.md` convention. Ecosystem lens carries into
+every note: record the de facto crate(s) embodying the pattern via
+[blessed.rs/crates](https://blessed.rs/crates) and cite them alongside std.
+
+## Wave 5 — Rust-native: type system
+
+  | Pattern (note slug)         | Source                                                      | Atomic counterparts                                                                                                                                                                                                                           | ⚔                                                                      | Status  |
+  | ---                         | ---                                                         | ---                                                                                                                                                                                                                                           | ---                                                                    | ---     |
+  | typestate-in-rust           | EW ch10+11; absorbs web ZST-marker staple                   | [[encode-typestate-in-generic-parameter]]                                                                                                                                                                                                     |                                                                        | indexed |
+  | newtype-in-rust             | EW ch10, CB newtype                                         | [[use-newtype-to-distinguish-same-shaped-values]], [[validate-newtypes-at-construction]], [[freeze-ownership-with-deref-only-newtype]], [[hide-return-representation-behind-newtype-or-impl-trait]], [[replace-bool-params-with-named-types]] | ⚔ CB "Deref Polymorphism" anti-pattern vs the deref-only-newtype idiom | indexed |
+  | parse-dont-validate-in-rust | EW ch10                                                     | [[validate-newtypes-at-construction]] (adjacent)                                                                                                                                                                                              |                                                                        | indexed |
+  | sealed-trait-in-rust        | EW ch10, CB priv-extend (absorbs privacy-for-extensibility) | [[seal-traits-for-controlled-extension]]                                                                                                                                                                                                      |                                                                        | indexed |
+
+## Wave 6 — Rust-native: runtime & state
+
+  | Pattern (note slug)                | Source                                          | Atomic counterparts                                                                  | ⚔                                                               | Status  |
+  | ---                                | ---                                             | ---                                                                                  | ---                                                             | ---     |
+  | raii-guard-in-rust                 | CB RAII, EW ch12                                | [[destructors-never-fail-or-block]] (adjacent)                                       |                                                                 | indexed |
+  | mem-take-replace-in-rust           | CB mem-replace, temporary-mutability (absorbed) | [[use-mem-take-to-move-out-of-borrow]], [[cell-replace-to-mutate-behind-shared-ref]] |                                                                 | indexed |
+  | interior-mutability-ladder-in-rust | web staple + std docs (web pass at batch start) | [[cell-replace-to-mutate-behind-shared-ref]] (adjacent)                              |                                                                 | indexed |
+  | on-stack-dynamic-dispatch-in-rust  | CB                                              | [[bind-dyn-trait-in-binding-for-stack-dispatch]]                                     | ⚔ CB idiom predates `impl Trait` argument ergonomics; show both | indexed |
+
+## Wave 7 — Rust-native: composition & modules
+
+  | Pattern (note slug)           | Source                                       | Atomic counterparts                                                                              | ⚔   | Status  |
+  | ---                           | ---                                          | ---                                                                                              | --- | ---     |
+  | pipeline-composition-in-rust  | EW ch11, CB generics-type-classes (absorbed) | [[render-strategy-as-trait-or-closure]], [[accept-callbacks-as-generic-fn-traits]]               |     | indexed |
+  | combinator-idioms-in-rust     | EW ch12, CB option-iter                      | [[de-nest-combinator-chains]], [[collect-first-error]], [[treat-option-as-zero-or-one-iterator]] |     | indexed |
+  | extension-trait-in-rust       | AG future-proofing, web                      | [[extend-foreign-types-via-extension-traits]]                                                    |     | indexed |
+  | modules-as-interfaces-in-rust | EW ch9 (absorbs data-flows-downward)         | [[mod-rs-declarations-only]] (adjacent)                                                          |     | indexed |
+  | contained-mutability-in-rust  | EW ch9                                       | [[cell-replace-to-mutate-behind-shared-ref]] (adjacent)                                          |     | indexed |
 
 ## Notes on the sourcing
 
