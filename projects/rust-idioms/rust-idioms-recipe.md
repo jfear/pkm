@@ -1,15 +1,15 @@
 ---
-status: growing
+status: evergreen
 tags: [research]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Recipe: one atomic note per Rust idiom, compile-verified
 
 > TL;DR: the frozen working contract for the [[rust-idioms]] project — the note
-> schema, what "verified" means, how concepts are tiered and waved. Each wave is
-> one line of task text pointing here; this document is the seed of the eventual
-> `rust-idioms` skill and should lose everything that never gets used.
+> schema, what "verified" means, how concepts are tiered and waved. All waves
+> are complete; this is the recipe the `rust-idioms` skill was drafted from, and
+> everything here got used.
 
 ## Scope
 
@@ -147,7 +147,6 @@ A's cheats.rs gap check looks hardest there.
 
 - [[rust-idioms]] — the project this recipe serves
 - [[rust-idioms-ledger]] — backlog of rows this recipe processes
-- [[rust-idioms-tasks]] — wave checklists and current position
 
 ## References
 

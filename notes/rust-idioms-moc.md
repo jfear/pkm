@@ -1,5 +1,5 @@
 ---
-status: growing
+status: evergreen
 tags: [moc, rust]
 updated: 2026-12-30
 ---
@@ -452,7 +452,6 @@ Prior question for all three GoF sections:
 - [[rust-idioms]] — the project these notes serve
 - [[rust-idioms-ledger]] — the backlog; status of every row behind a note
 - [[rust-idioms-recipe]] — the contract each note's shape and verification
-- [[rust-idioms-tasks]] — where the project stands between waves
 
 ## References
 

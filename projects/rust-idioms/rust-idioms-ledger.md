@@ -1,14 +1,15 @@
 ---
-status: growing
+status: evergreen
 tags: [research]
 updated: 2026-12-30
 ---
 
 # Ledger: Rust idiom concepts, deduplicated backlog
 
-> TL;DR: the durable state of [[rust-idioms]]. One row per distinct concept;
-> claim a row, follow [[rust-idioms-recipe]], move its status. Any session stops
-> and resumes here — read the status histogram, pick the lowest-status wave.
+> TL;DR: the durable state of [[rust-idioms]], frozen at close 2026-12-30. One
+> row per distinct concept, every kept row `committed` (161), every rejected row
+> recorded with its cut reason (73). To extend the corpus, claim a new row and
+> follow [[rust-idioms-recipe]] as Waves A–6 did.
 
 ## How to use this
 
@@ -402,7 +403,6 @@ double-check rules and enrich note bodies (line refs into
 
 - [[rust-idioms]] — the project
 - [[rust-idioms-recipe]] — schema, tiers, waves, verification contract
-- [[rust-idioms-tasks]] — checklists per wave
 
 ## References
 

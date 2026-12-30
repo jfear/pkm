@@ -21,8 +21,8 @@ updated: 2026-12-30
 - [[session-core]] — what architecture should a Rust session-core process use?
   (answered by [[session-core-rust-architecture]], two live questions)
 - [[rust-idioms]] — collating nine Rust idiom sources into compile-verified
-  notes for a future `rust-idioms` skill (plan frozen; writing waves 1–5 of 5
-  complete; skill wave pending)
+  notes for the `rust-idioms` skill (closed 2026-12-30: 161 notes, skill
+  shipped; hub: [[rust-idioms-moc]])
 
 ## Rust idioms
 

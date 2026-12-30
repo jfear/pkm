@@ -1,14 +1,15 @@
 ---
-status: growing
+status: evergreen
 tags: [research]
 updated: 2026-12-30
 ---
 
 # Project: how do we collate nine Rust idiom sources into a write-time skill?
 
-> TL;DR: done — 161 atomic, compile-verified Rust idiom/pattern notes power the
-> `rust-idioms` skill at `.agents/skills/rust-idioms/SKILL.md`. The ledger is
-> the state; any session can stop and resume where it left off.
+> TL;DR: closed 2026-12-30 — 161 atomic, compile-verified Rust idiom/pattern
+> notes power the `rust-idioms` skill at `.agents/skills/rust-idioms/SKILL.md`.
+> To *use* the corpus, enter at [[rust-idioms-moc]]; this note is its
+> provenance.
 
 ## Question
 
@@ -25,9 +26,9 @@ The frozen recipe: see [[rust-idioms-recipe]]. Summary —
 - **Concept-first hybrid**: Wave A indexes every source's rules into one
   deduplicated, tiered [[rust-idioms-ledger]]; waves 1–5 write one note per kept
   concept. Source notes are coverage maps only, never summaries.
-- **Resumable by design**: [[rust-idioms-tasks]] + ledger statuses
-  (`indexed → drafted → verified → committed`); only fully verified notes get
-  committed.
+- **Verified-only commits**: ledger statuses
+  (`indexed → drafted → verified → committed`) carried the state wave to wave;
+  only verify-green notes were committed.
 - **Five themed waves** (error handling; ownership & types; API design; GoF
   patterns; Community/FFI patterns), worked after a wave-0 that builds the
   snippet-compile script.
@@ -37,8 +38,8 @@ The frozen recipe: see [[rust-idioms-recipe]]. Summary —
 
 ## Evidence & runs
 
-- Run `2026-12-29-rust-idioms-patterns` (explore + restructure; lives in
-  `.agent-work/` until Archive, which will promote artifacts and wire the MOC)
+- Run `2026-12-29-rust-idioms-patterns` (explore + restructure; raw scratch in
+  untracked `.agent-work/`)
 - Eight extraction sources plus cheats.rs as cross-check, catalogued with
   measured volumes in [[rust-idioms-recipe]] §Source table; read-only checkouts
   in `~/Sources/`
@@ -48,6 +49,33 @@ The frozen recipe: see [[rust-idioms-recipe]]. Summary —
   third (`design-patterns-rust`) splits its advice between markdown and code, so
   Wave A indexes Rust files as well as prose. The 150–250 candidate estimate
   predates the census and is treated as unverified until Wave A counts for real.
+
+## How it was built
+
+Wave A scanned the eight extraction sources (plus cheats.rs as cross-check) into
+the 234-row [[rust-idioms-ledger]]; waves 0–6 then ran off one line of task text
+each — "per [[rust-idioms-recipe]], scope = ledger rows with wave=N" — because
+the recipe, not a prompt, carries the contract.
+
+  | Wave | Scope                                                    | Result                                                            | Date       |
+  | ---- | -------------------------------------------------------- | ----------------------------------------------------------------- | ---------- |
+  | A    | scan 8 sources + cheats.rs cross-check                   | 234 ledger rows: 161 kept, 73 cut with reasons                    | 2026-12-29 |
+  | 0    | infrastructure                                           | snippet verify script + 2 pilot notes                             | 2026-12-29 |
+  | 1    | error handling                                           | 16 notes                                                          | 2026-12-29 |
+  | 2    | ownership & types                                        | 44 notes                                                          | 2026-12-29 |
+  | 3    | API design                                               | 62 notes                                                          | 2026-12-30 |
+  | 4    | GoF patterns                                             | 19 notes                                                          | 2026-12-30 |
+  | 5    | Community & FFI                                          | 18 notes                                                          | 2026-12-30 |
+  | 6    | skill                                                    | `.agents/skills/rust-idioms/SKILL.md`, retrieval-only             | 2026-12-30 |
+
+Notes were written by serial worker subagents in batches of four (ivy serves one
+model at a time, so no parallel fan-out); every note went verify-green (compile
+`-D warnings`, assertions run, `ignore` blocks fail as declared),
+`panache format`, then the `pkm-note-review` gate before commit. The verify
+script lives at `.agent-work/verify_snippets.py` (untracked scratch — save it
+before cleaning if the contract will ever be enforced again). The per-wave task
+file this section replaces is preserved in git history:
+`git log --follow -- projects/rust-idioms/rust-idioms-tasks.md`.
 
 ## Done when
 
@@ -64,10 +92,12 @@ The frozen recipe: see [[rust-idioms-recipe]]. Summary —
 
 ## Related
 
+- [[rust-idioms-moc]] — the hub: every note grouped by the decision you are
+  making, not the wave that produced it
 - [[rust-idioms-recipe]] — the frozen working recipe (schema, verification
-  contract, tiering rubric); the seed of the eventual skill
-- [[rust-idioms-ledger]] — the backlog: one row per concept, source-mapped
-- [[rust-idioms-tasks]] — wave checklists and current position
+  contract, tiering rubric); the recipe the skill was drafted from
+- [[rust-idioms-ledger]] — the backlog: one row per concept, source-mapped,
+  including the 73 cut rows with reasons
 - [[session-core]] — sibling Rust project that will consume the skill
 
 ## References
