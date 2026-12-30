@@ -30,8 +30,7 @@ Avoid when:
 - The split comes from construction or partial initialization — the patterns
   book's alternative is the builder ([[use-builder-for-complex-construction]]).
 - Only behavior differs while the API stays the same — the book's other
-  alternative is the Strategy pattern (`render-strategy-as-trait-or-closure`
-  *(unwritten)*).
+  alternative is the Strategy pattern ([[render-strategy-as-trait-or-closure]]).
 - The state is a runtime input that must move or live in one collection:
   instantiating a type parameter per state makes the states different types,
   which `dyn` or an enum does not ([[use-dyn-for-heterogeneous-collections]]).

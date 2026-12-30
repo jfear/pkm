@@ -12,8 +12,8 @@ updated: 2026-12-30
 
 Every note here follows [[rust-idioms-recipe]]: an imperative rule, a
 `Use when / avoid when` payload, and a good/bad example pair verified against a
-stable toolchain. Rows still unwritten live in [[rust-idioms-ledger]] (waves
-4–5); they appear here only as they get promoted to notes.
+stable toolchain. Rows still unwritten live in [[rust-idioms-ledger]] (wave 5);
+they appear here only as they get promoted to notes.
 
 ## Propagating errors
 
@@ -302,6 +302,64 @@ stable toolchain. Rows still unwritten live in [[rust-idioms-ledger]] (waves
 - [[prefer-free-functions-over-doer-objects]] — structs hold state; behavior in
   a `ThingDoer::do_thing()` belongs as a free function *(contested; note shows
   both positions)*
+
+## Rendering GoF patterns: creational
+
+Prior question for all three GoF sections:
+
+- [[skip-gof-patterns-rust-features-cover]] — check whether enums, iterators,
+  `Drop`, or closures already cover the pattern before naming it *(contested;
+  note shows both positions)*
+
+- [[abstract-factory-via-associated-types]] — a product family is one trait with
+  associated types; mixing families then fails to compile
+
+- [[factory-method-as-default-trait-method]] — the algorithm picks *when* to
+  create, a trait method picks *what*
+
+- [[rebuild-structures-with-fold-trait]] — rebuild trees through a `fold_*`
+  trait; one traversal, operations only state their changes
+
+## Rendering GoF patterns: structural
+
+- [[render-composite-as-trait-object-tree]] — uniform leaves and containers are
+  `Vec<Box<dyn Component>>`, `add` takes `impl Component + 'static`
+- [[render-adapter-over-local-target-trait]] — the target trait lives in your
+  crate and is implemented for the foreign adaptee
+- [[split-bridge-only-when-both-dimensions-vary]] — split abstraction from
+  implementation only when both hierarchies would explode *(contested; note
+  shows both positions)*
+- [[render-decorator-as-wrapping-impl]] — cross-cutting behavior wraps another
+  impl of the same trait; std I/O stacking is the model
+- [[gate-service-with-proxy-same-trait]] — the proxy implements the service's
+  own trait, gates, then delegates; clients never change
+
+## Rendering GoF patterns: behavioral
+
+- [[render-strategy-as-trait-or-closure]] — a trait bound or a stored
+  `fn`/closure, never an abstract-class hierarchy *(contested; note shows both
+  positions)*
+- [[use-visitor-only-for-open-type-sets]] — `match` on your enums is the
+  default; Visitor earns its keep only on open/foreign sets *(contested; note
+  shows both positions)*
+- [[render-command-objects-for-deferred-undo]] — deferred, undoable actions are
+  objects (or closures) taking context in `execute`
+- [[render-observer-as-closure-or-trait-bus]] — a closure registry or a
+  `Send + Sync` bus; deregister or hold `Weak` against leaks
+- [[prefer-enum-state-machines-over-state-objects]] — a closed machine is enums +
+  `match`; `Box<dyn State>` only for open state sets *(contested; note shows
+  both positions)*
+- [[chain-handlers-only-when-order-is-domain-data]] — a linked handler chain
+  only when dispatch order is itself domain data
+- [[mediator-owns-components-top-down]] — the mediator owns its components and
+  passes itself per call; no `Rc<RefCell<_>>` mesh *(contested; note shows both
+  positions)*
+- [[render-template-method-as-default-trait-method]] — a default trait method is
+  the skeleton; Rust has no super-call, and the fix is contested
+- [[snapshot-state-with-serialize]] — a Memento is a `Clone`/`Serialize`
+  snapshot; hand-rolled memento types rot
+- [[express-problems-as-mini-language]] — when ad-hoc branching recurs, the
+  problem wants an interpreter (or a macro)
 
 ## Imports and module hygiene
 

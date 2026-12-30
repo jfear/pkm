@@ -6,10 +6,10 @@ updated: 2026-12-30
 
 # Tasks: build the Rust idioms corpus, wave by wave
 
-> TL;DR: the current position in [[rust-idioms]]. Wave 4 (GoF patterns) is next;
-> each wave is one line of task text — "per [[rust-idioms-recipe]], scope =
-> ledger rows with wave=N" — because the recipe, not a prompt, carries the
-> contract.
+> TL;DR: the current position in [[rust-idioms]]. Wave 5 (Community & FFI
+> patterns) is next; each wave is one line of task text — "per
+> [[rust-idioms-recipe]], scope = ledger rows with wave=N" — because the recipe,
+> not a prompt, carries the contract.
 
 ## Where we are
 
@@ -59,8 +59,20 @@ mechanism was smoke-tested for the serde feature-gate row
 (`#![allow(unexpected_cfgs)]` required in `feature = "…"` blocks). The MOC
 acquires seven new decision sections (signatures, argument lists, construction,
 conversions, trait design, API surface, module hygiene); histogram now 37
-`indexed` and 124 `committed`. **Next action: wave 4** (GoF patterns; 19 wave-4
-rows in the ledger).
+`indexed` and 124 `committed`.
+
+Wave 4 (GoF patterns) complete 2026-12-30: 19 rows written by five serial worker
+batches (`.agent-work/wave4/` drafts; ivy serves one model at a time, so no
+parallel fan-out), every note verify-green (compile `-D warnings`, assertions
+run, blocks single-file self-contained), panache-formatted. All seven contested
+rows present both positions with citations — strategy as trait/closure vs the
+abstract-class transliteration, skip-patterns-first (YAGNI vs design
+vocabulary), Visitor legitimacy, closed state machines, the Bridge split (the
+two books disagree with each other and internally), Mediator's ownership and its
+shared-mutability tax, and the missing Template Method super-call. The MOC
+acquires three GoF sections (creational, structural, behavioral); histogram now
+18 `indexed` and 143 `committed`. **Next action: wave 5** (Community & FFI; 18
+wave-5 rows in the ledger).
 
 ## Wave A — scan → ledger (the only wave needing judgment about *shape*)
 
@@ -131,7 +143,7 @@ six such mentions).
 - [x] Wave 2 — ownership & types (44 notes, 2026-12-29; hub:
   [[rust-idioms-moc]])
 - [x] Wave 3 — API design (62 notes, 2026-12-30; hub: [[rust-idioms-moc]])
-- [ ] Wave 4 — GoF patterns
+- [x] Wave 4 — GoF patterns (19 notes, 2026-12-30; hub: [[rust-idioms-moc]])
 - [ ] Wave 5 — Community & FFI patterns
 
 Per-wave exit: no row in that wave below `verified`, and every committed note
