@@ -19,7 +19,14 @@ updated: 2026-12-31
 > clean, onion) **committed** 2026-12-31 — script passes, all cites opened,
 > review gate PASS-NITS (Inkling-2-Mini; dead Fowler Layers cite replaced with
 > the live bliki pattern, cleancoder endpoint UNVERIFIED-host, see §wave-3 cite
-> corrections). Remaining 4 rows `indexed`; waves follow
+> corrections). Wave 4 (vertical slice, Sans-I/O) **committed** 2026-12-31 —
+> script passes, all cites opened, review gate PASS-NITS (Inkling-2-Mini; 3 nits
+> fixed same day — machine-vs-driver comment scope in the snippet, quote
+> capitalization + missing `readme.md` path in the awesome-sans-io cite, TL;DR
+> phrasing; see §wave-4 cite corrections — the gate could not fetch, so the
+> three web originals (Bogard 2018, Firezone 2024, sans-io.readthedocs.io 2016)
+> are recorded UNVERIFIED-by-gate, not contradicted; each was fetched and opened
+> during authoring). Remaining 2 rows `indexed`; waves follow
 > [[rust-software-architecture-recipe]]. ⚠U = source is unlicensed:
 > link-and-paraphrase only. ⚠C = copyleft: structure readable, cites fine; never
 > adapt code.
@@ -129,10 +136,22 @@ Martin port.
 
 ### Wave 4 — grouping and protocols
 
-  | Note (slug)            | Sources                       | Must link                         | Status  |
-  | ---                    | ---                           | ---                               | ---     |
-  | vertical-slice-in-rust | fcf, vslice ⚠U, todo ⚠U       | [[modules-as-interfaces-in-rust]] | indexed |
-  | sans-io-in-rust        | sio ⚠U, quinn, str0m, asansio | [[parse-dont-validate-in-rust]]   | indexed |
+  | Note (slug)            | Sources                       | Must link                         | Status    |
+  | ---                    | ---                           | ---                               | ---       |
+  | vertical-slice-in-rust | fcf, vslice ⚠U, todo ⚠U       | [[modules-as-interfaces-in-rust]] | committed |
+  | sans-io-in-rust        | sio ⚠U, quinn, str0m, asansio | [[parse-dont-validate-in-rust]]   | committed |
+
+Wave-4 cite-framing corrections (2026-12-31, authoring): two README claims did
+not survive opening the tree. (1) akachida/vertical-slice-rust announces
+"Vertical Slice Architecture … plus a basic CQRS" but at `b037aaa` the tree is
+layer-first (`application`/`domain`/`infrastructure`/`presentation` plus
+generated `entity`/`migration` crates) with the feature axis nested one level
+down; the note cites it as the honorary grade — one file per command/query,
+layer gates intact — and says so in-text. (2) The sans-io claim belongs to
+**quinn-proto**, not the tokio-based `quinn` crate; the workspace README itself
+splits them (proto = no-I/O state machine, quinn = the async driver "used by
+most developers"), and the note cites the split rather than calling quinn
+sans-io wholesale.
 
 ### Wave 5 — extension and history
 

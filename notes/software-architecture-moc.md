@@ -10,8 +10,8 @@ updated: 2026-12-31
 > [[rust-software-architecture]] project — one note per design: its origin, its
 > dependency rule, the smallest compile-verified Rust shape, real-repo file
 > cites at recorded commits, and an honest verdict including "the brand adds
-> nothing" where true. Start at the consult table below. Waves 1–3 (ten notes)
-> landed 2026-12-31; waves 4–5 pending per
+> nothing" where true. Start at the consult table below. Waves 1–4 (twelve
+> notes) landed 2026-12-31; wave 5 pending per
 > [[rust-software-architecture-ledger]], contract in
 > [[rust-software-architecture-recipe]].
 
@@ -30,12 +30,12 @@ live, how state changes, how many clients share one core. That is this corpus.
   | One-shot CLI: input file → output file, no state | [[fcis-in-rust]]                                                             | a pure decide/do split is the whole architecture at this size; skip crates until the core needs protecting |
   | Streaming pipeline: records through stages       | [[pipes-and-filters-in-rust]]                                                | stages compose as lazy iterators; backpressure is the real design problem, layers are not                  |
   | CLI with real domain rules + swappable storage   | [[hexagonal-in-rust]]                                                        | ports pay off the day a second driver (TUI, library consumer) or a second persistence format is real       |
-  | Many independent features, shared conventions    | [[vertical-slice-in-rust]] *(wave 4)*                                        | cut by feature, not by direction; the dependency rule is per-slice                                         |
+  | Many independent features, shared conventions    | [[vertical-slice-in-rust]]                                                   | cut by feature, not by direction; the dependency rule is per-slice                                         |
   | One core, several faces (CLI + GUI + agent)      | [[core-plus-thin-clients-in-rust]]                                           | the topology; its real decision is library API vs versioned protocol                                       |
   | Shared mutable state, concurrent clients         | [[actor-single-writer-in-rust]]                                              | one owner task, messages in — the mechanism inside a session core ([[session-core-rust-architecture]])     |
   | GUI app in Rust                                  | [[elm-architecture-in-rust]] + [[rust-gui-framework-tradeoffs]]              | TEA is the state discipline; the framework note is the rendering decision                                  |
   | Classic n-tier service (web + DB)                | [[layered-in-rust]], then [[clean-architecture-in-rust]] / [[onion-in-rust]] | the family overlap is naming more than structure — [[dependency-rule-family-compared]] sorts it            |
-  | Network transport library                        | [[sans-io-in-rust]] *(wave 4)*                                               | pure state machine + external driver; quinn/str0m are the production evidence                              |
+  | Network transport library                        | [[sans-io-in-rust]]                                                          | pure state machine + external driver; quinn/str0m are the production evidence                              |
   | Event store with replay/audit requirements       | [[event-sourcing-cqrs-in-rust]] *(wave 5)*                                   | the log as source of truth; expensive — earn it with a real replay need                                    |
   | Extendable tool: third-party plugins             | [[plugin-microkernel-in-rust]] *(wave 5)*                                    | nushell/extism are the two Rust answers: child-process plugins vs sandboxed wasm                           |
 
@@ -110,10 +110,15 @@ fn main() {
   vanishes in Rust because entities carry their behavior; dddrs ships the
   direction rule as a unit test
 
-## Wave 4 — grouping and protocols (pending)
+## Wave 4 — grouping and protocols (written 2026-12-31)
 
-- [[vertical-slice-in-rust]] — features as the primary cut
-- [[sans-io-in-rust]] — pure machines, external drivers
+- [[vertical-slice-in-rust]] — the cut is by use case, not direction; a slice is
+  a module with a plain-function handler and the router is a match — cargo
+  polices isolation only once a slice is a crate, and the two Rust repos named
+  for the design never make it one
+- [[sans-io-in-rust]] — bytes and instants in, effects out; quinn-proto and
+  str0m prove the shape at production weight because `&mut self` replaces the
+  whole runtime story — and the driver you write is where the bugs go
 
 ## Wave 5 — extension and history (pending)
 
