@@ -10,8 +10,8 @@ updated: 2026-12-31
 > [[rust-software-architecture]] project — one note per design: its origin, its
 > dependency rule, the smallest compile-verified Rust shape, real-repo file
 > cites at recorded commits, and an honest verdict including "the brand adds
-> nothing" where true. Start at the consult table below. Waves 1–2 (six notes)
-> landed 2026-12-31; waves 3–5 pending per
+> nothing" where true. Start at the consult table below. Waves 1–3 (ten notes)
+> landed 2026-12-31; waves 4–5 pending per
 > [[rust-software-architecture-ledger]], contract in
 > [[rust-software-architecture-recipe]].
 
@@ -25,19 +25,19 @@ live, how state changes, how many clients share one core. That is this corpus.
 
 ## Consult table — tool shape → starting architecture
 
-  | Tool shape                                       | Start with                                                                                         | Why                                                                                                        |
-  | ---                                              | ---                                                                                                | ---                                                                                                        |
-  | One-shot CLI: input file → output file, no state | [[fcis-in-rust]]                                                                                   | a pure decide/do split is the whole architecture at this size; skip crates until the core needs protecting |
-  | Streaming pipeline: records through stages       | [[pipes-and-filters-in-rust]]                                                                      | stages compose as lazy iterators; backpressure is the real design problem, layers are not                  |
-  | CLI with real domain rules + swappable storage   | [[hexagonal-in-rust]]                                                                              | ports pay off the day a second driver (TUI, library consumer) or a second persistence format is real       |
-  | Many independent features, shared conventions    | [[vertical-slice-in-rust]] *(wave 4)*                                                              | cut by feature, not by direction; the dependency rule is per-slice                                         |
-  | One core, several faces (CLI + GUI + agent)      | [[core-plus-thin-clients-in-rust]]                                                                 | the topology; its real decision is library API vs versioned protocol                                       |
-  | Shared mutable state, concurrent clients         | [[actor-single-writer-in-rust]]                                                                    | one owner task, messages in — the mechanism inside a session core ([[session-core-rust-architecture]])     |
-  | GUI app in Rust                                  | [[elm-architecture-in-rust]] + [[rust-gui-framework-tradeoffs]]                                    | TEA is the state discipline; the framework note is the rendering decision                                  |
-  | Classic n-tier service (web + DB)                | [[layered-in-rust]] *(wave 3)*, then [[clean-architecture-in-rust]] / [[onion-in-rust]] *(wave 3)* | the family overlap is naming more than structure — [[dependency-rule-family-compared]] *(wave 3)* sorts it |
-  | Network transport library                        | [[sans-io-in-rust]] *(wave 4)*                                                                     | pure state machine + external driver; quinn/str0m are the production evidence                              |
-  | Event store with replay/audit requirements       | [[event-sourcing-cqrs-in-rust]] *(wave 5)*                                                         | the log as source of truth; expensive — earn it with a real replay need                                    |
-  | Extendable tool: third-party plugins             | [[plugin-microkernel-in-rust]] *(wave 5)*                                                          | nushell/extism are the two Rust answers: child-process plugins vs sandboxed wasm                           |
+  | Tool shape                                       | Start with                                                                   | Why                                                                                                        |
+  | ---                                              | ---                                                                          | ---                                                                                                        |
+  | One-shot CLI: input file → output file, no state | [[fcis-in-rust]]                                                             | a pure decide/do split is the whole architecture at this size; skip crates until the core needs protecting |
+  | Streaming pipeline: records through stages       | [[pipes-and-filters-in-rust]]                                                | stages compose as lazy iterators; backpressure is the real design problem, layers are not                  |
+  | CLI with real domain rules + swappable storage   | [[hexagonal-in-rust]]                                                        | ports pay off the day a second driver (TUI, library consumer) or a second persistence format is real       |
+  | Many independent features, shared conventions    | [[vertical-slice-in-rust]] *(wave 4)*                                        | cut by feature, not by direction; the dependency rule is per-slice                                         |
+  | One core, several faces (CLI + GUI + agent)      | [[core-plus-thin-clients-in-rust]]                                           | the topology; its real decision is library API vs versioned protocol                                       |
+  | Shared mutable state, concurrent clients         | [[actor-single-writer-in-rust]]                                              | one owner task, messages in — the mechanism inside a session core ([[session-core-rust-architecture]])     |
+  | GUI app in Rust                                  | [[elm-architecture-in-rust]] + [[rust-gui-framework-tradeoffs]]              | TEA is the state discipline; the framework note is the rendering decision                                  |
+  | Classic n-tier service (web + DB)                | [[layered-in-rust]], then [[clean-architecture-in-rust]] / [[onion-in-rust]] | the family overlap is naming more than structure — [[dependency-rule-family-compared]] sorts it            |
+  | Network transport library                        | [[sans-io-in-rust]] *(wave 4)*                                               | pure state machine + external driver; quinn/str0m are the production evidence                              |
+  | Event store with replay/audit requirements       | [[event-sourcing-cqrs-in-rust]] *(wave 5)*                                   | the log as source of truth; expensive — earn it with a real replay need                                    |
+  | Extendable tool: third-party plugins             | [[plugin-microkernel-in-rust]] *(wave 5)*                                    | nushell/extism are the two Rust answers: child-process plugins vs sandboxed wasm                           |
 
 The crate-vs-module question every row hits: publish a boundary as a crate when
 it must be *reused* or its dependency direction must be *enforced*
@@ -95,11 +95,20 @@ fn main() {
 - [[actor-single-writer-in-rust]] — ownership already gives the single writer;
   ractor/kameo sell the mailbox, lifecycle, and supervision
 
-## Wave 3 — the dependency-rule family (pending)
+## Wave 3 — the dependency-rule family (written 2026-12-31)
 
-- [[dependency-rule-family-compared]] — where layered/onion/clean/hexagonal
-  actually differ vs rename
-- [[layered-in-rust]] · [[clean-architecture-in-rust]] · [[onion-in-rust]]
+- [[dependency-rule-family-compared]] — four brands, one rule; the only
+  compiler-visible difference is which boundaries are crate edges, and the
+  artifact that separates serious projects is the `cargo metadata` edge test
+- [[layered-in-rust]] — layers are arrows, not boxes; cargo makes a layer real
+  the day it becomes a crate edge, and ripgrep/jj invert the bottom until the
+  stack is quietly hexagonal
+- [[clean-architecture-in-rust]] — traits are the boundaries, constructors are
+  the injection, no container needed; the bill arrives as a trait-per-use-case
+  tax (dddrs: seven traits for one entity)
+- [[onion-in-rust]] — rings become crates; Palermo's domain-services ring
+  vanishes in Rust because entities carry their behavior; dddrs ships the
+  direction rule as a unit test
 
 ## Wave 4 — grouping and protocols (pending)
 

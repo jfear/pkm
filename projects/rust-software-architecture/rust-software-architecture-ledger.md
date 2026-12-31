@@ -15,8 +15,12 @@ updated: 2026-12-31
 > elm-architecture, actor-single-writer) **committed** 2026-12-31 — script
 > passes, all cites opened, review gate BLOCK once (mislabeled paraseq
 > `Reader::iter()` — fixed to `RecordSet::iter()`), then PASS (Inkling-2-Mini; 6
-> nits fixed same day, see §wave-2 correction). Remaining 8 rows `indexed`;
-> waves follow [[rust-software-architecture-recipe]]. ⚠U = source is unlicensed:
+> nits fixed same day, see §wave-2 correction). Wave 3 (comparison + layered,
+> clean, onion) **committed** 2026-12-31 — script passes, all cites opened,
+> review gate PASS-NITS (Inkling-2-Mini; dead Fowler Layers cite replaced with
+> the live bliki pattern, cleancoder endpoint UNVERIFIED-host, see §wave-3 cite
+> corrections). Remaining 4 rows `indexed`; waves follow
+> [[rust-software-architecture-recipe]]. ⚠U = source is unlicensed:
 > link-and-paraphrase only. ⚠C = copyleft: structure readable, cites fine; never
 > adapt code.
 
@@ -104,12 +108,24 @@ makes no EIP claim from the repo name or title.
 
 ### Wave 3 — the dependency-rule family
 
-  | Note (slug)                     | Sources                                     | Must link                                | Status  |
-  | ---                             | ---                                         | ---                                      | ---     |
-  | dependency-rule-family-compared | dddrs, buckpal, cookcc, flosse ⚠U, onion ⚠U | [[prefer-small-single-purpose-crates]]   | indexed |
-  | layered-in-rust                 | ripgrep, jj                                 | [[modules-as-interfaces-in-rust]]        | indexed |
-  | clean-architecture-in-rust      | buckpal, cookcc, flosse ⚠U                  | [[command-in-rust]], [[adapter-in-rust]] | indexed |
-  | onion-in-rust                   | dddrs, onion ⚠U                             | [[prefer-small-single-purpose-crates]]   | indexed |
+  | Note (slug)                     | Sources                                     | Must link                                | Status    |
+  | ---                             | ---                                         | ---                                      | ---       |
+  | dependency-rule-family-compared | dddrs, buckpal, cookcc, flosse ⚠U, onion ⚠U | [[prefer-small-single-purpose-crates]]   | committed |
+  | layered-in-rust                 | ripgrep, jj                                 | [[modules-as-interfaces-in-rust]]        | committed |
+  | clean-architecture-in-rust      | buckpal, cookcc, flosse ⚠U                  | [[command-in-rust]], [[adapter-in-rust]] | committed |
+  | onion-in-rust                   | dddrs, onion ⚠U                             | [[prefer-small-single-purpose-crates]]   | committed |
+
+Wave-3 cite corrections (2026-12-31, authoring + gate): martinfowler.com/
+eaaCatalog/layers.html does not exist — the living anchor for presentation/
+domain/data layering is the bliki pattern *Presentation Domain Data Layering*,
+and open-vs-closed layering belongs to Buschmann et al. (POSA 1, 1996), not to a
+PoEAA pattern page. blog.cleancoder.com serves the Clean-essay endpoint as a 404
+from some networks although its own index links the `.html` href; the gate
+flagged the live endpoint UNVERIFIED (content confirmed verbatim via search
+caches, not contradicted) and the footnotes carry a transparency clause —
+re-check the host (or add an archive permalink) at Close. buckpal-rust
+provenance stated as "Inspired by thombergs/buckpal" per its README, not a
+Martin port.
 
 ### Wave 4 — grouping and protocols
 
