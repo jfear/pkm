@@ -143,6 +143,9 @@ whether the language already covers the scaffold — is
 - [[rust-design-patterns-recipe]] — the contract each note's shape follows
 - [[rust-idioms-moc]] — the sibling corpus: atomic write-time rules, the agent
   layer these exposition notes link to
+- [[software-architecture-moc]] — the corpus one level up: these notes render
+  object-level scaffolds; that one picks the application structure the whole
+  program lives in, one note per architecture with a consult table
 
 ## References
 

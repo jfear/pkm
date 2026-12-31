@@ -1,7 +1,7 @@
 ---
 status: evergreen
 tags: [moc, rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # MOC: Rust idioms — Map of Content
@@ -463,6 +463,9 @@ C.
 - [[rust-idioms-ledger]] — the backlog; status of every row, kept or cut
 - [[rust-idioms-recipe]] — the contract each note's shape and verification
   follow
+- [[software-architecture-moc]] — the corpus one level up: these rules assume an
+  application structure; that MOC picks it (dependency arrows, side-effect
+  boundaries, topologies), one note per architecture
 
 ## References
 

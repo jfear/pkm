@@ -32,11 +32,11 @@ updated: 2026-12-31
 > the per-event `update` hook is `View<A>`, not `Query<A>` — fixed), then PASS
 > (Inkling-2-Mini; nits fixed same day — demo `domain/` subdir path, extism
 > `allowed_paths` WASI opt-in phrasing, `EngineInterface` + stdin-EOF citations,
-> index.md wave staleness; see §wave-5 cite notes). Backlog rows all land with
-> this wave; Close remains (MOC consult-table final pass, forward-link sweep,
-> cross-links from [[rust-idioms-moc]] and [[rust-design-patterns-moc]]). ⚠U =
-> source is unlicensed: link-and-paraphrase only. ⚠C = copyleft: structure
-> readable, cites fine; never adapt code.
+> index.md wave staleness; see §wave-5 cite notes). **Close complete**
+> 2026-12-31 — consult table final, forward links all resolve, sibling MOCs
+> cross-linked, project note carries the answer (§Close). ⚠U = source is
+> unlicensed: link-and-paraphrase only. ⚠C = copyleft: structure readable, cites
+> fine; never adapt code.
 
 ## Source keys (cloned wave 0, 2026-12-31; commit = the shallow HEAD)
 
@@ -104,7 +104,7 @@ Status flow `indexed → drafted → verified → reviewed → committed`
   | fcis-in-rust                   | ftg, fcf, funky ⚠U                                                                          | [[parse-dont-validate-in-rust]], [[pipeline-composition-in-rust]]                                          | committed |
   | hexagonal-in-rust              | blp-hex, cli-st, todo ⚠U (hexarch: README-only at `522c4a2`, cited as article pointer only) | [[adapter-in-rust]], [[modules-as-interfaces-in-rust]], [[in-process-transport-test-seam]]                 | committed |
   | core-plus-thin-clients-in-rust | jj, helix ⚠C, codex, acp-sdk, crux, flosse ⚠U                                               | [[session-core-rust-architecture]], [[daemon-attach-or-start-handshake]], [[rust-gui-framework-tradeoffs]] | committed |
-  | software-architecture-moc      | —                                                                                           | wired from `index.md` at this wave                                                                         | verified  |
+  | software-architecture-moc      | —                                                                                           | wired from `index.md`; consult table finalized at Close 2026-12-31 (§Close)                                | committed |
 
 ### Wave 2 — dataflow and state
 
@@ -188,6 +188,26 @@ whose only mutation hook is `fn update`" — `src/query.rs` actually splits
 materialized-view `update` hook); corrected in-text and in footnote [^3].
 Extism's filesystem claim tightened the same way: withheld at the core ABI,
 opt-in WASI mounts via the manifest's `allowed_paths`.
+
+## Close (2026-12-31)
+
+- Consult table finalized: every tool shape in scope has exactly one starting
+  row, no wave markers left; the MOC is evergreen and remains the front door.
+- Forward-link sweep: every `[[slug]]` in all fourteen notes and the MOC
+  resolves; vault-wide duplicate-name check clean.
+- Sibling cross-links: [[rust-idioms-moc]] and [[rust-design-patterns-moc]] each
+  gained a Related line pointing here (this corpus is the application- structure
+  level those two assume and never cover).
+- Clean-essay host re-checked (wave-3 obligation): blog.cleancoder.com still
+  404s from the author's network and Wayback holds no snapshot of the article
+  page; live search indexes serve the page at the canonical `.html` URL with the
+  Dependency Rule text verbatim. Both notes carrying that footnote —
+  [[clean-architecture-in-rust]] and [[dependency-rule-family-compared]] —
+  updated to the re-check wording; the citation stands bibliographic,
+  corroborated and never solely sourced (the 2017 book carries the rule).
+- Project note [[rust-software-architecture]] now carries the Current answer and
+  is evergreen; `index.md` records the project closed. All fifteen backlog rows
+  from [[rust-software-architecture-recipe]] are `committed`.
 
 ## Notes for wave authors
 

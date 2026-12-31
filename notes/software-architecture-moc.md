@@ -1,5 +1,5 @@
 ---
-status: growing
+status: evergreen
 tags: [moc, rust, software-architecture]
 updated: 2026-12-31
 ---
@@ -10,10 +10,13 @@ updated: 2026-12-31
 > [[rust-software-architecture]] project — one note per design: its origin, its
 > dependency rule, the smallest compile-verified Rust shape, real-repo file
 > cites at recorded commits, and an honest verdict including "the brand adds
-> nothing" where true. Start at the consult table below. All fourteen notes
-> landed 2026-12-31 across five waves per [[rust-software-architecture-ledger]];
-> Close (final consult-table pass, forward-link sweep, sibling cross-links)
-> remains — contract in [[rust-software-architecture-recipe]].
+> nothing" where true. Start at the consult table below — it is the finalized
+> front door: every tool shape in scope has exactly one starting row. All
+> fourteen notes landed 2026-12-31 across five waves and the project closed the
+> same day (forward links all resolve; the sibling corpora [[rust-idioms-moc]]
+> and [[rust-design-patterns-moc]] link here) — contract and full history in
+> [[rust-software-architecture-ledger]] and
+> [[rust-software-architecture-recipe]].
 
 Start here: **pick the row that matches the tool you are actually building** —
 not the architecture you heard of first. Each row names a starting note; every

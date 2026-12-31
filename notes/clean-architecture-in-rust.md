@@ -282,9 +282,12 @@ plumbing; the same behavior as functions in a module is two.
     *Clean Architecture: A Craftsman's Guide to Software Structure and Design*
     (Prentice Hall 2017).
     <https://blog.cleancoder.com/uncle-bob/2012-08-13/the-clean-architecture.html>
-    (canonical href as linked from the blog's own index; the article endpoint
-    404s from some networks — the Dependency Rule text is quoted verbatim in
-    web-search caches of the page).
+    (canonical href as linked from the blog's own index. Re-checked at project
+    Close 2026-12-31: the endpoint still 404s from the author's network and
+    Wayback holds no snapshot of the article page — but live web-search indexes
+    serve the page at this URL with the Dependency Rule text verbatim, and the
+    2017 book carries the same rule, so the citation stands as bibliographic and
+    the quoted rule is corroborated, never solely sourced).
 
 [^2]: iktakahiro, *dddrs* (MIT) — `crates/application/src/todo/` (the seven
     use-case modules) and `crates/presentation/src/todo/handlers.rs`

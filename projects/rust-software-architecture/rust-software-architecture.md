@@ -1,17 +1,16 @@
 ---
-status: growing
+status: evergreen
 tags: [research]
 updated: 2026-12-31
 ---
 
 # Project: which software architectures should I know, and what does each look like in Rust?
 
-> TL;DR: open 2026-12-31 — a consultable reference corpus, one note per
+> TL;DR: closed 2026-12-31 — a consultable reference corpus, one note per
 > architecture: the design's origin and promise, its dependency rule, the
 > smallest idiomatic Rust shape (compile-gated), real-repo file citations at
 > recorded commits, and an honest verdict including "the brand adds nothing"
-> where true. Enter at [[software-architecture-moc]] once wave 1 lands; this
-> note is provenance.
+> where true. Enter at [[software-architecture-moc]]; this note is provenance.
 
 ## Question
 
@@ -22,9 +21,30 @@ Rust?[^1]
 
 ## Current answer
 
-Not yet answered — the corpus is being built. The frozen recipe: see
-[[rust-software-architecture-recipe]]; progress:
-[[rust-software-architecture-ledger]].
+Answered 2026-12-31 by the corpus itself: [[software-architecture-moc]] is the
+front door — pick the tool shape you are actually building and start at the note
+its consult table names. In summary:
+
+- 13 designs, one note each; Layered/Hexagonal/Onion/Clean are one
+  dependency-rule family whose overlap [[dependency-rule-family-compared]]
+  settles, and "core + thin clients" is the topology everything else fits
+  inside, not a peer.
+- The finding that repeats across notes: the architecture is the dependency
+  arrows, and in Cargo an arrow is only compiler-visible at a crate edge; side
+  effects belong at the boundary — FCIS, hexagonal ports, and Sans-I/O are the
+  same wall seen from three doors.
+- Where true, the brand adds nothing: several notes conclude plain modules and
+  traits already do the named job, and every note's *When NOT to use it* section
+  is as load-bearing as its pitch.
+- The practical shortlist for CLI/bioinformatics tools growing one core with
+  several faces: [[fcis-in-rust]] by default, [[pipes-and-filters-in-rust]] for
+  streams, [[hexagonal-in-rust]] when a second driver is real,
+  [[plugin-microkernel-in-rust]] for third-party code,
+  [[event-sourcing-cqrs-in-rust]] only when someone will query the history, and
+  [[core-plus-thin-clients-in-rust]] the day the second face arrives.
+
+The frozen recipe: see [[rust-software-architecture-recipe]]; progress and all
+cite corrections: [[rust-software-architecture-ledger]].
 
 Shape (frozen from the explore phase):
 
