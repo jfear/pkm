@@ -105,13 +105,13 @@ every note: record the de facto crate(s) embodying the pattern via
 
 ## Wave 7 — Rust-native: composition & modules
 
-  | Pattern (note slug)           | Source                                       | Atomic counterparts                                                                              | ⚔   | Status  |
-  | ---                           | ---                                          | ---                                                                                              | --- | ---     |
-  | pipeline-composition-in-rust  | EW ch11, CB generics-type-classes (absorbed) | [[render-strategy-as-trait-or-closure]], [[accept-callbacks-as-generic-fn-traits]]               |     | indexed |
-  | combinator-idioms-in-rust     | EW ch12, CB option-iter                      | [[de-nest-combinator-chains]], [[collect-first-error]], [[treat-option-as-zero-or-one-iterator]] |     | indexed |
-  | extension-trait-in-rust       | AG future-proofing, web                      | [[extend-foreign-types-via-extension-traits]]                                                    |     | indexed |
-  | modules-as-interfaces-in-rust | EW ch9 (absorbs data-flows-downward)         | [[mod-rs-declarations-only]] (adjacent)                                                          |     | indexed |
-  | contained-mutability-in-rust  | EW ch9                                       | [[cell-replace-to-mutate-behind-shared-ref]] (adjacent)                                          |     | indexed |
+  | Pattern (note slug)           | Source                                       | Atomic counterparts                                                                              | ⚔   | Status   |
+  | ---                           | ---                                          | ---                                                                                              | --- | ---      |
+  | pipeline-composition-in-rust  | EW ch11, CB generics-type-classes (absorbed) | [[render-strategy-as-trait-or-closure]], [[accept-callbacks-as-generic-fn-traits]]               |     | reviewed |
+  | combinator-idioms-in-rust     | EW ch12, CB option-iter                      | [[de-nest-combinator-chains]], [[collect-first-error]], [[treat-option-as-zero-or-one-iterator]] |     | reviewed |
+  | extension-trait-in-rust       | AG future-proofing, web                      | [[extend-foreign-types-via-extension-traits]]                                                    |     | reviewed |
+  | modules-as-interfaces-in-rust | EW ch9 (absorbs data-flows-downward)         | [[mod-rs-declarations-only]] (adjacent)                                                          |     | reviewed |
+  | contained-mutability-in-rust  | EW ch9                                       | [[cell-replace-to-mutate-behind-shared-ref]] (adjacent)                                          |     | reviewed |
 
 ## Notes on the sourcing
 

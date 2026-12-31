@@ -25,8 +25,8 @@ updated: 2026-12-30
   shipped; hub: [[rust-idioms-moc]])
 - [[rust-design-patterns]] — human-readable design-patterns reference: 23
   detailed GoF-in-Rust notes (origin, ASCII structure, Rust rendering, verdict)
-  plus Rust-native notes (type system, runtime & state written; composition &
-  modules pending; backlog: [[rust-design-patterns-ledger]])
+  plus 13 Rust-native notes (type system, runtime & state, composition & modules
+  — all written; backlog: [[rust-design-patterns-ledger]])
 
 ## Rust idioms
 
@@ -37,8 +37,9 @@ patterns, and Community & FFI.
 ## Rust design patterns
 
 Hub: [[rust-design-patterns-moc]] — detailed GoF-in-Rust reference notes (OOP
-origin, Rust rendering, verdict) and Rust-native notes; all three GoF waves and
-the type-system & runtime waves written, composition & modules (wave 7) pending.
+origin, Rust rendering, verdict) and Rust-native notes; all waves written —
+three GoF batches plus the three Rust-native batches (type system, runtime &
+state, composition & modules).
 
 ## Systems: sessions, protocols, daemons
 

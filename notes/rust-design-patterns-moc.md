@@ -114,11 +114,22 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
   one ascription buys the vtable, no heap; erase-vs-generic is the contested
   seam *(contested; note shows both positions)*
 
-## Rust-native patterns (wave 7, to be written)
+## Rust-native: composition & modules (wave 7 — written)
 
-Composition & modules (pipelines, combinators, extension traits,
-modules-as-interfaces, contained mutability): frozen rows in
-[[rust-design-patterns-ledger]].
+- [[pipeline-composition-in-rust]] — the pipeline is an iterator chain, not a
+  framework: lazy combinators fuse stages, boxed stages only when order is
+  runtime data; generics split the API per variant, type-class style
+- [[combinator-idioms-in-rust]] — `Option`/`Result` compose like values: map
+  transforms, `and_then`/`or_else` sequence, defaults are lazy, `collect` hands
+  back the first error
+- [[extension-trait-in-rust]] — your trait, their type, imported on demand:
+  `FooExt` by convention, blanket-able over a bound; inherent methods always win
+  lookup, so shadowing is the hazard
+- [[modules-as-interfaces-in-rust]] — visibility is the interface: private
+  modules, `pub use` re-exports a flat vocabulary, dependency arrows point down
+- [[contained-mutability-in-rust]] — share the service, hide the lock: private
+  fields plus interior mutability behind `&self` methods police invariants at
+  one choke point
 
 ## Related
 
