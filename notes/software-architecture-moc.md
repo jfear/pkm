@@ -10,8 +10,8 @@ updated: 2026-12-31
 > [[rust-software-architecture]] project — one note per design: its origin, its
 > dependency rule, the smallest compile-verified Rust shape, real-repo file
 > cites at recorded commits, and an honest verdict including "the brand adds
-> nothing" where true. Start at the consult table below. Wave 1 (three notes)
-> landed 2026-12-31; waves 2–5 pending per
+> nothing" where true. Start at the consult table below. Waves 1–2 (six notes)
+> landed 2026-12-31; waves 3–5 pending per
 > [[rust-software-architecture-ledger]], contract in
 > [[rust-software-architecture-recipe]].
 
@@ -28,12 +28,12 @@ live, how state changes, how many clients share one core. That is this corpus.
   | Tool shape                                       | Start with                                                                                         | Why                                                                                                        |
   | ---                                              | ---                                                                                                | ---                                                                                                        |
   | One-shot CLI: input file → output file, no state | [[fcis-in-rust]]                                                                                   | a pure decide/do split is the whole architecture at this size; skip crates until the core needs protecting |
-  | Streaming pipeline: records through stages       | [[pipes-and-filters-in-rust]] *(wave 2)*                                                           | stages compose as lazy iterators; backpressure is the real design problem, layers are not                  |
+  | Streaming pipeline: records through stages       | [[pipes-and-filters-in-rust]]                                                                      | stages compose as lazy iterators; backpressure is the real design problem, layers are not                  |
   | CLI with real domain rules + swappable storage   | [[hexagonal-in-rust]]                                                                              | ports pay off the day a second driver (TUI, library consumer) or a second persistence format is real       |
   | Many independent features, shared conventions    | [[vertical-slice-in-rust]] *(wave 4)*                                                              | cut by feature, not by direction; the dependency rule is per-slice                                         |
   | One core, several faces (CLI + GUI + agent)      | [[core-plus-thin-clients-in-rust]]                                                                 | the topology; its real decision is library API vs versioned protocol                                       |
-  | Shared mutable state, concurrent clients         | [[actor-single-writer-in-rust]] *(wave 2)*                                                         | one owner task, messages in — the mechanism inside a session core ([[session-core-rust-architecture]])     |
-  | GUI app in Rust                                  | [[elm-architecture-in-rust]] *(wave 2)* + [[rust-gui-framework-tradeoffs]]                         | TEA is the state discipline; the framework note is the rendering decision                                  |
+  | Shared mutable state, concurrent clients         | [[actor-single-writer-in-rust]]                                                                    | one owner task, messages in — the mechanism inside a session core ([[session-core-rust-architecture]])     |
+  | GUI app in Rust                                  | [[elm-architecture-in-rust]] + [[rust-gui-framework-tradeoffs]]                                    | TEA is the state discipline; the framework note is the rendering decision                                  |
   | Classic n-tier service (web + DB)                | [[layered-in-rust]] *(wave 3)*, then [[clean-architecture-in-rust]] / [[onion-in-rust]] *(wave 3)* | the family overlap is naming more than structure — [[dependency-rule-family-compared]] *(wave 3)* sorts it |
   | Network transport library                        | [[sans-io-in-rust]] *(wave 4)*                                                                     | pure state machine + external driver; quinn/str0m are the production evidence                              |
   | Event store with replay/audit requirements       | [[event-sourcing-cqrs-in-rust]] *(wave 5)*                                                         | the log as source of truth; expensive — earn it with a real replay need                                    |
@@ -85,11 +85,15 @@ fn main() {
 - [[core-plus-thin-clients-in-rust]] — the topology the rest live inside;
   library API vs versioned protocol is the whole decision
 
-## Wave 2 — dataflow and state (pending)
+## Wave 2 — dataflow and state (written 2026-12-31)
 
-- [[pipes-and-filters-in-rust]] — stages, queues, backpressure in Rust
-- [[elm-architecture-in-rust]] — model/update/view and its Rust progeny
-- [[actor-single-writer-in-rust]] — one owner task; the session-core mechanism
+- [[pipes-and-filters-in-rust]] — stages are trivial, pipes are the design: pull
+  chains cost nothing, push queues decide capacity, ordering, drop policy
+- [[elm-architecture-in-rust]] — a state discipline, not a framework: Crux
+  enforces one-model/effects-as-values at a crate boundary, tui-realm keeps the
+  vocabulary and shards the model
+- [[actor-single-writer-in-rust]] — ownership already gives the single writer;
+  ractor/kameo sell the mailbox, lifecycle, and supervision
 
 ## Wave 3 — the dependency-rule family (pending)
 

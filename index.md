@@ -22,9 +22,11 @@ updated: 2026-12-31
   (answered by [[session-core-rust-architecture]], two live questions)
 - [[rust-software-architecture]] — which software architectures to know and what
   each looks like in Rust (open 2026-12-31: 13 designs + comparison note; hub:
-  [[software-architecture-moc]] with the consult table; wave 1 written:
-  [[fcis-in-rust]], [[hexagonal-in-rust]], [[core-plus-thin-clients-in-rust]];
-  contract: [[rust-software-architecture-recipe]], progress:
+  [[software-architecture-moc]] with the consult table; waves 1–2 written:
+  [[fcis-in-rust]], [[hexagonal-in-rust]], [[core-plus-thin-clients-in-rust]],
+  [[pipes-and-filters-in-rust]], [[elm-architecture-in-rust]],
+  [[actor-single-writer-in-rust]]; contract:
+  [[rust-software-architecture-recipe]], progress:
   [[rust-software-architecture-ledger]])
 - [[rust-idioms]] — collating nine Rust idiom sources into compile-verified
   notes for the `rust-idioms` skill (closed 2026-12-30: 161 notes, skill

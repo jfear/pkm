@@ -11,10 +11,14 @@ updated: 2026-12-31
 > same day, see §License audit corrections), verify script vendored, recipe
 > frozen. Wave 1 (fcis, hexagonal, core+thin-clients, MOC) **committed**
 > 2026-12-31 — snippets pass the script, all repo cites opened, review gate PASS
-> (Inkling-2-Mini; nits fixed same day). Remaining 11 rows `indexed`; waves
-> follow [[rust-software-architecture-recipe]]. ⚠U = source is unlicensed:
-> link-and-paraphrase only. ⚠C = copyleft: structure readable, cites fine;
-> never adapt code.
+> (Inkling-2-Mini; nits fixed same day). Wave 2 (pipes-and-filters,
+> elm-architecture, actor-single-writer) **committed** 2026-12-31 — script
+> passes, all cites opened, review gate BLOCK once (mislabeled paraseq
+> `Reader::iter()` — fixed to `RecordSet::iter()`), then PASS (Inkling-2-Mini; 6
+> nits fixed same day, see §wave-2 correction). Remaining 8 rows `indexed`;
+> waves follow [[rust-software-architecture-recipe]]. ⚠U = source is unlicensed:
+> link-and-paraphrase only. ⚠C = copyleft: structure readable, cites fine; never
+> adapt code.
 
 ## Source keys (cloned wave 0, 2026-12-31; commit = the shallow HEAD)
 
@@ -86,11 +90,17 @@ Status flow `indexed → drafted → verified → reviewed → committed`
 
 ### Wave 2 — dataflow and state
 
-  | Note (slug)                 | Sources                   | Must link                                                               | Status  |
-  | ---                         | ---                       | ---                                                                     | ---     |
-  | pipes-and-filters-in-rust   | paraseq, fastp, nush, ftg | [[pipeline-composition-in-rust]], [[per-connection-queue-backpressure]] | indexed |
-  | elm-architecture-in-rust    | tui-r, crux               | [[rust-gui-framework-tradeoffs]]                                        | indexed |
-  | actor-single-writer-in-rust | ractor, kameo             | [[session-core-rust-architecture]], [[command-in-rust]]                 | indexed |
+  | Note (slug)                 | Sources                   | Must link                                                               | Status    |
+  | ---                         | ---                       | ---                                                                     | ---       |
+  | pipes-and-filters-in-rust   | paraseq, fastp, nush, ftg | [[pipeline-composition-in-rust]], [[per-connection-queue-backpressure]] | committed |
+  | elm-architecture-in-rust    | tui-r, crux               | [[rust-gui-framework-tradeoffs]]                                        | committed |
+  | actor-single-writer-in-rust | ractor, kameo             | [[session-core-rust-architecture]], [[command-in-rust]]                 | committed |
+
+Wave-2 cite-framing correction (2026-12-31, authoring): the ftg article's
+"filter" is a **verification gate for AI code generation**, not the EIP
+Pipes-and-Filters filter — fetched and confirmed. The note cites ftg only for
+the pure per-message stage shape (`step`), states the correction in-text, and
+makes no EIP claim from the repo name or title.
 
 ### Wave 3 — the dependency-rule family
 
