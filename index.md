@@ -20,6 +20,12 @@ updated: 2026-12-31
 
 - [[session-core]] — what architecture should a Rust session-core process use?
   (answered by [[session-core-rust-architecture]], two live questions)
+- [[rust-software-architecture]] — which software architectures to know and what
+  each looks like in Rust (open 2026-12-31: 13 designs + comparison note; hub:
+  [[software-architecture-moc]] with the consult table; wave 1 written:
+  [[fcis-in-rust]], [[hexagonal-in-rust]], [[core-plus-thin-clients-in-rust]];
+  contract: [[rust-software-architecture-recipe]], progress:
+  [[rust-software-architecture-ledger]])
 - [[rust-idioms]] — collating nine Rust idiom sources into compile-verified
   notes for the `rust-idioms` skill (closed 2026-12-30: 161 notes, skill
   shipped; hub: [[rust-idioms-moc]])

@@ -1,0 +1,126 @@
+---
+status: growing
+tags: [moc, rust, software-architecture]
+updated: 2026-12-31
+---
+
+# MOC: software architecture in Rust — Map of Content
+
+> TL;DR: the front door to the architecture reference corpus built by the
+> [[rust-software-architecture]] project — one note per design: its origin, its
+> dependency rule, the smallest compile-verified Rust shape, real-repo file
+> cites at recorded commits, and an honest verdict including "the brand adds
+> nothing" where true. Start at the consult table below. Wave 1 (three notes)
+> landed 2026-12-31; waves 2–5 pending per
+> [[rust-software-architecture-ledger]], contract in
+> [[rust-software-architecture-recipe]].
+
+Start here: **pick the row that matches the tool you are actually building** —
+not the architecture you heard of first. Each row names a starting note; every
+note then says when *not* to use it and which neighbor fits better. Sibling
+corpora this one leans on and never duplicates: [[rust-idioms-moc]] (write-time
+rules) and [[rust-design-patterns-moc]] (object-level patterns). What neither
+covers is application structure — where dependencies point, where side effects
+live, how state changes, how many clients share one core. That is this corpus.
+
+## Consult table — tool shape → starting architecture
+
+  | Tool shape                                       | Start with                                                                                         | Why                                                                                                        |
+  | ---                                              | ---                                                                                                | ---                                                                                                        |
+  | One-shot CLI: input file → output file, no state | [[fcis-in-rust]]                                                                                   | a pure decide/do split is the whole architecture at this size; skip crates until the core needs protecting |
+  | Streaming pipeline: records through stages       | [[pipes-and-filters-in-rust]] *(wave 2)*                                                           | stages compose as lazy iterators; backpressure is the real design problem, layers are not                  |
+  | CLI with real domain rules + swappable storage   | [[hexagonal-in-rust]]                                                                              | ports pay off the day a second driver (TUI, library consumer) or a second persistence format is real       |
+  | Many independent features, shared conventions    | [[vertical-slice-in-rust]] *(wave 4)*                                                              | cut by feature, not by direction; the dependency rule is per-slice                                         |
+  | One core, several faces (CLI + GUI + agent)      | [[core-plus-thin-clients-in-rust]]                                                                 | the topology; its real decision is library API vs versioned protocol                                       |
+  | Shared mutable state, concurrent clients         | [[actor-single-writer-in-rust]] *(wave 2)*                                                         | one owner task, messages in — the mechanism inside a session core ([[session-core-rust-architecture]])     |
+  | GUI app in Rust                                  | [[elm-architecture-in-rust]] *(wave 2)* + [[rust-gui-framework-tradeoffs]]                         | TEA is the state discipline; the framework note is the rendering decision                                  |
+  | Classic n-tier service (web + DB)                | [[layered-in-rust]] *(wave 3)*, then [[clean-architecture-in-rust]] / [[onion-in-rust]] *(wave 3)* | the family overlap is naming more than structure — [[dependency-rule-family-compared]] *(wave 3)* sorts it |
+  | Network transport library                        | [[sans-io-in-rust]] *(wave 4)*                                                                     | pure state machine + external driver; quinn/str0m are the production evidence                              |
+  | Event store with replay/audit requirements       | [[event-sourcing-cqrs-in-rust]] *(wave 5)*                                                         | the log as source of truth; expensive — earn it with a real replay need                                    |
+  | Extendable tool: third-party plugins             | [[plugin-microkernel-in-rust]] *(wave 5)*                                                          | nushell/extism are the two Rust answers: child-process plugins vs sandboxed wasm                           |
+
+The crate-vs-module question every row hits: publish a boundary as a crate when
+it must be *reused* or its dependency direction must be *enforced*
+(compiler-checked edges); keep app-private glue in modules —
+[[prefer-small-single-purpose-crates]], [[modules-as-interfaces-in-rust]].
+
+## The Rust Shape
+
+The corpus's own schema, honored: the consult decision rendered as the
+exhaustive match it is — a new tool shape doesn't compile until it is placed,
+the same no-catch-all trick the FCIS rejection tables use ([[fcis-in-rust]]):
+
+```rust,warn
+#[derive(Debug)]
+enum ToolShape {
+    OneShot,
+    StreamingPipeline,
+    CliWithSwappableStorage,
+    OneCoreManyClients,
+}
+
+fn start_here(shape: ToolShape) -> &'static str {
+    match shape {
+        ToolShape::OneShot => "fcis-in-rust",
+        ToolShape::StreamingPipeline => "pipes-and-filters-in-rust",
+        ToolShape::CliWithSwappableStorage => "hexagonal-in-rust",
+        ToolShape::OneCoreManyClients => "core-plus-thin-clients-in-rust",
+    }
+}
+
+fn main() {
+    assert_eq!(start_here(ToolShape::OneShot), "fcis-in-rust");
+    assert_eq!(start_here(ToolShape::StreamingPipeline), "pipes-and-filters-in-rust");
+    assert_eq!(start_here(ToolShape::CliWithSwappableStorage), "hexagonal-in-rust");
+    println!("{:?}", ToolShape::OneCoreManyClients);
+}
+```
+
+## Wave 1 — written (2026-12-31)
+
+- [[fcis-in-rust]] — decide/do split; in Rust only a `no_std`, dependency-free
+  crate boundary actually keeps the core pure
+- [[hexagonal-in-rust]] — traits are the ports, the crate edge is the arrow;
+  ceremony costs, second adapter earns
+- [[core-plus-thin-clients-in-rust]] — the topology the rest live inside;
+  library API vs versioned protocol is the whole decision
+
+## Wave 2 — dataflow and state (pending)
+
+- [[pipes-and-filters-in-rust]] — stages, queues, backpressure in Rust
+- [[elm-architecture-in-rust]] — model/update/view and its Rust progeny
+- [[actor-single-writer-in-rust]] — one owner task; the session-core mechanism
+
+## Wave 3 — the dependency-rule family (pending)
+
+- [[dependency-rule-family-compared]] — where layered/onion/clean/hexagonal
+  actually differ vs rename
+- [[layered-in-rust]] · [[clean-architecture-in-rust]] · [[onion-in-rust]]
+
+## Wave 4 — grouping and protocols (pending)
+
+- [[vertical-slice-in-rust]] — features as the primary cut
+- [[sans-io-in-rust]] — pure machines, external drivers
+
+## Wave 5 — extension and history (pending)
+
+- [[plugin-microkernel-in-rust]] — nushell vs extism
+- [[event-sourcing-cqrs-in-rust]] — the log as truth
+
+## Related
+
+- [[rust-software-architecture]] — the project this corpus answers
+- [[rust-software-architecture-recipe]] — schema, firewall, verification
+  contract every note follows
+- [[rust-software-architecture-ledger]] — sources, commits, row statuses
+- [[rust-idioms-moc]] — the write-time rules layer these notes assume
+- [[rust-design-patterns-moc]] — object-level patterns, deliberately out of
+  scope here
+- [[session-core-rust-architecture]] — the settled worked instance of the
+  core+clients topology
+
+## References
+
+Project provenance (frozen problem statement, wave-0 audit):
+[[rust-software-architecture]] §References. Per-note citations live in each
+note's own `## References`.
