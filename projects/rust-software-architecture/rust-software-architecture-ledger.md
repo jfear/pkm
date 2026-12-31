@@ -26,10 +26,17 @@ updated: 2026-12-31
 > phrasing; see §wave-4 cite corrections — the gate could not fetch, so the
 > three web originals (Bogard 2018, Firezone 2024, sans-io.readthedocs.io 2016)
 > are recorded UNVERIFIED-by-gate, not contradicted; each was fetched and opened
-> during authoring). Remaining 2 rows `indexed`; waves follow
-> [[rust-software-architecture-recipe]]. ⚠U = source is unlicensed:
-> link-and-paraphrase only. ⚠C = copyleft: structure readable, cites fine; never
-> adapt code.
+> during authoring). Wave 5 (plugin/microkernel, event-sourcing + CQRS)
+> **committed** 2026-12-31 — script passes, all repo cites opened, web originals
+> fetched and opened during authoring, review gate BLOCK once (cqrs read side:
+> the per-event `update` hook is `View<A>`, not `Query<A>` — fixed), then PASS
+> (Inkling-2-Mini; nits fixed same day — demo `domain/` subdir path, extism
+> `allowed_paths` WASI opt-in phrasing, `EngineInterface` + stdin-EOF citations,
+> index.md wave staleness; see §wave-5 cite notes). Backlog rows all land with
+> this wave; Close remains (MOC consult-table final pass, forward-link sweep,
+> cross-links from [[rust-idioms-moc]] and [[rust-design-patterns-moc]]). ⚠U =
+> source is unlicensed: link-and-paraphrase only. ⚠C = copyleft: structure
+> readable, cites fine; never adapt code.
 
 ## Source keys (cloned wave 0, 2026-12-31; commit = the shallow HEAD)
 
@@ -155,10 +162,32 @@ sans-io wholesale.
 
 ### Wave 5 — extension and history
 
-  | Note (slug)                 | Sources             | Must link                                                                | Status  |
-  | ---                         | ---                 | ---                                                                      | ---     |
-  | plugin-microkernel-in-rust  | nush, npbio, extism | [[child-process-kill-semantics]]                                         | indexed |
-  | event-sourcing-cqrs-in-rust | cqrs                | [[session-core-rust-architecture]], [[snapshot-attach-not-event-replay]] | indexed |
+  | Note (slug)                 | Sources             | Must link                                                                | Status    |
+  | ---                         | ---                 | ---                                                                      | ---       |
+  | plugin-microkernel-in-rust  | nush, npbio, extism | [[child-process-kill-semantics]]                                         | committed |
+  | event-sourcing-cqrs-in-rust | cqrs, codex         | [[session-core-rust-architecture]], [[snapshot-attach-not-event-replay]] | committed |
+
+Wave-5 cite notes (2026-12-31, authoring): (1) martinfowler.com/bliki/
+Plugin.html does not exist (404 — same trap as the wave-3 Layers page); the
+plugin note anchors on the POSA 1 **Microkernel** pattern (Buschmann et al.,
+1996, pp. 171–192; pattern statement verified against the publisher-indexed
+description) plus the Extism docs, and cites no dead URL. (2) The Extism
+announcement post and the CQRS bliki page carry no visible publication date; the
+notes assert none (the CQRS page itself links Greg Young's 2010-02-16 summary).
+(3) The event-sourcing row designates `cqrs`; the note also cites **codex**
+`cfbdbdc` (`codex-rs/rollout`: JSONL rollout records; "resume and projection use
+the same item decoder") as second-repo evidence of the log-as-truth shape
+outside business CRUD — cross-row cite, file opened. (4) Nushell's plugin stop
+is cooperative by its own comment ("We don't try to kill the process … It should
+exit soon after", `nu-plugin-engine/src/persistent.rs`, plus the idle-GC thread
+in `gc.rs`); the note frames [[child-process-kill-semantics]] as the gap between
+"should exit" and a guarantee, not as a claim that nushell runs the kill ladder.
+(5) Gate-found: the first draft fed committed events to "`Query<A>` processors
+whose only mutation hook is `fn update`" — `src/query.rs` actually splits
+`Query<A>` (`async fn dispatch`, framework-called) from `View<A>` (the
+materialized-view `update` hook); corrected in-text and in footnote [^3].
+Extism's filesystem claim tightened the same way: withheld at the core ABI,
+opt-in WASI mounts via the manifest's `allowed_paths`.
 
 ## Notes for wave authors
 
