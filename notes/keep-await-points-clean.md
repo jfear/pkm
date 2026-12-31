@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Never block the executor; do not hold `!Send` values or thread-locals across `.await`
@@ -34,7 +34,10 @@ Avoid when:
   compatibility this rule trades away (`!Send` state, thread-locals survive by
   construction there).
 - The blocking call is genuinely unavoidable: hand it to the runtime's dedicated
-  blocking facility instead of running it on an ordinary worker.
+  blocking pool (Tokio: `tokio::task::spawn_blocking`) instead of running it on
+  an ordinary worker — and only for blocking work that eventually finishes: a
+  task that has started on the blocking pool cannot be aborted, and a loop that
+  runs indefinitely wants its own `std::thread`.
 
 ## Idiomatic
 
@@ -185,7 +188,8 @@ waiting from exactly this discipline at every await point.
 
 ## Sources
 
-Upstream: <https://github.com/ralfbiedert/cheats.rs>
+Upstream: <https://github.com/ralfbiedert/cheats.rs> ,
+<https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html>
 
 - cheats.rs — content/\_index.md § Async-Await 101 (`#async-await-101`), Caveats
   tab: `sleep_or_block();` — "Definitely bad, never halt current thread, clogs
@@ -200,3 +204,9 @@ Upstream: <https://github.com/ralfbiedert/cheats.rs>
   own std `block_on`. Execution Flow tab: at each `.await` control passes to the
   subordinate machine, which "might resume with the previous worker or another
   worker thread" — the premise behind both the thread-local and `!Send` warnings
+- tokio — `task::spawn_blocking` docs: "Runs the provided closure on a thread
+  where blocking is acceptable"; intended "for non-async operations that
+  eventually finish on their own", with dedicated `thread::spawn` recommended
+  for long-lived work; "tasks spawned using `spawn_blocking` cannot be aborted
+  because they are not async" — cheats.rs names no facility, so the concrete API
+  comes from the runtime's own docs

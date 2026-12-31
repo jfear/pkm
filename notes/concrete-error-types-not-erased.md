@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # Use concrete error types in libraries; reserve `Box<dyn Error + Send + Sync + 'static>` for binaries and trait-object returns
@@ -36,8 +36,10 @@ Erased (the counter-position, legitimate in its zone):
 
 Avoid when:
 
-- The error crosses a crate boundary a consumer links against: erasing is "a
-  very strong opinion" imposed on them.
+- The error crosses a crate boundary a consumer links against:
+  rust-best-practices calls erasure "a very strong opinion and one which may not
+  be shared by a crate's dependants" — imposing it is the dependant's decision,
+  not yours.
 - Any caller might need `downcast_ref` (recover the concrete error type at
   runtime) or `match` today — then the concrete type is the API, not the box.
 
@@ -183,7 +185,9 @@ Upstream: <https://github.com/canonical/rust-best-practices> ,
   and `anyhow::Error`") "are often easier to use when writing code" but "must
   not be used in library crates", since dependents face converting back —
   "unreliable and unpleasant" — while enumerated errors make "responding to
-  particular errors … far more robust"
+  particular errors … far more robust"; the Avoid-when quote verbatim: "Type
+  erasure is a very strong opinion and one which may not be shared by a crate's
+  dependants"
 - api-guidelines — src/interoperability.md (C-GOOD-ERR): where an API does
   return error trait objects, "Typically `Error + Send + Sync + 'static` will be
   the most useful for callers", and `'static` is what enables

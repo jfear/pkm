@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Default to `Vec` (`VecDeque` at both ends); `std::LinkedList` only when O(1) splicing is proven necessary
@@ -92,8 +92,11 @@ fn main() {
 
 Worse: nothing here splices, so the list buys only costs — one heap allocation
 per element (each node carries `prev`/`next` words on top of the payload), no
-indexing (`nth` walks from the nearest end), and iteration that chases pointers
-through the allocator's leftovers. The cheats-sheet's own verdict on
+indexing (`nth` walks node by node from the head — std's list iterator does not
+override `Iterator::nth`, so the default steps forward from wherever the
+iteration stands, start to finish; only the `DoubleEndedIterator` side,
+`next_back`/`nth_back`, approaches from the tail), and iteration that chases
+pointers through the allocator's leftovers. The cheats-sheet's own verdict on
 `LinkedList` is blunter than this note: flagged esoteric and bad — "Eats your
 cache (just look at the thing!); don't use unless you evidently must" — beside
 its layout diagram of heap-scattered nodes, while `Vec` is the "regular growable
@@ -132,3 +135,8 @@ Upstream: <https://github.com/ralfbiedert/cheats.rs>
   (`LinkedList::append`, documented *O*(1) and implemented by relinking end
   pointers; cursor splices and `VecDeque::splice` confirmed unstable on rustc
   1.101)
+- std — library/alloc/src/collections/linked_list.rs (1.101): `Iter`'s
+  `Iterator` impl defines only `next`, `size_hint`, and `last` — no `nth` — so
+  the default `Iterator::nth` advances one node at a time from the head;
+  verified empirically on a 1M-node list (`nth(10)` ≈ 70 ns, `nth(999_990)` ≈
+  3.4 ms, while `rev().nth(2)` ≈ 20 ns walks from the tail)

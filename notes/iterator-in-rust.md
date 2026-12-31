@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust, design-patterns]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Iterator in Rust — not a pattern to port but a language trait: implement `Iterator` with `next` alone and the whole adapter stack arrives free
@@ -183,7 +183,16 @@ impl<'a> IntoIterator for &'a ReadSet {
     type IntoIter = std::slice::Iter<'a, u32>;
 
     fn into_iter(self) -> Self::IntoIter {
-        self.ids.iter()
+        self.iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a mut ReadSet {
+    type Item = &'a mut u32;
+    type IntoIter = std::slice::IterMut<'a, u32>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter_mut()
     }
 }
 
@@ -200,7 +209,9 @@ fn main() {
     let mut reads = ReadSet::new(vec![7, 12, 3]);
 
     let sum_ref: u32 = reads.iter().sum();
-    for id in reads.iter_mut() {
+    // `&mut ReadSet` drives `for` through its `IntoIterator` impl, which
+    // delegates to the inherent `iter_mut`.
+    for id in &mut reads {
         *id += 1;
     }
     let moved: Vec<u32> = reads.into_iter().collect();

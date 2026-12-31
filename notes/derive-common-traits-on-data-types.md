@@ -1,15 +1,16 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Eagerly implement common traits on data types; `Copy` only for pure data
 
 > TL;DR: derive `Debug`, `Clone`, the comparison traits, `Hash`, and `Default`
-> on every data type at authoring time — the orphan rule (you must own the trait
-> or the type) means nobody downstream can add them later — but reserve `Copy`
-> for types that are pure bits, never resource holders.
+> on every data type at authoring time, and hand-write `Display` where the type
+> has a user-facing form — the orphan rule (you must own the trait or the type)
+> means nobody downstream can add them later — but reserve `Copy` for types that
+> are pure bits, never resource holders.
 
 ## Use when / avoid when
 
@@ -22,6 +23,11 @@ Use when:
   `Debug`, and "if there are exceptions, they are rare".
 - Your type is pure bits — every field `Copy`, no `Drop`, no invariant beyond
   the representation: then `Copy` is free and expected.
+- The type has a meaningful user-facing rendering: `Display` is in
+  C-COMMON-TRAITS' applicable list too, but it "cannot be derived" — the same
+  eager batch therefore includes a hand-written `Display`, the way `Pixel` below
+  does. "Applicable" is the gate: skip it when there is no user-facing form to
+  give.
 
 Avoid when:
 
@@ -139,13 +145,17 @@ owns something — the apparent dispute is a fence line, not a contradiction.
 ## Sources
 
 Upstream: <https://github.com/rust-lang/api-guidelines> ,
-<https://github.com/brndnmtthws/idiomatic-rust-book>
+<https://github.com/brndnmtthws/idiomatic-rust-book> ,
+<https://doc.rust-lang.org/std/fmt/trait.Display.html>
 
 - api-guidelines — src/interoperability.md (C-COMMON-TRAITS): no orphans, so
   defining crates "should eagerly implement all applicable, common traits"; the
   list, led by `Copy`, plus the newtype workaround
 - api-guidelines — src/debuggability.md (C-DEBUG, C-DEBUG-NONEMPTY): all public
   types implement `Debug` (exceptions are rare) and never empty
+- std — fmt::Display docs: `Display` is "for user-facing output, and so cannot
+  be derived" — the one member of the common-traits batch that is always
+  hand-written
 - idiomatic-rust-book — ch02/pumpkin/src/main.rs: a data struct deriving
   `Clone, Debug` with a hand-written `Default`
 - idiomatic-rust-book — ch06/linkedlist/src/lib.rs: `Clone` and `Debug`

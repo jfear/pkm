@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Implement `From` and `TryFrom` — never `Into` — on the more specific type
@@ -24,6 +24,14 @@ Use when:
 - The conversion can fail: `TryFrom` with a real `Error` type (std:
   `TryFrom<u32> for u16`), and see [[use-tryfrom-for-fallible-conversions]] for
   the failure-side rule.
+- The conversion hands back a cheap borrowed view of a value the caller still
+  owns (`PathBuf` → `&Path`, `String` → `&str`): that is `AsRef` (`AsMut` for
+  the mutable counterpart). C-CONV-TRAITS lists all four conversion traits
+  "where it makes sense" but does not say when; std's docs supply the rule —
+  `AsRef` is a "cheap reference-to-reference conversion" that "must not fail",
+  and "if you need to do a costly conversion it is better to implement `From` …
+  or write a custom function". Anything that allocates or can fail is
+  `From`/`TryFrom`, never `AsRef`.
 
 Avoid when:
 
@@ -137,7 +145,8 @@ with the more specific of the involved types" so concrete types are not sprayed
 
 ## Sources
 
-Upstream: <https://github.com/rust-lang/api-guidelines>
+Upstream: <https://github.com/rust-lang/api-guidelines> ,
+<https://doc.rust-lang.org/std/convert/trait.AsRef.html>
 
 - api-guidelines — src/interoperability.md (C-CONV-TRAITS): implement
   `From`/`TryFrom`/`AsRef`/`AsMut` where it makes sense; `Into`/`TryInto`
@@ -149,3 +158,7 @@ Upstream: <https://github.com/rust-lang/api-guidelines>
 - api-guidelines — src/predictability.md (C-CTOR): `From` is only appropriate
   when the source type suffices to determine the output's encoding; unsafe or
   extra-argument conversions take `from_` names
+- std — convert::AsRef docs: "Used to do a cheap reference-to-reference
+  conversion"; costly conversions should be `From` with type `&T` or a custom
+  function; "Note: This trait must not fail"; canonical views `String` → `&str`,
+  `PathBuf` → `&Path`

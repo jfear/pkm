@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Do not duplicate derivable traits as bounds on generic data structures
@@ -30,9 +30,13 @@ Avoid bounds on the struct when:
 Bounds on the struct belong there when:
 
 - One of the three required exceptions applies: the struct names an associated
-  type of the trait (`Cow`'s `Borrow::Owned`), the bound is `?Sized` (allowing
-  unsized `T`, as `Box` does), or a `Drop` impl needs it — Rust requires every
-  `Drop` bound to appear on the struct (`BufWriter`).
+  type of the trait — `Cow<'a, B>` takes the bound because its `Owned` variant
+  stores `<B as ToOwned>::Owned` (api-guidelines' example line says "an
+  associated type on the `Borrow` trait", but std declares the bound as
+  `B: ToOwned`; the two are linked because `ToOwned::Owned` must itself
+  implement `Borrow<Self>`) — the bound is `?Sized` (allowing unsized `T`, as
+  `Box` does), or a `Drop` impl needs it — Rust requires every `Drop` bound to
+  appear on the struct (`BufWriter`).
 - The bound is non-derivable but semantic, like `Read`/`Write`: a grey zone that
   documents intent at the price of future extensibility — "still less
   problematic than including derivable traits as bounds".
@@ -170,3 +174,7 @@ Upstream: <https://github.com/rust-lang/api-guidelines>
   non-breaking vs breaking `PartialOrd` before/after; the never-as-bounds trait
   list; the `Read`/`Write` grey zone; the three required exceptions with std
   examples `Cow`, `Box`, `BufWriter`
+- std — library/alloc/src/borrow.rs:
+  `pub enum Cow<'a, B: ?Sized + 'a> where B: ToOwned`, variant
+  `Owned(<B as ToOwned>::Owned)` — the associated type belongs to `ToOwned`, not
+  `Borrow`; `ToOwned` declares `type Owned: Borrow<Self>`

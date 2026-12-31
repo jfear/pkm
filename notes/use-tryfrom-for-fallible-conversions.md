@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Implement `TryFrom`, never a panicking `From`, when a conversion can fail
@@ -32,6 +32,14 @@ Keep `From` (avoid `TryFrom`: std supplies it for every `From` type) when:
 - Violation can only be a caller bug in your own code — then an assertion is the
   book's defensible choice (see the paragraph after the Non-idiomatic block),
   and [[panic-only-unrecoverable]] is the policy it leans on.
+
+Parsing text is the one fallible conversion with its own dedicated trait:
+implement `FromStr`, which is what `str::parse` runs on. `TryFrom<&str>` is the
+fallback, not the peer — `FromStr` carries no lifetime parameter, so a result
+that *borrows* from the input string can only ever be a `TryFrom<&'a str>`.
+Where generic callers might bound on either, implement both, delegating one to
+the other and sharing a single error type — `http::Method` implements `FromStr`
+and `TryFrom<&str>` with the same `InvalidMethod`.
 
 ## Idiomatic
 
@@ -150,7 +158,9 @@ honest contract looks like when the input is data.
 ## Sources
 
 Upstream: <https://github.com/brndnmtthws/idiomatic-rust-book> ,
-<https://github.com/rust-lang/api-guidelines>
+<https://github.com/rust-lang/api-guidelines> ,
+<https://doc.rust-lang.org/std/str/trait.FromStr.html> ,
+<https://docs.rs/http/latest/http/method/struct.Method.html>
 
 - idiomatic-rust-book — ch07/blanket-trait/src/main.rs (counter-position):
   `impl From<Vec<T>> for Buffer<T, LENGTH>` with `assert_eq!(LENGTH, v.len())` —
@@ -166,3 +176,8 @@ Upstream: <https://github.com/brndnmtthws/idiomatic-rust-book> ,
 - api-guidelines — src/interoperability.md (C-GOOD-ERR): error types are
   meaningful and well-behaved — `Error` + `Display`, lowercase concise messages,
   never `()` as the error type
+- std — `str::FromStr` docs: `fn from_str(s: &str) -> Result<Self, Self::Err>`
+  with no lifetime parameter — the output cannot borrow from the input;
+  `str::parse` works for any `FromStr` type
+- http — `Method` implements `FromStr` and `TryFrom<&str>` sharing one
+  `InvalidMethod` error type

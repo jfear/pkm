@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Reach for `macro_rules!` only after functions and traits fail to remove the repetition
@@ -9,8 +9,8 @@ updated: 2026-12-30
 > TL;DR: the idiomatic-rust-book's ordering is functions, then traits, then
 > macros — a macro is justified only where the repetition uses material no
 > function or trait can abstract over: names chosen at the call site, syntax
-> categories (e.g. expression vs statement) instead of values, or whole
-> generated types.
+> categories (e.g. expression vs statement) instead of values, whole generated
+> types, or tokens that must stay unevaluated.
 
 ## Use when / avoid when
 
@@ -28,10 +28,12 @@ parameterize:
 - The repetition generates types themselves: `dog_struct!(Labrador)` emits a
   struct, its constructor, and its trait impl at once, with the type name as the
   macro parameter.
-- Laziness or hygiene is required: a macro sees token streams, so arguments can
-  go unevaluated (the `format!` inside `special_println!` never touches its
-  arguments as values), and hygiene keeps the macro's own local variables from
-  colliding with the caller's.
+- Laziness is required: a macro sees token streams, so arguments can go
+  unevaluated (the `format!` inside `special_println!` never touches its
+  arguments as values). Hygiene — a macro's locals, labels, and `$crate` paths
+  not colliding with the caller's — is a safety property `macro_rules!`
+  provides, not a reason to write one: none of the book's macros exists
+  *because* of hygiene.
 
 Reach for a function or trait first when:
 
@@ -174,13 +176,18 @@ that came before it.
 
 ## Sources
 
-Upstream: <https://github.com/brndnmtthws/idiomatic-rust-book>
+Upstream: <https://github.com/brndnmtthws/idiomatic-rust-book> ,
+<https://doc.rust-lang.org/reference/macros-by-example.html>
 
 - idiomatic-rust-book — ch05/macros/src/main.rs: `print_what_it_is!` with
   separate arms for expression/statement/both; `special_println!` forwarding a
   token tree to `format!`; `var_print!` with `stringify!`/`concat!` printing
   identifier names; `dog_struct!` generating struct, constructor, and `Dog` impl
   with the type name as parameter (`dog_struct!(Labrador)`)
+- Rust Reference — macros-by-example § Hygiene: `macro_rules!` hygiene covers
+  local variables, labels, and paths written as `$crate::…`; the ch05 examples
+  contain no macro whose *reason to exist* is hygiene — `special_println!` earns
+  its keep by forwarding untouched token trees to `format!`
 - idiomatic-rust-book — ch05/builder/src/main.rs: `Buildable`/`Builder` traits
   carrying the construction repetition, with `accessor!` (reference and value
   arms) and `with_str!`/`with!` generating per-field methods by identifier — the

@@ -1,15 +1,17 @@
 ---
 status: growing
 tags: [rust]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Import items explicitly — never `use path::*`
 
-> TL;DR: no glob imports (`use path::*`) of crates, preludes, or enum variants;
-> a glob hides which names the file actually needs, so a dependency update
-> breaks the build with errors pointing nowhere or name clashes — rename a long
-> enum name locally (`use SomeEnum as Se`) instead of globbing its variants.
+> TL;DR: no glob imports (`use path::*`) of crates, ordinary modules, or enum
+> variants — only two things are built to be globbed: `super` inside a test
+> module and a curated `prelude` designed for the purpose; every other glob
+> hides which names the file needs, so a dependency update breaks the build with
+> errors pointing nowhere or name clashes — rename a long enum name locally
+> (`use SomeEnum as Se`) instead of globbing its variants.
 
 ## Use when / avoid when
 
@@ -24,16 +26,24 @@ Import explicitly when:
   handled"; the sanctioned shortcut is renaming the enum itself with
   `use SomeEnum as Se;` in the small scope that needs it (an acronym of the
   type, placed at the top of that function).
-- Production code reaches for `use some_crate::prelude::*;` — preludes belong to
-  prototyping convenience, not shipped code.
+- A module glob looks like convenience — `use some_crate::utils::*;` saves a few
+  keystrokes today and costs a provenance hunt tomorrow; that convenience is
+  prototyping-grade.
 
 Avoid when (the sanctioned exceptions):
 
 - Unit-test modules: `use super::*` is "a well-defined idiom" and the guide
   carves it out by name.
 - You are on the consuming end of a deliberately curated crate prelude —
-  authoring one for others to glob is good practice ([[expose-prelude-module]]);
-  this rule binds everything *else* you import.
+  authoring one for others to glob is good practice ([[expose-prelude-module]]),
+  and the ecosystem treats globbing one as shipped-code-appropriate: clippy's
+  `wildcard_imports` is pedantic (off by default) and exempts any module with
+  `prelude` in its name, and `rand` and `rayon` document
+  `use <crate>::prelude::*` as the intended entry. rust-best-practices is the
+  strict voice here — preludes "should not be used in production code" even
+  while being "still worth providing" — and this note follows the tooling
+  instead: the exception is the *curated* prelude, and this rule binds
+  everything else you import.
 
 ## Idiomatic
 
@@ -148,7 +158,8 @@ rule for consistency, enforced by review.
 ## Sources
 
 Upstream: <https://github.com/canonical/rust-best-practices> ,
-<https://github.com/rust-lang/rust-analyzer>
+<https://github.com/rust-lang/rust-analyzer> ,
+<https://github.com/rust-lang/rust-clippy>
 
 - rust-best-practices — site/src/import-discipline.md, "Don't import all": do
   not use `*` from a crate — updated crates removing items leave the compiler
@@ -164,3 +175,15 @@ Upstream: <https://github.com/canonical/rust-best-practices> ,
   local `use MyEnum::*` imports" (consistency); qualify items from `hir` and
   `ast` — rationale "avoids name clashes, makes the layer clear at a glance";
   prefer `use crate::foo::bar`, the form that works in all cases
+- rust-clippy — `wildcard_imports` (pedantic group, so allow-by-default):
+  "Wildcard imports are allowed from modules that their name contains `prelude`.
+  Many crates (including the standard library) provide modules named 'prelude'
+  specifically designed for wildcard import."; the lint configuration docs add
+  that "Paths with any segment that containing the word 'prelude' are already
+  allowed by default"
+- rand / rayon — prelude modules written for the glob: rand — "the contents of
+  this module must be imported manually: `use rand::prelude::*;`"
+  (<https://docs.rs/rand/latest/rand/prelude/index.html>); rayon — "The
+  intention is that one can include `use rayon::prelude::*` and have easy access
+  to the various traits and methods you will need"
+  (<https://docs.rs/rayon/latest/rayon/prelude/index.html>)

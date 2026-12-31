@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [rust, design-patterns]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Adapter in Rust — fully alive and almost trivial: own the foreign value, implement your trait over it
@@ -137,10 +137,12 @@ fn main() {
 
 Why the rendering takes this shape: the bound is structural in the *trait*, not
 nominal in a class hierarchy, so satisfying it is a local decision that touches
-no upstream code. Wrapper-over-adaptee plus `impl` is the whole pattern — no
-interface inheritance, no multiple inheritance, no object adapter/reflection
-tricks. The rule-level version, including when the wrapper is the wrong tool, is
-[[render-adapter-over-local-target-trait]].
+no upstream code. Wrapper-over-adaptee plus `impl` is the whole pattern — and it
+*is* the GoF object adapter, the composition-and-delegation variant that ports
+as-is; what Rust's lack of implementation inheritance rules out is the class
+adapter, which inherits from the target and the adaptee alike and so needs
+multiple inheritance.[^4] The rule-level version, including when the wrapper is
+the wrong tool, is [[render-adapter-over-local-target-trait]].
 
 ## When it earns its keep
 
@@ -161,7 +163,7 @@ interfaces, nothing forces a shim — change the signature; the Adapter exists t
 heal a mismatch you cannot edit, and most Rust mismatches you can. Second, the
 wrapper itself is optional when you only need to claim an interface for a
 foreign type: Rust's coherence rules allow `impl LocalTrait for ForeignType` in
-your crate whenever the trait is local.[^4] Skip the wrapper there and the
+your crate whenever the trait is local.[^5] Skip the wrapper there and the
 "adapter" collapses into an ordinary impl — kept only as a bounded, named
 conversion. Prefer the wrapper back when the claim is a liability: a local impl
 on a foreign type is a coherence commitment (if the upstream crate ever
@@ -234,6 +236,12 @@ fn main() {
     interfaces together. Repo (MIT), ideas adapted with attribution:
     <https://github.com/PacktPublishing/Design-Patterns-and-Best-Practices-in-Rust>.
 
-[^4]: The Rust Reference — coherence: an inherent impl requires a local type,
+[^4]: RefactoringGuru — Adapter: the pattern splits into a *class adapter*
+    (inherits from both the target interface and the adaptee; needs multiple
+    inheritance) and an *object adapter* (wraps the adaptee and implements the
+    target interface via composition and delegation); the site's Rust example is
+    an object adapter: <https://refactoring.guru/design-patterns/adapter>.
+
+[^5]: The Rust Reference — coherence: an inherent impl requires a local type,
     and a trait impl is allowed when the trait is local:
     <https://doc.rust-lang.org/reference/items/implementations.html#trait-implementations>.
