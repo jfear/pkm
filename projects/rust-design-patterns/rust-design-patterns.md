@@ -1,17 +1,15 @@
 ---
-status: growing
+status: evergreen
 tags: [research]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Project: what does each design pattern actually look like in Rust?
 
-> TL;DR: open 2026-12-30 — write one detailed reference note per GoF pattern
-> (all 23: full Intent/Motivation/Structure/Consequences, the idiomatic Rust
-> rendering, and a verdict), then a curated Rust-native wave (typestate,
-> newtype, parse-don't-validate, …). The contract is frozen in
-> [[rust-design-patterns-recipe]]; backlog state is
-> [[rust-design-patterns-ledger]].
+> TL;DR: closed 2026-12-31 — 36 detailed reference notes (23 GoF + 13
+> Rust-native), each with the pattern's origin, an ASCII structure, compiled
+> Rust renderings, and a cited verdict. To *consult* the corpus, enter at
+> [[rust-design-patterns-moc]]; this note is its provenance.
 
 ## Question
 
@@ -69,20 +67,55 @@ the earlier run's source table did not record.[^3]
 - Book TOC (per-pattern chapters) and licenses verified against the local
   checkouts and the PDF copyright page 2026-12-30.
 
+## How it was built
+
+Waves 0–7 ran off the recipe alone — each wave was one line of task text ("per
+[[rust-design-patterns-recipe]], scope = ledger rows with wave=N"), and the
+ledger carried all intermediate state, so any session could resume from recipe +
+ledger without prompts. Wave table cross-checked against git history:
+
+  | Wave | Scope                                   | Result                                                     | Date       |
+  | ---- | --------------------------------------- | ---------------------------------------------------------  | ---------- |
+  | 0    | tooling                                 | vendored `verify_snippets.py` + `warn` fence attribute     | 2026-12-30 |
+  | 1    | GoF creational                          | 5 notes + MOC                                              | 2026-12-30 |
+  | 2    | GoF structural                          | 7 notes                                                    | 2026-12-30 |
+  | 3    | GoF behavioral                          | 11 notes (interpreter sourced CB + web; RG has no chapter) | 2026-12-30 |
+  | 4    | curation with the owner                 | 13 Rust-native rows frozen into waves 5–7                  | 2026-12-30 |
+  | 5    | Rust-native: type system                | 4 notes                                                    | 2026-12-30 |
+  | 6    | Rust-native: runtime & state            | 4 notes                                                    | 2026-12-30 |
+  | 7    | Rust-native: composition & modules      | 5 notes (carrying absorbed CB rows)                        | 2026-12-31 |
+
+Notes were written in the main session wave by wave (ivy serves one model at a
+time, so no parallel fan-out), drafted straight into `notes/`, then gated per
+batch: every `## The Rust rendering` block compiled with `-D warnings` and its
+assertions run (and `ignore` blocks failed with their declared compiler text)
+via the tracked `projects/rust-design-patterns/verify_snippets.py`,
+`panache format` + `lint`, then the `pkm-note-review` gate run by a second model
+(Inkling-2-Mini) before each wave commit with `agent:`/`reviewed-by:` trailers.
+The license firewall held end to end: RefactoringGuru (CC BY-NC-ND) is cited as
+a pointer and never quoted; Williams citations paraphrase the book and attribute
+the MIT repo; Community-book and API-guidelines citations are attributed
+paraphrase with short quotes.
+
 ## Done when
 
-- [ ] 23 GoF notes committed, each per the recipe template, snippets verified,
-  verdicts cited (⚔ rows showing both positions).
-- [ ] `notes/rust-design-patterns-moc.md` exists, wired into `index.md` and
-  cross-linked from [[rust-idioms-moc]].
+- [x] 23 GoF notes committed, each per the recipe template, snippets verified,
+  verdicts cited (⚔ rows showing both positions). (waves 1–3, 2026-12-30)
+- [x] `notes/rust-design-patterns-moc.md` exists, wired into `index.md` and
+  cross-linked from [[rust-idioms-moc]]. (wave 1 onward)
+- [x] 13 Rust-native notes committed under the wave-4 frozen schema, one review
+  gate per batch. (waves 5–7, 2026-12-30/31)
 - [x] Rust-native candidate list curated with the owner and frozen; Rust-native
   waves planned in the ledger. (2026-12-30: 13 notes frozen into waves 5–7 —
   type system / runtime & state / composition & modules.)
 
 ## Related
 
-- [[rust-design-patterns-recipe]] — the frozen working contract
-- [[rust-design-patterns-ledger]] — resumable backlog
+- [[rust-design-patterns-moc]] — the hub: every note grouped by pattern family,
+  each bullet carrying its verdict
+- [[rust-design-patterns-recipe]] — the frozen working contract; the schema all
+  36 notes follow
+- [[rust-design-patterns-ledger]] — the backlog, frozen at close
 - [[rust-idioms-moc]] — the agent-facing layer this reference complements
 
 ## References

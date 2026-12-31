@@ -1,7 +1,7 @@
 ---
-status: growing
+status: evergreen
 tags: [moc, rust, design-patterns]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # MOC: Rust design patterns — Map of Content
@@ -9,8 +9,8 @@ updated: 2026-12-30
 > TL;DR: detailed human-readable reference notes built by the
 > [[rust-design-patterns]] project — one note per pattern: what it was in OOP
 > (intent, motivation, ASCII structure), how Rust renders it, and a cited
-> verdict. Progress and the rest of the backlog:
-> [[rust-design-patterns-ledger]].
+> verdict. All seven writing waves are complete (closed 2026-12-31); the frozen
+> record of every row: [[rust-design-patterns-ledger]].
 
 Every note follows [[rust-design-patterns-recipe]]: the GoF triple first, then
 `## The Rust rendering` with compile-verified snippets, then when the pattern

@@ -1,14 +1,16 @@
 ---
-status: growing
+status: evergreen
 tags: [rust, design-patterns]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Recipe: one detailed reference note per design pattern, compile-verified
 
 > TL;DR: the frozen working contract for the [[rust-design-patterns]] project —
-> note schema, license firewall, verification, verdict rules, waves. Derived
-> from the frozen problem statement at
+> note schema, license firewall, verification, verdict rules, waves. Waves 0–7
+> are complete (closed 2026-12-31, 36 notes); every section of this recipe got
+> used, and it is kept as the schema any extension of the corpus follows.
+> Derived from the frozen problem statement at
 > `.agent-work/2026-12-30-rust-design-patterns/problem.md`. The rust-idioms
 > recipe ([[rust-idioms-recipe]]) is the ancestor; where they differ, this file
 > wins for this project.

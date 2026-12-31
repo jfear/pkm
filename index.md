@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [moc]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Index — Map of Content
@@ -23,10 +23,9 @@ updated: 2026-12-30
 - [[rust-idioms]] — collating nine Rust idiom sources into compile-verified
   notes for the `rust-idioms` skill (closed 2026-12-30: 161 notes, skill
   shipped; hub: [[rust-idioms-moc]])
-- [[rust-design-patterns]] — human-readable design-patterns reference: 23
-  detailed GoF-in-Rust notes (origin, ASCII structure, Rust rendering, verdict)
-  plus 13 Rust-native notes (type system, runtime & state, composition & modules
-  — all written; backlog: [[rust-design-patterns-ledger]])
+- [[rust-design-patterns]] — human-readable design-patterns reference (closed
+  2026-12-31: 36 notes — 23 GoF-in-Rust (origin, ASCII structure, Rust
+  rendering, verdict) + 13 Rust-native; hub: [[rust-design-patterns-moc]])
 
 ## Rust idioms
 
