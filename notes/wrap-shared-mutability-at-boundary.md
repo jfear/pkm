@@ -6,9 +6,9 @@ updated: 2026-12-29
 
 # Confine `Arc<Mutex<_>>` inside a newtype; raw lock fields are not an API
 
-> TL;DR: when state must be shared and mutable, make a newtype the boundary:
-> private `Arc<Mutex<…>>` fields, methods that lock per operation — guards and
-> lock discipline never escape the struct.
+> TL;DR: when state must be shared and mutable, make a newtype (a one-field
+> wrapper struct) the boundary: private `Arc<Mutex<…>>` fields, methods that
+> lock per operation — guards and lock discipline never escape the struct.
 
 ## Use when / avoid when
 
@@ -20,19 +20,20 @@ Wrap at the boundary when:
 - Several fields share an invariant (the broker's topic offset must agree with
   its stored events): only a method that takes the locks together can keep them
   consistent.
-- You want poisoning policy decided once — convert the poisoned lock into a
-  domain error, or recover — instead of each call site choosing `unwrap`,
-  `expect`, or silence.
+- You want the poisoning policy — what happens when a thread panicked while
+  holding the lock — decided once: convert the poisoned lock into a domain
+  error, or recover, instead of each call site choosing `unwrap`, `expect`, or
+  silence.
 
 Don't reach for this when:
 
-- The state needs no sharing: plain fields plus `&mut self` — the same book
+- The state needs no sharing: plain fields plus `&mut self` — the Packt book
   rewrites the calculator that way and keeps the `Arc<Mutex<…>>` variant only
   "when truly needed".
 - The shared data is immutable: `Arc<T>` alone is enough and cheaper
   ([[intern-shared-immutable-state-with-rc]]).
-- Single-threaded interior mutability will do: `Cell`/`RefCell` skip the locking
-  cost entirely.
+- Single-threaded interior mutability (mutation through a shared reference) will
+  do: `Cell`/`RefCell` skip the locking cost entirely.
 
 ## Idiomatic
 
@@ -94,7 +95,7 @@ fn main() {
 }
 ```
 
-The shape is the books': the Packt book's thread-safe calculator is
+The shape is the Packt book's: its thread-safe calculator is
 `ThreadSafeCalculator { inner: Arc<Mutex<Calculator>> }` — private field, and
 each method (`evaluate`, `set_variable`) locks, performs one operation, and maps
 poisoning to its own error string. The samsa `Broker` keeps
@@ -143,12 +144,12 @@ fn main() {
 
 Worse: the lock discipline is scattered. Each caller decides when to lock, how
 long to hold the guard, and what to do about poisoning; a helper that reads a
-second field while a first guard is live deadlocks, a caller that checks `hits`
-in two steps observes a torn invariant, and adding a second mutex means every
-call site must now agree on a lock order. None of that is visible at any single
-call. The wrapper newtype reclaims the invariant: inside the boundary,
-lock-hold-release is one atomic habit, and outside it the type is just `&self`
-methods.
+second field while a first guard is live deadlocks, a caller that checks two
+related fields in two steps observes a torn invariant, and adding a second mutex
+means every call site must now agree on a lock order. None of that is visible at
+any single call. The wrapper newtype reclaims the invariant: inside the
+boundary, lock-hold-release is one atomic habit, and outside it the type is just
+`&self` methods.
 
 ## Related
 

@@ -22,8 +22,7 @@ Use when:
 - You add serde support to an already-published crate: serde becomes an optional
   dependency, so consumers who never opt in keep their old build graph.
 - You pick the feature name: always `serde` — never `serde_impls` or
-  `serde_serialization` — because consumers and Cargo's feature unification
-  expect that exact spelling across the ecosystem.
+  `serde_serialization` — because consumers write `features = ["serde"]`.
 
 Avoid when:
 

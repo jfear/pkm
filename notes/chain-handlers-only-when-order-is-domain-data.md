@@ -19,14 +19,15 @@ Use a chain when:
   sequence is business knowledge: design-patterns-rust's patient walks
   `Reception -> Doctor -> Medical -> Cashier`, each department guarding its own
   step flag so a second pass reports "Patient registration is already done".
-- Some caller assembles the pipeline per deployment: the README's point about
-  `Box` links is exactly this — a generic chain nests one handler type per link
-  ("full knowledge of the next of the next"), while `Box` "allows chaining in
-  any combination": `Reception::new(doctor)` today, `Reception::new(cashier)`
-  tomorrow.
+- Some caller assembles the pipeline per deployment: design-patterns-rust's
+  README makes exactly this point about `Box` links — a generic chain nests one
+  handler type per link ("full knowledge of the next of the next"), while `Box`
+  "allows chaining in any combination": `Reception::new(doctor)` today,
+  `Reception::new(cashier)` tomorrow.
 - Handlers carry their own state and dependencies (a parser, a command
-  processor) as in DPBP ch7, and the unhandled case is legitimately a runtime
-  error: the terminal link answers `Err("No handler found for input: …")`.
+  processor) as in Design Patterns and Best Practices in Rust (DPBP) ch7, and
+  the unhandled case is legitimately a runtime error: the terminal link answers
+  `Err("No handler found for input: …")`.
 
 Avoid a chain when:
 
@@ -218,17 +219,18 @@ fn main() {
 }
 ```
 
-Worse: three heap allocations, a vtable hop per link, and a recursive
-`&mut Option<Box<dyn Handler>>` walk to express what one function states flatly
-— `fn dispatch(input: &str)`: strip a `/` prefix, else try `split_once('=')`,
-else evaluate. The chain's *only* advantages are runtime composition and
-per-link extension, and this program uses neither: the order is compile-time
-precedence, encoded once in `create_chain`. Worse still, the fallthrough is
-invisible — a new input shape that no handler claims is swallowed by the
-terminal `Expression` handler at runtime, while a `match` with no catch-all
-makes the compiler enumerate the gap ([[match-exhaustively-on-internal-enums]]).
-DPBP ch7 is the honest middle: its handlers are real types with real state
-(`CommandHandler` reaching a `CommandProcessor`, parsers per link, terminal
+Worse: three heap allocations, a vtable hop per link (the runtime method lookup
+a `dyn` trait object performs), and a recursive `&mut Option<Box<dyn Handler>>`
+walk to express what one function states flatly — `fn dispatch(input: &str)`:
+strip a `/` prefix, else try `split_once('=')`, else evaluate. The chain's
+*only* advantages are runtime composition and per-link extension, and this
+program uses neither: the order is compile-time precedence, encoded once in
+`create_chain`. Worse still, the fallthrough is invisible — a new input shape
+that no handler claims is swallowed by the terminal `Expression` handler at
+runtime, while a `match` with no catch-all makes the compiler enumerate the gap
+([[match-exhaustively-on-internal-enums]]). DPBP ch7 is the honest middle: its
+handlers are real types with real state (`CommandHandler` reaching a
+`CommandProcessor`, parsers per link, terminal
 `Err("No handler found for input: …")`), which is a workable pipeline — but its
 `create_input_chain` pins one order for every run, so even there the dynamic
 links spend budget on reorderability the program never exercises.
@@ -243,9 +245,9 @@ links spend budget on reorderability the program never exercises.
   not pass-until-handled
 - [[mediator-owns-components-top-down]] — a hub replaces the links when the
   routing needs a single authority
-- [[use-dyn-for-heterogeneous-collections]] — the erased `next` link is that
-  collection, one element at a time
-- [[prefer-static-dispatch-trait-objects-when-open]] — the README's
+- [[use-dyn-for-heterogeneous-collections]] — the `Box<dyn Handler>` link in
+  `next` is that collection, one element at a time
+- [[prefer-static-dispatch-trait-objects-when-open]] — design-patterns-rust's
   generic-nesting complaint is this rule's open/closed call
 - [[render-strategy-as-trait-or-closure]] — choose-one-algorithm, the neighbor
   the chain is not

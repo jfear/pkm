@@ -7,8 +7,8 @@ updated: 2026-12-30
 # Take `R: Read` and `W: Write` by value so callers can pass `&mut` sources
 
 > TL;DR: generic reader/writer functions take the reader and writer by value —
-> std's blanket `impl Read for &mut R` then lets a caller hand over `&mut f`
-> instead of `f` and keep using `f` afterwards.
+> std's blanket `impl Read for &mut R` (one impl covering every `R: Read`) then
+> lets a caller hand over `&mut f` instead of `f` and keep using `f` afterwards.
 
 ## Use when / avoid when
 
@@ -31,9 +31,10 @@ Avoid when:
 - The signature is not generic over the stream: taking a concrete `File` by
   value strands a caller holding `&mut File`; the guideline is about generic
   parameters, not "always consume".
-- The parameter must be a trait object for object-safe method signatures or
-  because the stream is stored as `Box<dyn Read>` anyway — `&mut dyn Read` is
-  then the honest type ([[keep-public-traits-object-safe]]).
+- The parameter must be a trait object for object-safe method signatures (those
+  callable through `dyn`) or because the stream is stored as `Box<dyn Read>`
+  anyway — `&mut dyn Read` is then the honest type
+  ([[keep-public-traits-object-safe]]).
 - You would box the reader just to satisfy the bound: boxing defeats the
   by-value escape hatch the impls provide.
 
@@ -99,13 +100,14 @@ fn main() -> std::io::Result<()> {
 ```
 
 Worse: the by-reference signature sits on the wrong side of the std impls the
-guideline quotes — `impl<'a, R: Read + ?Sized> Read for &'a mut R` and its
-`Write` twin mean a *by-value* generic parameter is the strictly more general
-choice: every borrowing caller still works (pass `&mut f`), and owned one-shot
-sources work too, while `&mut dyn Read` rejects
-`upper_one_byte(Cursor::new(..), ..)` outright, forces a `mut` binding for
-readers that were never going to be reused, and routes every call through a
-vtable. It also forecloses the adapter shape entirely: `GzDecoder::new` and
+guideline quotes — `impl<'a, R: Read + ?Sized> Read for &'a mut R` (the `?Sized`
+bound lets `R` be an unsized type such as `dyn Read` itself) and its `Write`
+twin mean a *by-value* generic parameter is the strictly more general choice:
+every borrowing caller still works (pass `&mut f`), and owned one-shot sources
+work too, while `&mut dyn Read` rejects `upper_one_byte(Cursor::new(..), ..)`
+outright, forces a `mut` binding for readers that were never going to be reused,
+and routes every call through a vtable (a dynamic-dispatch table of function
+pointers). It also forecloses the adapter shape entirely: `GzDecoder::new` and
 `serde_json::to_writer` can only be written because they take the stream by
 value and can therefore store it — under a `&mut dyn` signature the constructor
 would have to rebox or keep a lifetime parameter. The guideline's own note on

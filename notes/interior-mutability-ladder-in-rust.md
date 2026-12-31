@@ -10,8 +10,9 @@ updated: 2026-12-30
 > menu is ordered by what the check costs: `Cell` (whole-value moves, no borrow
 > state, single thread), `RefCell` (views, runtime borrow counter, panics),
 > atomics (the concurrent `Cell`, size-limited), `Mutex`/`RwLock` (the
-> concurrent `RefCell`, blocks instead of panicking) — all built on
-> `UnsafeCell`, so the ladder is a cost decision, not a discovery.
+> concurrent `RefCell`, blocks instead of panicking) — all built on `UnsafeCell`
+> (the `unsafe` primitive that permits mutation through `&`), so the ladder is a
+> cost decision, not a discovery.
 
 ## The problem in unidiomatic Rust
 
@@ -38,7 +39,9 @@ references (`Cell`, atomics), track handed-out references at runtime (`RefCell`,
 locks), mutability only during initialization (`OnceCell`), and owner/token
 bookkeeping.[^4] Mara Bos names the pairwise equivalences that make the ladder a
 two-question lookup — *do you need references out, or whole values?* and *single
-thread, or across?*:[^2]
+thread, or across?*:[^2] That second question is the compiler's `Send`/`Sync`
+boundary: `Send` types can move across threads, `Sync` types can be shared
+across threads by shared reference.
 
   | rung         | hands out         | enforcement      | on violation | across threads? |
   | ---          | ---               | ---              | ---          | ---             |
@@ -179,10 +182,11 @@ crate, whose sync flavor is itself implemented on `std::sync::Once` or a
 - `RefCell` panics are landing in production: `try_borrow` returns `Result`[^4]
   — but repeated panics mean the access pattern wants `&mut` plumbing or a
   redesign, not a luckier lock order.
-- The mutexes poison: `lock().unwrap()` is the standard call because a panic
-  elsewhere must not corrupt *this* data silently[^2] — if poisoning is your
-  reality, `parking_lot`'s non-poisoning locks or smaller critical sections are
-  the answer.[^5]
+- The mutexes poison — a panic while the lock is held marks the mutex poisoned,
+  so the next `lock()` returns `Result` — and `lock().unwrap()` is the standard
+  call because a panic elsewhere must not corrupt *this* data silently.[^2] If
+  poisoning is your reality, `parking_lot`'s non-poisoning locks or smaller
+  critical sections are the answer.[^5]
 - `UnsafeCell` "as an optimization": that is the bottom of the ladder, where the
   enforcement mechanism is you; keep it contained and documented
   ([[contain-unsafe-in-minimal-module]], [[document-unsafe-preconditions]]).

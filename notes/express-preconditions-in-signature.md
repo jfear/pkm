@@ -116,9 +116,10 @@ pair returns `Option<&str>` from `string_literal_contents` so check and use live
 in the same block and the proof rides inside the type. Rationale: "non-local
 code properties degrade under change" — a non-local proof breaks silently when
 either side is edited, while a type-checked parameter breaks at compile time.
-The whole rule presumes in-tree callers, which is exactly why it is a project
-convention rather than a library-API rule: a published crate cannot demand
-proofs from code it does not review, and validates at its boundary instead.
+The whole rule presumes in-tree callers (callers in the same codebase), which is
+exactly why it is a project convention rather than a library-API rule: a
+published crate cannot demand proofs from code it does not review, and validates
+at its boundary instead.
 
 ## Related
 

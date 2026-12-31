@@ -21,9 +21,9 @@ Use when:
   *managed* by the user through `open`/`close`, and *opaque* (a bare pointer);
   every other function takes the handle as its first argument.
 - Values shuttle in and out as unstructured data (bytes plus a count): make them
-  *transparent* `#[repr(C)]` structs the *user* owns — the C equivalent of a
-  slice — and transfer ownership of everything transparent rather than hiding it
-  behind library-only access.
+  *transparent* `#[repr(C)]` structs (Rust structs with C's field layout) the
+  *user* owns — the C equivalent of a slice — and transfer ownership of
+  everything transparent rather than hiding it behind library-only access.
 - You want the user's memory-safety obligations short and checkable by reading
   the docs: roughly "never invent a handle; never use one after `close`" — a
   clean safe/unsafe boundary with minimal `unsafe` on the Rust side.

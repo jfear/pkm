@@ -8,7 +8,8 @@ updated: 2026-12-30
 
 > TL;DR: Rust has no default arguments — name the optional value: one
 > `Option<T>` parameter for one option, builder setters for many; the
-> trait-per-arity trick compiles but costs callers their call site.
+> trait-per-arity trick (one trait per argument count) compiles but costs
+> callers their call site.
 
 ## Use when / avoid when
 
@@ -113,11 +114,11 @@ Legal, and still worse at every call site. The ergonomic call the overloading
 was for cannot be written: with both traits in scope, `container.describe()` is
 rejected as E0034, "multiple applicable items in scope" — so every convenience
 must be rewrapped in a generic shim (the book's own `get_name_from_first` /
-`get_name_from_second`) or spelled in UFCS form. The trait names carry arity,
-not meaning: `First` and `Second` never tell the reader what the extra argument
-*is*, while `prefix: Option<&str>` is self-documenting. And the surface grows
-combinatorially: a second optional argument means more traits, one per arity
-subset you choose to support.
+`get_name_from_second`) or spelled in UFCS form (`First::describe(&container)`).
+The trait names carry arity, not meaning: `First` and `Second` never tell the
+reader what the extra argument *is*, while `prefix: Option<&str>` is
+self-documenting. And the surface grows combinatorially: a second optional
+argument means more traits, one per arity subset you choose to support.
 
 The other position, fairly stated: idiomatic-rust-book ch05 presents the
 technique straight — its `optional-arguments` crate is complete working code,

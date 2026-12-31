@@ -6,12 +6,12 @@ updated: 2026-12-30
 
 # Flyweight in Rust — genuine but parochial: `Rc`-intern the shared immutable part, and only after a profile asks *(contested)*
 
-> TL;DR: Flyweight works in Rust exactly as GoF describe — an opaque cache of
-> canonical shared values behind a stable API — but the sources fall out over
-> its standing: a pattern-book showcase against a measured 100,000-object
-> workload versus a language whose everyday sharing primitives (`Rc`, `Arc`,
-> `Cow`, `'static`, `Copy` enums) make it a rare deliberate optimization rather
-> than an architectural choice.
+> TL;DR: Flyweight works in Rust exactly as the Gang of Four (GoF) describe — an
+> opaque cache of canonical shared values (one copy per distinct value) behind a
+> stable API — but the sources fall out over its standing: a pattern-book
+> showcase with a measured 100,000-object win versus a language whose everyday
+> sharing primitives (`Rc`, `Arc`, `Cow`, `'static`, `Copy` enums) make it a
+> rare deliberate optimization rather than an architectural choice.
 
 ## The pattern (OOP origin)
 

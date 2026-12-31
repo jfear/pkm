@@ -14,10 +14,10 @@ updated: 2026-12-30
 
 Use an accumulator when:
 
-- Recursion computes a set or list of things over a graph or tree — the guide's
-  `reachable_nodes` — and every element ends in one output collection: the
-  public function allocates it once, a private worker takes `&mut` to it first
-  and recurses.
+- Recursion computes a set or list of things over a graph or tree — the
+  rust-analyzer style guide's `reachable_nodes` — and every element ends in one
+  output collection: the public function allocates it once, a private worker
+  takes `&mut` to it first and recurses.
 - The traversal may revisit nodes: the shared collection doubles as the visited
   guard (`set.insert(x)` answers "seen it"), which a per-call collection cannot
   provide.

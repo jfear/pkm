@@ -6,10 +6,11 @@ updated: 2026-12-30
 
 # Decorator in Rust — not a pattern to port: wrapping types that re-implement the trait are how std itself is built
 
-> TL;DR: Decorator survives as idiomatic Rust outright — a newtype holding a
-> `Box<dyn Trait>` (or generic `T: Trait`) that implements the same trait, adds
-> behavior, and delegates the rest — because std's I/O and iterator adapters are
-> exactly that construction, stacked in any order.
+> TL;DR: Decorator survives as idiomatic Rust outright — a newtype (a
+> single-field wrapper struct) holding a `Box<dyn Trait>` (or generic
+> `T: Trait`) that implements the same trait, adds behavior, and delegates the
+> rest — because std's I/O and iterator adapters are exactly that construction,
+> stacked in any order.
 
 ## The pattern (OOP origin)
 
@@ -60,10 +61,10 @@ stack, and the client sees one interface at every layer.[^1]
 ### Consequences
 
 Behavior is chosen by composition at construction, not baked into a type;
-combinations stay linear in features instead of exponential. GoF's own cost
-note: designs with many little wrapper objects are flexible but harder to
-instantiate and debug — "reusing a decorator is easier than understanding
-it."[^1]
+combinations stay linear in features instead of exponential. The Gang of Four
+(GoF) themselves note the cost: designs with many little wrapper objects are
+flexible but harder to instantiate and debug — "reusing a decorator is easier
+than understanding it."[^1]
 
 ## The Rust rendering
 
@@ -132,13 +133,13 @@ fn main() -> std::io::Result<()> {
 }
 ```
 
-Why the rendering takes this shape: traits are open — any type may claim any
-interface — so "keeps the interface while adding behavior" is just *implement
-the trait yourself and delegate inside it*. Generic decorators
-(`HeaderCounting<R>`) cost no vtable and are the norm in std; `Box<dyn Trait>`
-layers are the runtime-order version, the same choice [[composite-in-rust]]
-makes for children. The write-time rule, including the
-state-a-decorator-may-carry next to `inner`, is
+Why the rendering takes this shape: traits are open — any type you own may
+implement any trait — so "keeps the interface while adding behavior" is just
+*implement the trait yourself and delegate inside it*. Generic decorators
+(`HeaderCounting<R>`) cost no vtable (the runtime dispatch table) and are the
+norm in std; `Box<dyn Trait>` layers are the runtime-order version, the same
+choice [[composite-in-rust]] makes for children. The write-time rule, including
+the state-a-decorator-may-carry next to `inner`, is
 [[render-decorator-as-wrapping-impl]].
 
 ## When it earns its keep
@@ -146,18 +147,19 @@ state-a-decorator-may-carry next to `inner`, is
 - Optional, stackable, caller-chosen behavior around one operation: logging,
   timing, retrying, caching, validation — Williams's four `Expression`
   decorators all wrap the same trait without knowing each other.[^3]
-- The component interface is already generic over itself (`Read`, `Write`,
+- The component interface is already generic at every layer (`Read`, `Write`,
   iterator combinators), so decorators compose for free in any order.[^2]
 - The wrapper needs its own state beside the delegate — a counter, a cache slot
-  (behind `RefCell` when mutation hides behind `&self`).
+  (behind `RefCell`, the runtime-checked cell that allows mutation through
+  `&self`).
 
 ## When the language ate it
 
 Nothing — the honest verdict is that the pattern *is* the idiom; the Rust
-renderer is the OOP original with the class ceremony removed. Two cautions the
-language does enforce. A wrapper that changes the interface is an adapter, not a
-decorator ([[adapter-in-rust]]); one that only gates access before delegating is
-a proxy ([[proxy-in-rust]]). And behavior every user of the type must have
+renderer is the OOP original with the class ceremony removed. Two cautions still
+apply. A wrapper that changes the interface is an adapter, not a decorator
+([[adapter-in-rust]]); one that only gates access before delegating is a proxy
+([[proxy-in-rust]]). And behavior every user of the type must have
 unconditionally belongs *in* the type — a permanent decorator for invariant
 behavior is one indirection buying nothing. As evidence of how native the shape
 is, std's iterator pipeline is decorators all the way down:
@@ -184,8 +186,8 @@ fn main() {
   behavior
 - [[composite-in-rust]] — same `Box<dyn Trait>` delegation mechanics, one child
   decorated versus many children composed
-- [[skip-gof-patterns-rust-features-cover]] — the one wave-2 note where the
-  answer to "does Rust cover it?" is "Rust is built out of it"
+- [[skip-gof-patterns-rust-features-cover]] — the one structural-pattern note
+  where the answer to "does Rust cover it?" is "Rust is built out of it"
 
 ## References
 

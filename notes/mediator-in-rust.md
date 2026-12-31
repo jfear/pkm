@@ -9,7 +9,8 @@ updated: 2026-12-30
 > TL;DR: the OOP Mediator — peers holding references to a central hub — is
 > precisely the graph the borrow checker refuses; what compiles is the inversion
 > where the hub owns every component and passes `&mut dyn Mediator` into each
-> call, which delivers the same decoupling with single-threaded proofs built in.
+> call, which delivers the same decoupling with a compile-time ownership proof
+> (single-threaded, no locks).
 
 ## The pattern (OOP origin)
 
@@ -24,8 +25,8 @@ explicitly.[^1]
 In a GUI dialog, widgets wire to widgets: a checkbox enables two text fields and
 disables a button, each relation a direct reference. The graph tangles as
 relations multiply. Pull the interaction logic into one Mediator — the dialog,
-the control tower, the MVC controller — and each colleague becomes a simple
-object that reports events upward.[^1]
+the control tower, the MVC controller — and each colleague (the participating
+widget) becomes a simple object that reports events upward.[^1]
 
 ### Structure
 
@@ -48,8 +49,8 @@ object that reports events upward.[^1]
 
 Many-to-many relations collapse to star topology, interaction logic is reused,
 and colleagues stay simple. The classic complaint: the mediator becomes a god
-object that knows everything — and in Rust there is a harsher consequence,
-below.[^1]
+object that knows everything.[^1] In Rust there is a harsher consequence: the
+naive port does not compile at all (see *The Rust rendering*).
 
 ## The Rust rendering
 
@@ -57,10 +58,10 @@ The naive port — each colleague stores a reference (or pointer) to the hub whi
 the hub stores the colleagues — is the shape Rust rejects outright: peers
 holding mutable cross-references is the anti-pattern design-patterns-rust opens
 its Mediator chapter with, and the borrow checker stops the first naive
-implementation before it ever runs.[^2] The book ships two compilings, and the
-good one is an ownership inversion: **the mediator owns the components, and
-components receive the mediator as a call parameter** rather than storing it.
-Their `TrainStation` keeps `HashMap<String, Box<dyn Train>>`; `Train::arrive`
+implementation before it ever runs.[^2] That repo ships two compiling variants,
+and the good one is an ownership inversion: **the mediator owns the components,
+and components receive the mediator as a call parameter** rather than storing
+it. Its `TrainStation` keeps `HashMap<String, Box<dyn Train>>`; `Train::arrive`
 and `depart` take `&mut dyn Mediator`; when a train departs, the station
 *removes* the next train from its map, calls `arrive(self)` on it, and puts it
 back — the borrow checker is satisfied precisely because ownership never
@@ -69,7 +70,8 @@ overlaps.[^2]
 Williams's calculator shows the other compiling shape and its price: components
 each hold `Arc<Mutex<dyn CalculatorMediator>>` and notify through the shared
 lock, so the hub outlives any single call — the cost is a mutex on every
-notification and `Send + Sync` bounds the OOP original never asked for.[^3]
+notification and `Send + Sync` bounds (values safe to move and share across
+threads) the OOP original never asked for.[^3]
 
 A run board for a sequencing workflow — the inverted ownership, one platform and
 one queue:
@@ -239,8 +241,8 @@ rule is [[mediator-owns-components-top-down]].
 - Pairwise interaction: two components that talk are a function call; a hub for
   two is a third party nobody asked for.
 - One-to-many notification (the mediator's broadcast half): that is Observer —
-  closures in an event map or a `Weak` bus, see [[observer-in-rust]] — with none
-  of the hub's routing state.
+  closures in an event map or a `Weak` bus (non-owning handles), see
+  [[observer-in-rust]] — with none of the hub's routing state.
 - Sequential hand-off: Chain of Responsibility passes the request along; no
   component stores the hub there either, see
   [[chain-of-responsibility-in-rust]].

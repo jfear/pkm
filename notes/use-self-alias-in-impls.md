@@ -7,8 +7,8 @@ updated: 2026-12-30
 # Write `Self`, not the concrete type name, inside `impl` blocks
 
 > TL;DR: inside `impl Node`, every signature position that means the impl's own
-> type says `Self` — repeating `Node` adds a type for the reader to track for
-> free, and typing it everywhere blurs the rare places where a genuinely
+> type says `Self` — repeating `Node` adds a gratuitous type for the reader to
+> track, and typing it everywhere blurs the rare places where a genuinely
 > different type must appear.
 
 ## Use when / avoid when
@@ -18,7 +18,7 @@ Use `Self` when:
 - Any parameter, return type, struct literal, or destructuring pattern inside an
   impl repeats that impl's type: `fn child_of(parent: &Self) -> Self`,
   `let Self { id, .. } = self;`.
-- Implementing a trait whose trailing parameters default to `Self`:
+- Implementing a trait whose trailing generic parameters default to `Self`:
   `impl PartialOrd for Node`, not `impl PartialOrd<Node> for Node` — the source
   flags the spelled-out form even though `Rhs = Self` is the default.
 - Writing a trait's own method signatures, where `Self` means "the implementor"
@@ -30,8 +30,8 @@ Avoid `Self` when:
   concrete type in the expression. `Self::Response { .. }` "prevents the next
   reader from understanding which type is in use and which fields and methods
   are available" — `Self::*` defines interfaces, concrete types define
-  implementations (exception: the crate's `Result` alias when the trait's `Err`
-  is the crate's `Error`).
+  implementations (exception: a trait item returning `Result<_, Self::Err>` may
+  name the crate's `Result<T>` alias when `Self::Err` is the crate's `Error`).
 - The return type is the impl's type under *different* generic arguments —
   `impl Store<New> { fn init(self) -> Store<Inited> }` — where the name is the
   point: only the concrete spelling says which instantiation, and it stands out
@@ -105,7 +105,7 @@ fn main() {
 }
 ```
 
-Worse: identical semantics, more to read. `Node` appears six times in the two
+Worse: identical semantics, more to read. `Node` appears seven times in the two
 impl blocks whose headers already pinned the type — each repetition is a token
 the reader re-confirms, and a rename refactor becomes a search through every
 signature instead of a one-line edit. The guide's positive rationale: `Self`
@@ -117,8 +117,8 @@ has a slightly different set of generic parameters" — a concrete name inside a
 impl becomes a flag that something differs (a differently instantiated return,
 an associated type). Concrete typing by default keeps every occurrence ordinary,
 so the genuine exceptions stop standing out. No tool enforces any of this: no
-clippy lint prefers `Self`, rustfmt does not care; the whole return is for the
-next reader.
+clippy lint prefers `Self` by default, rustfmt does not care; the whole return
+is for the next reader.
 
 ## Related
 

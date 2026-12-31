@@ -29,8 +29,9 @@ Default to `Vec` / `VecDeque` when:
   and push at both ends — a ring over one contiguous allocation, so the queue
   shape does not need nodes.
 - The lure is "O(1) insertion in the middle": that bound assumes you already
-  hold the position — reaching it costs an O(n) walk — and the cursor APIs that
-  would exploit it are not even stable on current stable rustc.
+  hold the position — reaching it costs an O(n) walk — and the cursor APIs
+  (handles to a position in the list) that would exploit it are not even stable
+  on current stable rustc.
 - Elements are small or iteration dominates: the list's per-node heap allocation
   and pointer chasing are exactly what the cache pays for.
 
@@ -103,7 +104,8 @@ position is cursor API and still unstable — `VecDeque::splice` and the list
 cursors both fail to compile on current stable — and "insert in the middle is
 O(1)" never counts the walk to the middle. If a real profile points at a memmove
 in `Vec::insert` on huge sequences, that profile is also the right place to
-re-test `VecDeque`, a rope, or an arena before reaching for std's one list.
+re-test `VecDeque`, a rope (a tree of chunks), or an arena (pool-allocated
+nodes) before reaching for std's one list.
 
 ## Related
 

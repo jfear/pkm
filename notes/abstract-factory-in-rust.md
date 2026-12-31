@@ -8,8 +8,8 @@ updated: 2026-12-30
 
 > TL;DR: the pattern transfers almost unchanged — one factory trait whose
 > associated types tie a product family together, so mixing families fails to
-> compile — and only the runtime-selected family needs the erased, boxed second
-> shape.
+> compile — and only the runtime-selected family needs the erased (`dyn`) boxed
+> second shape.
 
 ## The pattern (OOP origin)
 
@@ -63,7 +63,8 @@ associated type per product**, each constrained to the product trait, and one
 creation method per associated type. Because a single `impl` fixes all
 associated types at once, a caller *cannot* mix products from different families
 — the consistency GoF enforced by discipline is now a type check.[^2] [^3] The
-generic client monomorphizes: no vtable, no allocation, no casts.
+generic client monomorphizes (one specialized copy per concrete factory): no
+vtable (the runtime method-dispatch table), no allocation, no casts.
 
 ```rust,warn
 // The product interfaces: a record reader and the index that agrees with it.
@@ -167,11 +168,12 @@ fn main() {
 
 The associated types buy static dispatch — and cost it back exactly when the
 pattern's own motivation (choose the family at *runtime*) applies. A trait whose
-methods return associated types is not dyn-compatible, so a runtime-selected
-family erases differently: a second trait whose methods return `Box<dyn Record>`
-/ `Box<dyn Index>` directly. Rendering.Guru ships both apps side by side for
-precisely this reason — generics for the static client, boxed trait objects when
-the concrete factory is only known at runtime.[^2]
+methods return associated types is not dyn-compatible — it cannot be used behind
+`dyn` — so a runtime-selected family erases differently: a second trait whose
+methods return `Box<dyn Record>` / `Box<dyn Index>` directly. Rendering.Guru
+ships both apps side by side for precisely this reason — generics for the static
+client, boxed trait objects when the concrete factory is only known at
+runtime.[^2]
 
 ```rust,ignore
 trait Record {
@@ -288,7 +290,7 @@ fn main() {
 - The client is generic (a component, a serialization layer) and should pay no
   vtable — associated types make that the default.
 - Plugin registries that hand out a whole backend: return
-  `Box<dyn DynBackendFactory>` and accept the boxed shape only at that seam.
+  `Box<dyn DynSeqFactory>` and accept the boxed shape only at that seam.
 
 ## When the language ate it
 

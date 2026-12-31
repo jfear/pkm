@@ -6,8 +6,9 @@ updated: 2026-12-29
 
 # Propagate errors with `?` over a domain error enum, not nested `match` on `Result`
 
-> TL;DR: in a function returning `Result`, let `?` convert and propagate; keep
-> `match` for the calls whose errors you actually handle.
+> TL;DR: in a function returning `Result`, let `?` convert errors from other
+> crates into your own error enum and propagate; keep `match` for the calls
+> whose errors you actually handle.
 
 ## Use when / avoid when
 

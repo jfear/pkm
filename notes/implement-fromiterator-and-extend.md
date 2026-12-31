@@ -8,8 +8,8 @@ updated: 2026-12-30
 
 > TL;DR: a custom collection that implements `FromIterator` (build from an
 > iterator) and `Extend` (grow from an iterator) plugs into `collect`,
-> `partition`, and `unzip`; without them, every caller rewrites your constructor
-> as a loop.
+> `partition`, and `unzip` (the latter two also want `Default`); without them,
+> every caller rewrites your constructor as a loop.
 
 ## Use when / avoid when
 
@@ -18,9 +18,9 @@ Use when:
 - Your type stores many items behind its own semantics — a wrapper over
   `Vec`/`HashMap`, a ring buffer, an arena, a tree — and callers will naturally
   want to build it from or feed iterators to it.
-- You want the std method trio `collect`, `partition`, and `unzip` to accept it:
-  they are written against `FromIterator` (and `partition` needs
-  `Default + Extend`).
+- You want the std method trio `collect`, `partition`, and `unzip` (split an
+  iterator of pairs into two collections) to accept it: `collect` is written
+  against `FromIterator`, while `partition` and `unzip` need `Default + Extend`.
 - Generic sink code takes `&mut impl Extend<Item>` — with the impls, your
   collection slots in exactly where `Vec` does.
 
@@ -123,7 +123,7 @@ at every call site, and the two-armed split loop above is what one `partition`
 call would have said. The std methods C-COLLECT names — `collect`, `partition`,
 `unzip` — are each written once against these traits, so skipping the impls
 silently exiles the type from all three, along with the ecosystem sinks and
-adaptors that follow std's vocabulary. `Vec` implements both traits; anything
+adapters that follow std's vocabulary. `Vec` implements both traits; anything
 callers can do with a `Vec` behind your wrapper, they cannot do with your
 wrapper. The duplicated loops also drift: one caller drops the `else` arm,
 another changes the predicate, and the split rule silently diverges per call

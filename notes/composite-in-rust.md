@@ -7,9 +7,10 @@ updated: 2026-12-30
 # Composite in Rust — alive as a trait-object tree; a recursive enum when the node set is closed
 
 > TL;DR: Composite survives intact — leaves and composites behind one trait, the
-> composite owning erased children — and Rust adds the fork GoF could not offer:
-> when your crate owns every node type, a recursive enum with `match` renders
-> the same tree with no vtable and exhaustiveness checking.
+> composite owning erased (`Box<dyn Trait>`) children — and Rust adds the fork
+> the Gang of Four (GoF) could not offer: when your crate owns every node type,
+> a recursive enum with `match` renders the same tree with no vtable (no runtime
+> dispatch table) and exhaustiveness checking.
 
 ## The pattern (OOP origin)
 
@@ -59,13 +60,14 @@ trade the visitor exists to manage.[^1]
 
 The canonical rendering is design-patterns-rust's file-system shape: one
 `trait Component`, `File` as leaf, `Folder` storing children as
-`Vec<Box<dyn Component>>` and growing them with `add(impl Component + 'static)`.
-Erased children are the load-bearing detail: a new node type is another `impl`,
-never an edited `match` arm.[^2] Ownership settles GoF's messiest corner — the
-`Component*` child pointers whose deletion semantics GoF discuss at length —
-because the composite simply *owns* its children; cycles can't form, and a
-shared or back-pointing subtree becomes a deliberate `Rc`/`Weak` choice instead
-of a dangling-pointer default.
+`Vec<Box<dyn Component>>` and growing them with `add(impl Component + 'static)`
+— the `'static` bound is just `Box<dyn Component>`'s default: the child holds no
+non-`'static` borrows. Erased children are the load-bearing detail: a new node
+type is another `impl`, never an edited `match` arm.[^2] Ownership settles GoF's
+messiest corner — the `Component*` child pointers whose deletion semantics GoF
+discuss at length — because the composite simply *owns* its children; cycles
+can't form, and a shared or back-pointing subtree becomes a deliberate
+`Rc`/`Weak` choice instead of a dangling-pointer default.
 
 A read-collection tree — runs are leaves, sample groups are composites, and
 "total reads" is the uniform operation:

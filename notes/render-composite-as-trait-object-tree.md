@@ -7,8 +7,9 @@ updated: 2026-12-30
 # Render Composite as a `Vec<Box<dyn Component>>` tree, with child storage on the composite only
 
 > TL;DR: leaves and composites share one `Component` trait; the composite stores
-> erased children (`Vec<Box<dyn Component>>`) and grows them through
-> `add(impl Component + 'static)` — leaves never carry a child list.
+> erased children (`Vec<Box<dyn Component>>` — each child's concrete type is
+> forgotten) and grows them through `add(impl Component + 'static)` — leaves
+> never carry a child list.
 
 ## Use when / avoid when
 
@@ -16,8 +17,9 @@ Use when:
 
 - You build a tree where a leaf and a node must be handled by the same call —
   design-patterns-rust's file system searches `File` and `Folder` through one
-  `trait Component`, and DPBP ch6's calculator evaluates numbers and binary
-  operations through one `Expression` trait.
+  `trait Component`, and Design Patterns and Best Practices in Rust (DPBP) ch6's
+  calculator evaluates numbers and binary operations through one `Expression`
+  trait.
 - The set of node types is open: a new leaf or composite should drop into the
   tree without a `match` arm to edit — the reason the collection is erased
   ([[prefer-static-dispatch-trait-objects-when-open]],
@@ -33,7 +35,7 @@ Avoid when:
   [[express-problems-as-mini-language]]); `Box<dyn …>` here only buys openness
   you do not spend.
 - Every operation is known up front and static dispatch suffices — a generic
-  tree pays no vtable.
+  tree pays no vtable (the runtime method-dispatch table).
 
 ## Idiomatic
 
@@ -92,8 +94,10 @@ Leaf and node implement the same `Component`; the vector's element type is
 `Box<dyn Component>`, which is what forces the `Box` — the tree is a recursive
 type with an erased child ([[box-recursive-types]],
 [[keep-public-traits-object-safe]]). `add(impl Component + 'static)` erases each
-concrete child at the boundary, so the caller passes a `File` or a whole
-`Directory` and neither the collection nor `search` learns which.
+concrete child at the boundary — `'static` just matches the default bound inside
+`Box<dyn Component>`: the child holds no non-`'static` borrows (its own data, or
+`'static` data) — so the caller passes a `File` or a whole `Directory` and
+neither the collection nor `search` learns which.
 
 ## Non-idiomatic
 
@@ -147,15 +151,15 @@ fn main() {
 }
 ```
 
-Worse, and legal: putting `add` on the `Component` type (GoF's *transparent*
-variant) makes the compiler permit `leaf.add(...)`, and the leaf either stores
-children it never walks or no-ops them — the `tulip` file is pushed and then
-vanishes from `search`. Every leaf pays a `Vec` field and a dead `add`, and the
-distinction the type system could have enforced ("only composites grow") is
-erased. design-patterns-rust keeps the safe split instead — `add` is an inherent
-method on `Folder`, not a `Component` method — and DPBP ch6 is the same shape:
-leaves `NumberExpression`/`VariableExpression` have no child API, only the
-composite
+Worse, and legal: putting `add` on the `Component` type — the *transparent*
+variant from the Gang of Four (GoF) book — makes the compiler permit
+`leaf.add(...)`, and the leaf either stores children it never walks or no-ops
+them — the `tulip` file is pushed and then vanishes from `search`. Every leaf
+pays a `Vec` field and a dead `add`, and the distinction the type system could
+have enforced ("only composites grow") is erased. design-patterns-rust keeps the
+safe split instead — `add` is an inherent method on `Folder`, not a `Component`
+method — and DPBP ch6 is the same shape: leaves
+`NumberExpression`/`VariableExpression` have no child API, only the composite
 `BinaryOperation { left: Box<dyn Expression>, right: Box<dyn Expression>, .. }`
 does.
 

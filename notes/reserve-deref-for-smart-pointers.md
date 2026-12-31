@@ -9,7 +9,7 @@ updated: 2026-12-29
 > TL;DR: `Deref` exists so `.` walks one layer of indirection to the pointed-to
 > type; implementing it to inherit methods or to pass one type off as another
 > compiles, but surprises every reader and breaks generic code — write facade
-> methods or traits instead.
+> (forwarding) methods or traits instead.
 
 ## Use when / avoid when
 

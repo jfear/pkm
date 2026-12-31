@@ -25,8 +25,9 @@ Avoid when:
 Use instead:
 
 - A `{ }` block around the code that needs the borrow: the braces highlight the
-  lifetime in use, and a refactor that moves code past the closing brace is
-  caught by the compiler, not by a runtime panic.
+  lifetime in use; code that still needs the guard cannot move past the closing
+  brace without a compile error, and the boundary itself cannot be deleted as
+  one busy line.
 - Natural scope exit at all: if the borrow is short, the smallest enclosing
   block — an `if` arm, a `for` body — may already be the right shape.
 - An RAII guard whose cleanup runs at the same scope exit
@@ -49,11 +50,13 @@ fn main() {
 }
 ```
 
-The braces are the contract: everything that needs the `RefMut` lives inside,
-and the end of the borrow is structural — you can see it, and the compiler
-enforces it if a later edit moves code out of the block. The guideline's own
-example is a file handle: write in a `{ }` scope, then transmit after the handle
-is closed, instead of `drop(file);` between the two.
+The braces are the contract: everything that needs the `RefMut` — `RefCell`'s
+borrow guard, checked at runtime (a conflicting borrow panics instead of failing
+to compile) — lives inside, and the end of the borrow is structural — you can
+see it, and code that still uses `borrowed` cannot drift out of the block
+without a compile error. The guideline's own example is a file handle: write in
+a `{ }` scope, then transmit after the handle is closed, instead of
+`drop(file);` between the two.
 
 ## Non-idiomatic
 
@@ -76,10 +79,11 @@ is the only thing ending the borrow — delete it during a cleanup, or slide
 `let appended = cell.borrow();` above it, and the code still compiles while the
 program now panics at runtime (`RefCell already mutably borrowed`), because the
 `RefMut` outlives the second `borrow()` call. With the scoped-block shape the
-same refactor is a compile error at the moved line. The source's stated
-rationale is exactly this visibility: braces "highlight the lifetimes of the
-values in use" while an explicit `drop` is easily "nestled among many
-busy-looking lines of code".
+boundary is a brace — sliding the second `borrow()` into the block still panics
+at runtime, but a cleanup edit cannot silently delete the boundary the way it
+deletes one busy line. The source's stated rationale is exactly this visibility:
+braces "highlight the lifetimes of the values in use" while an explicit `drop`
+is easily "nestled among many busy-looking lines of code".
 
 ## Related
 

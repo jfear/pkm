@@ -7,9 +7,10 @@ updated: 2026-12-30
 # Implement `From` and `TryFrom` — never `Into` — on the more specific type
 
 > TL;DR: write `From` (infallible) or `TryFrom` (fallible) on whichever of the
-> two types is more specific, and let the blanket impls hand out `Into` /
-> `TryInto`; a hand-written `Into` impl is a landmine one `From` away from
-> E0119.
+> two types is more specific, and let the blanket impls (std's generic impls
+> covering every matching type) hand out `Into` / `TryInto`; a hand-written
+> `Into` impl is a landmine one `From` away from a conflicting-impl error
+> (E0119).
 
 ## Use when / avoid when
 
@@ -27,14 +28,16 @@ Use when:
 Avoid when:
 
 - Tempted to write `impl Into<…>` or `impl TryInto<…>`: never — both have
-  blanket impls keyed off `From`/`TryFrom`, so your impl is redundant today and
-  a conflicting-implementation error the day a `From` appears.
+  blanket impls keyed off `From`/`TryFrom`, so writing one by hand sits on the
+  wrong side of that blanket: `From`-bounded code cannot see it, and the day a
+  `From` appears it is a conflicting-implementation error.
 - The source is a bag of bits or the conversion needs extra arguments or is
   `unsafe`: then it is a named constructor (`from_be`, `from_str_radix`,
   `Box::from_raw`), not `From` — `From` promises the source type alone pins the
   interpretation.
-- The right home for the impl is a foreign type: orphan rules block it — propose
-  it upstream or newtype the specific side.
+- The right home for the impl is a foreign type: orphan rules block it (neither
+  the trait nor the target type is local to your crate) — propose it upstream or
+  newtype the specific side ([[use-newtype-to-distinguish-same-shaped-values]]).
 
 ## Idiomatic
 

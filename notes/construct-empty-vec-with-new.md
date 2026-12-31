@@ -80,12 +80,13 @@ fn main() {
 ```
 
 Worse: `vec![]` is a macro call spelling exactly what `Vec::new()` spells —
-rust-analyzer calls the rule "uniformity, strength reduction" — and unlike
-`Vec::new`, the `vec!` docs carry no no-allocation guarantee. Reaching for the
-macro in setup also normalizes `vec![expr; 0]`, which looks like "empty" but
-still evaluates and drops `expr`. Skipping `with_capacity` where the count is
-known is the same rule's other half: the vector reallocates and copies while
-filling, work the declaration already knew how to avoid.
+rust-analyzer calls the rule "uniformity, strength reduction" (a macro call
+reduced to the plain call it stands for) — and unlike `Vec::new`, the `vec!`
+docs carry no no-allocation guarantee. Reaching for the macro in setup also
+normalizes `vec![expr; 0]`, which looks like "empty" but still evaluates and
+drops `expr`. Skipping `with_capacity` where the count is known is the same
+rule's other half: the vector reallocates and copies while filling, work the
+declaration already knew how to avoid.
 
 ## Related
 

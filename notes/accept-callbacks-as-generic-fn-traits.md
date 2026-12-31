@@ -29,8 +29,9 @@ Avoid when:
 - Callbacks from different call sites must be *stored* behind one type (a struct
   field, a `Vec`): a generic parameter is per-call-site, so storage needs `dyn`
   — `Box<dyn Fn ...>`.
-- The callable crosses an FFI boundary, where `extern "C" fn` is the actual ABI
-  requirement; inside Rust, `fn` types buy nothing.
+- The callable crosses an FFI (foreign-function interface) boundary, where
+  `extern "C" fn` is the actual ABI requirement (the C calling convention);
+  inside Rust, `fn` types buy nothing.
 
 ## Idiomatic
 
@@ -65,9 +66,10 @@ The bound lattice decides what the body may do and what the caller may pass:
   | `FnMut()`  | repeatedly, `&mut f` | mutate their captures      |
   | `Fn()`     | repeatedly, `&f`     | only read their captures   |
 
-Because `Fn: FnMut: FnOnce`, a `Fn` closure satisfies every bound, but asking
-for `Fn` accepts the *fewest* callbacks: asking for the weakest trait your body
-actually needs keeps the widest set of closures callable.
+Because `Fn: FnMut: FnOnce` — `Fn` requires `FnMut`, which requires `FnOnce` — a
+`Fn` closure satisfies every bound, but asking for `Fn` accepts the *fewest*
+callbacks: asking for the weakest trait your body actually needs keeps the
+widest set of closures callable.
 
 ## Non-idiomatic
 
@@ -89,10 +91,11 @@ the callback borrows or moves anything from its environment — a prefix, a
 config, an accumulator — the call site is rejected with
 `error[E0308] ... closures can only be coerced to `fn` types if they do not capture any variables`,
 forcing callers to smuggle every piece of context through extra parameters. When
-it does compile (a non-capturing closure or a `fn` item), the type has been
-erased to a pointer, so each call is a real indirect call; the generic `F`
-monomorphizes per closure and the compiler can inline the body. The generic
-shape costs nothing the pointer version has, and accepts strictly more.
+it does compile (a non-capturing closure or a plain named `fn`), the type has
+been erased to a pointer, so each call is a real indirect call; the generic `F`
+monomorphizes per closure (a compiled copy of the body for each concrete closure
+type) and the compiler can inline the body. The generic shape costs nothing the
+pointer version has, and accepts strictly more.
 
 ## Related
 

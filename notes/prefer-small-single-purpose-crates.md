@@ -30,10 +30,10 @@ Avoid the extra crate when:
   curated, and a five-line dependency is still third-party code.
 - The crate's types cross API boundaries between your own crates: an HTTP client
   depending on `url:0.5` will not accept the `Url` your scraper built on
-  `url:1.0` — different types, the book's own dependency-hell example.
+  `url:1.0` — different types, the patterns book's own dependency-hell example.
 - You were hoping the compiler optimizes across the split anyway: many tiny
   crates can be slower than one large one, since rustc does not do link-time
-  optimization by default.
+  optimization (LTO) by default.
 
 ## Idiomatic
 
@@ -126,14 +126,14 @@ fn main() {
 Worse — because the crate is the unit of reuse, compilation, and versioning, the
 grab-bag prices every consumer for everything it contains: a project that wants
 `slug` pulls, compiles, and audits `pad` and every helper that joins it later,
-and a fix to any one piece versions the bundle. The split cannot parallelize
-what one module keeps sequential. But the chapter earns its own counterweight,
-and the title carries it: crates.io is uncurated (crates "may be poorly written
-… or be outright malicious"), versions conflict (the `url` 1.0 / 0.5 `Url`
-mismatch is dependency hell), and no default LTO means many small crates can
-optimize worse than one large one. So split at reuse boundaries, not at every
-comma: code this project alone uses stays a `mod`; the crate boundary is for
-what genuinely ships twice.
+and a fix to any one piece versions the bundle. A single module also keeps
+compilation sequential, forfeiting the parallel builds a split allows. But the
+patterns book earns its own counterweight, and the title carries it: crates.io
+is uncurated (crates "may be poorly written … or be outright malicious"),
+versions conflict (the `url` 1.0 / 0.5 `Url` mismatch is dependency hell), and
+no default LTO means many small crates can optimize worse than one large one. So
+split at reuse boundaries, not at every comma: code this project alone uses
+stays a `mod`; the crate boundary is for what genuinely ships twice.
 
 ## Related
 
@@ -142,7 +142,8 @@ what genuinely ships twice.
 - [[mod-rs-declarations-only]] — the same "boundaries are contracts" discipline
   one level down, inside a crate
 - [[avoid-monomorphization-at-crate-boundaries]] — a crate-split cost the
-  chapter does not list: generic bodies recompile per caller across the boundary
+  patterns book does not list: generic bodies recompile per caller across the
+  boundary
 - [[prefer-free-functions-over-doer-objects]] — the same small-one-thing
   instinct applied to a single API instead of a dependency graph
 

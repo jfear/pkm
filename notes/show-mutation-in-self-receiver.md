@@ -7,8 +7,8 @@ updated: 2026-12-29
 # Encode state change in the receiver: `&mut self` changes, `&self` does not
 
 > TL;DR: a method that changes state takes `&mut self`; hiding mutation behind
-> `&self` and interior mutability turns the receiver — the caller's only
-> machine-checked signal — into a lie.
+> `&self` and interior mutability (mutation through a shared reference) turns
+> the receiver — the caller's only machine-checked signal — into a lie.
 
 ## Use when / avoid when
 
@@ -18,8 +18,8 @@ Use when:
   gets `&mut self`, every read gets `&self`, so the signature says what the docs
   would and the compiler backs it up.
 - Callers need long-lived read access to the state: with plain fields, a
-  read-only view (`&[T]`, a `HistoryView<'a>` over the slice) is implementable
-  behind `&self`.
+  read-only view (`&[T]`, or a `HistoryView<'a>` struct wrapping the slice) is
+  implementable behind `&self`.
 
 Avoid when:
 
@@ -150,6 +150,9 @@ in the good version becomes a `borrow_mut` panic.
 
 - [[prefer-mut-plumbing-over-rc-refcell]] — the companion rule at value level:
   thread `&mut` through the call chain instead of reaching for shared mutability
+- [[interior-mutability-ladder-in-rust]] — the shared-mutation menu (`Cell`,
+  `RefCell`, atomics, locks) and what each costs: what to pick when the interior
+  state is genuine
 - [[wrap-shared-mutability-at-boundary]] — when shared mutability truly is
   required, confine it so receivers elsewhere keep telling the truth
 - [[freeze-ownership-with-deref-only-newtype]] — hardening the other direction:

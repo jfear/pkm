@@ -6,10 +6,11 @@ updated: 2026-12-30
 
 # Command in Rust — alive for undo, queues, and replay: the action is a value that takes its context as `execute`'s argument, never a stored reference
 
-> TL;DR: turning a request into an object is exactly what Rust closures and
-> struct enums already are — the pattern earns its keep when actions must be
-> stored, reordered, logged, or undone, and the one hard Rust rule is that the
-> command borrows its receiver per call instead of holding a reference to it.
+> TL;DR: turning a request into an object is exactly what Rust closures,
+> structs, and enums already are — the pattern earns its keep when actions must
+> be stored, reordered, logged, or undone, and the one hard Rust rule is that
+> the command borrows its receiver per call instead of holding a reference to
+> it.
 
 ## The pattern (OOP origin)
 
@@ -235,8 +236,8 @@ objects entirely — same pattern, no `Box`. The write-time rule is
 - No undo, no queue, no log: there is nothing to store, so store nothing — pass
   a closure (`impl FnMut()`) and call it.
 - A small closed set of actions: an `enum` command with `match` in the invoker
-  gives exhaustiveness checking the GoF class hierarchy cannot; trait objects
-  only win when the command set is open.
+  gives exhaustiveness checking the Gang of Four's (GoF) class hierarchy cannot;
+  trait objects only win when the command set is open.
 - The Receiver class as a separate role: in Rust the "receiver" is just the
   `&mut` parameter of `execute`; the class-per-request scaffold GoF needed
   because methods were not values is gone.[^1]

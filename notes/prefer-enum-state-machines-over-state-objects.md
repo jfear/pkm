@@ -8,18 +8,18 @@ updated: 2026-12-30
 
 > TL;DR: when you own every state, states and events are enums and the machine
 > is one pure `match` on `(state, event)` — no allocation per transition,
-> exhaustive; `Box<dyn State>` with `self: Box<Self>` transitions earns its keep
-> only where the state set is open to plugins.
+> exhaustive; `Box<dyn State>` with consuming `self: Box<Self>` transitions
+> earns its keep only where the state set is open to plugins.
 
 ## Use when / avoid when
 
 Use the enum when:
 
-- You own every state the machine can be in, and states carry data: DPBP ch11
-  models a connection as
+- You own every state the machine can be in, and states carry data: Design
+  Patterns and Best Practices in Rust (DPBP) ch11 models a connection as
   `ConnectionState::{Disconnected, Connecting { attempt }, Connected, Error { .. }}`
   driven by a `ConnectionEvent` enum — the retry counter rides on the variant,
-  guards cover the timeout.
+  match guards (conditional `if`s on match arms) cover the timeout.
 - A new state or event must point at every site that has to change: the compiler
   enumerates the `match` arms, and invalid transitions become an explicit
   catch-all data value (ch11's `(current_state, _) =>` arm returning "Invalid
@@ -40,12 +40,14 @@ Use `Box<dyn State>` when (the counter-position, per design-patterns-rust):
 
 Avoid the boxed machine when:
 
-- The set is closed and you pay erasure for openness no one can spend —
-  allocation and a vtable hop per transition, and the exhaustiveness you gave up
-  reappears as stringly-typed dispatch: DPBP ch8's `StateCalculator`, after
-  boxing its states, ends up dispatching `process_input` on
-  `self.state.name().to_string()` "to avoid borrowing conflicts", with an
-  `as_any` hatch on the trait.
+- The set is closed and you pay erasure (hiding the concrete state behind
+  `dyn State`) for openness no one can spend — allocation and a vtable hop (a
+  runtime lookup in the trait object's method table) per transition, and the
+  exhaustiveness you gave up reappears as stringly-typed dispatch: DPBP ch8's
+  `StateCalculator`, after boxing its states, ends up dispatching
+  `process_input` on `self.state.name().to_string()` "to avoid borrowing
+  conflicts", with an `as_any` hatch (a runtime cast back to the concrete state
+  type) on the trait.
 
 ## Idiomatic
 

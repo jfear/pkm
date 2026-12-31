@@ -7,8 +7,8 @@ updated: 2026-12-29
 # Express transforms with iterator adapters, not manual loops — but fall back to control flow when combinators strain
 
 > TL;DR: state *what* a pipeline does with `map`/`filter`/`fold`; keep plain
-> `for`/`if`/`match` the moment a chain needs `break`, effects, or a comment to
-> read.
+> `for`/`if`/`match` the moment a chain needs `break`, effects (`?`/`.await`),
+> or a comment to read.
 
 ## Use when / avoid when
 

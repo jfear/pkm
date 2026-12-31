@@ -8,8 +8,8 @@ updated: 2026-12-30
 
 > TL;DR: when a crate's policy is zero `unsafe`, write `#![forbid(unsafe_code)]`
 > as the crate root's first line — the compiler then rejects any future block,
-> raw-pointer deref, or `transmute`, so the promise is a build rule instead of a
-> review habit.
+> raw-pointer deref, or `transmute` (reinterpreting a value's bits as another
+> type), so the promise is a build rule instead of a review habit.
 
 ## Use when / avoid when
 
@@ -27,9 +27,9 @@ Use when:
 
 Avoid when:
 
-- The crate genuinely needs `unsafe` — an FFI wrapper
-  ([[accept-ffi-strings-as-borrowed-cstr]]) or raw-pointer core: forbidding
-  makes it unbuildable; containment is the tool
+- The crate genuinely needs `unsafe` — an FFI (foreign-function interface)
+  wrapper ([[accept-ffi-strings-as-borrowed-cstr]]) or raw-pointer core:
+  forbidding makes it unbuildable; containment is the tool
   ([[contain-unsafe-in-minimal-module]]).
 - Inline `#[cfg(test)]` unit tests use `unsafe`: the attribute is crate-wide and
   `forbid` cannot be re-`allow`ed, so such tests must move to the `tests/`

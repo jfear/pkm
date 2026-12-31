@@ -19,8 +19,9 @@ Use when:
   contract — every precondition in words (non-null, NUL-terminated, live for the
   call, unmutated).
 - You write an `unsafe` block: a comment prefixed `// SAFETY:` states which
-  conditions make the raw operations inside sound and who vouches for them, so a
-  future maintainer under a bug report can see which condition was violated.
+  conditions make the raw operations inside sound (free of undefined behaviour)
+  and who vouches for them, so a future maintainer under a bug report can see
+  which condition was violated.
 - You edit code next to an existing block: the comment must be maintained and
   updated in the same change; a stale `// SAFETY:` claim is trusted by auditors,
   so it misleads harder than no comment.
@@ -92,12 +93,13 @@ the next maintainer cannot tell whether an empty input is a supported case, and
 when it misbehaves they have no condition to test against — the whole value of a
 `// SAFETY:` comment is that "if something goes wrong in future, this will help
 the future maintainer understand which conditions have been violated." Second,
-the motive is speed alone: the check it removes was never profiled, and the
-discipline is explicit that unless safety checks cost something globally
-significant, the safe equivalent wins outright — `unsafe` spends user trust to
-buy nothing. Note the asymmetry the safe spelling keeps: a wrong guess about
-`values.first()` is a panic or a handled `None`; a wrong guess about
-`get_unchecked` is undefined behaviour with no comment to revisit.
+the motive is speed alone: the check it removes was never profiled, and
+rust-best-practices' unsafe discipline is explicit that unless safety checks
+cost something globally significant, the safe equivalent wins outright —
+`unsafe` spends user trust to buy nothing. Note the asymmetry the safe spelling
+keeps: a wrong guess about `values.first()` is a panic or a handled `None`; a
+wrong guess about `get_unchecked` is undefined behaviour with no comment to
+revisit.
 
 ## Related
 

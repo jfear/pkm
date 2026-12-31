@@ -15,8 +15,8 @@ updated: 2026-12-30
 Use `format!` when:
 
 - You are building a display string from a mix of literals and values — the
-  chapter's `say_hello` case — or from numbers, where the format spec (padding,
-  precision) is what you are really expressing.
+  rust-unofficial patterns chapter's `say_hello` case — or from numbers, where
+  the format spec (padding, precision) is what you are really expressing.
 - The output shape should be reviewable at a glance: a format string states the
   whole result in one expression instead of leaving it implicit in a sequence of
   appends.
@@ -97,11 +97,11 @@ inside the string. The chapter's verdict is exactly this trade: `format!` is
 "usually the most succinct and readable way to combine strings", while pushes
 "are usually the most efficient … especially if the string has been
 pre-allocated to the expected size". The `+` operator is the chapter's third
-option and rarely wins: it moves its left operand, so it reads worse than
-either. Note the honest carve-out — pre-sized pushing is the escape hatch, but
-it has to be earned by measurement, not by habit; in this pair the
-`with_capacity` version buys nothing a profiler would reward and costs a
-reviewer four lines per string.
+option and rarely wins: it moves its left operand (the chain must start from an
+owned `String`), and it reads worse than either. Note the honest carve-out —
+pre-sized pushing is the escape hatch, but it has to be earned by measurement,
+not by habit; in this pair the `with_capacity` version buys nothing a profiler
+would reward and costs a reviewer four lines per string.
 
 ## Related
 
@@ -109,6 +109,8 @@ reviewer four lines per string.
   one expression naming the result instead of the loop that assembles it
 - [[avoid-intermediate-collections]] — the mirror trade: clarity first, with a
   measured escape hatch for the hot path
+- [[benchmark-data-structure-choices]] — what earns the escape hatch: one
+  candidate per bench, production sizes, and the result actually consumed
 - [[let-callers-own-allocations]] — when pushing earns its keep, buffer
   ownership becomes a signature decision; that note decides who holds it
 

@@ -26,10 +26,12 @@ Use when:
 Avoid when:
 
 - Users are meant to implement the trait themselves: a blanket impl reserves
-  *every* impl of that trait — by coherence, no downstream crate (and not even
-  you, later) can implement it for any type, specialized or not.
+  *every* impl of that trait — by coherence (impls of a trait must not overlap),
+  no downstream crate (and not even you, later) can implement it for any type,
+  specialized or not.
 - Exceptions or per-type overrides may be needed; there is no stable
-  specialization to carve them out of a blanket.
+  specialization (the nightly-only feature for overriding a blanket impl with a
+  more specific one) to carve them out of a blanket.
 - The capability is not uniform for all bound-satisfying types — then it is a
   real design decision per type, and per-type impls say so.
 
@@ -98,9 +100,10 @@ type universe, present and future. The chapter shows both blanket shapes: the
 bare marker `trait Blanket {}` with `impl<T> Blanket for T {}`, and
 `impl<T: Default + Copy, const LENGTH: usize> From<Vec<T>> for Buffer<T, LENGTH>`
 — one impl granting the `Vec`→`Buffer` conversion to *every* element type
-meeting the bounds, used in it for `&str` and equally available to `i32`. The
-cost to know before reaching for the pattern: taking the blanket claims the
-trait for everyone, so it must be a capability, not an extension point.
+meeting the bounds. The chapter uses it for `&str`, and it is equally available
+to `i32`. The cost to know before reaching for the pattern: taking the blanket
+claims the trait for everyone, so it must be a capability, not an extension
+point.
 
 ## Related
 
@@ -109,7 +112,8 @@ trait for everyone, so it must be a capability, not an extension point.
 - [[extend-foreign-types-via-extension-traits]] — sibling mechanism: the
   extension trait is often handed out by a blanket impl over a bound
 - [[seal-traits-for-controlled-extension]] — the same machinery inverted: a
-  blanket impl over a private marker trait is how a trait gets sealed
+  private supertrait confines impls to your crate instead of handing the trait
+  to everyone
 - [[bundle-bounds-behind-named-traits]] — naming a bound list is itself done
   with `impl<T: Fn + Send + …> NamedTrait for T`
 

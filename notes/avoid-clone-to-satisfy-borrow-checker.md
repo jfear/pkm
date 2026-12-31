@@ -25,11 +25,13 @@ Avoid when:
 Use instead:
 
 - Sequence the uses: read before the mutable borrow starts or after its last use
-  (NLL ends the borrow there), and wrap the mutating section in a nested scope
-  when the region is not obvious.
+  (non-lexical lifetimes — the compiler ends a borrow at its last use, not at
+  the end of the scope), and wrap the mutating section in a nested scope when
+  the region is not obvious.
 - Borrow the field, index, or sub-struct the operation actually needs, instead
-  of the whole value; the sister notes on splitting structs and splitting method
-  phases cover the two shapes.
+  of the whole value; [[split-large-structs-for-independent-borrows]] (by
+  structure) and [[phase-split-read-write-borrows]] (by time) cover the two
+  shapes.
 - Several owners genuinely wanting shared data: `Rc`/`Arc` clone the handle and
   share one copy of the data — that is the deliberate tool, not `Clone` on the
   payload.

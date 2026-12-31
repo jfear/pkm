@@ -6,10 +6,11 @@ updated: 2026-12-30
 
 # Provide `new()` and named associated functions as constructors, enum variants included
 
-> TL;DR: construction is a static inherent method on the type — primary `new`,
-> conversion `from_`, secondary `_with_`, per-variant factories on enums — so
-> `Type::` and the type's rustdoc page list every way to build one; the zero-arg
-> case is contested territory ([[prefer-default-over-zero-arg-new]]).
+> TL;DR: construction is a static inherent method on the type (an associated
+> function, no `self`) — primary `new`, conversion `from_`, secondary `_with_`,
+> per-variant factories on enums — so `Type::` and the type's rustdoc page list
+> every way to build one; the zero-arg case is contested territory
+> ([[prefer-default-over-zero-arg-new]]).
 
 ## Use when / avoid when
 
@@ -21,7 +22,8 @@ Use an associated constructor when:
   `use example::Example; let ex = Example::new();`.
 - There are several construction paths: the primary one is `new`; secondary
   constructors are suffixed `_with_foo` (api-guidelines' example
-  `Mmap::open_with_offset`; the DPBP calculator's `Number::with_format`).
+  `Mmap::open_with_offset`; the Design-Patterns-and-Best-Practices-in-Rust
+  calculator's `Number::with_format`).
 - You convert from another type and a `From` impl does not fit: the constructor
   takes extra arguments (`u64::from_str_radix`), is unsafe (`Box::from_raw`), or
   the source is a bag of bits whose meaning only the name identifies
@@ -38,8 +40,8 @@ Avoid `new` when:
 - The type is an I/O resource and the domain already names creation:
   `File::open`, `TcpStream::connect`, `UdpSocket::bind` — names chosen "as
   appropriate for the domain", not `new`.
-- A multiplicity of construction options has piled up: C-CTOR sends you to the
-  builder pattern ([[use-builder-for-complex-construction]]).
+- A multiplicity of construction options has piled up: api-guidelines' C-CTOR
+  sends you to the builder pattern ([[use-builder-for-complex-construction]]).
 
 ## Idiomatic
 
@@ -128,12 +130,13 @@ way to build one — each loose constructor must be imported or qualified on its
 own, so `use example::Example; Example::new()` becomes
 `use example::{new_second, second_from_minutes, Second};`. The rustdoc page of
 `Second` no longer answers "how do I make one", the same discoverability
-C-METHOD sells ([[prefer-methods-over-free-functions]]). And the names drift by
-hand: this file says `second_from_minutes`; the next says `make_second` or
-`build_second`, where C-CTOR's spellings — `new` for the primary path, `from_`
-for conversions, `_with_foo` for secondaries — exist precisely to stop that
-drift. On enums the cost repeats: without `Token::number` every call site
-constructs `Token::Number(..)` itself and learns the payload shape.
+api-guidelines' C-METHOD sells ([[prefer-methods-over-free-functions]]). And the
+names drift by hand: this file says `second_from_minutes`; the next says
+`make_second` or `build_second`, where C-CTOR's spellings — `new` for the
+primary path, `from_` for conversions, `_with_foo` for secondaries — exist
+precisely to stop that drift. On enums the cost repeats: without `Token::number`
+every call site constructs `Token::Number(..)` itself and learns the payload
+shape.
 
 The other camp, fairly stated: rust-analyzer opposes the *zero-argument* case
 specifically — "Prefer `Default` to zero-argument `new` function… less typing in
@@ -152,7 +155,7 @@ retains zero-arg `new` where the ecosystem has standardised on it.
 
 ## Related
 
-- [[prefer-default-over-zero-arg-new]] — the other half of this register entry:
+- [[prefer-default-over-zero-arg-new]] — the other side of the same dispute:
   when a sensible empty value exists, rust-analyzer wants only `Default`
 - [[use-builder-for-complex-construction]] — C-CTOR's own exit ramp once
   `_with_foo` secondaries multiply

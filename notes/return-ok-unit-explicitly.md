@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 > TL;DR: the golden path of a `Result<()>` function returns no information, so
 > say so — end fallible calls with `?` and finish with `Ok(())`; a control-flow
-> `match` does nothing with `{}` arms.
+> `match` writes its do-nothing arm as `{}`.
 
 ## Use when / avoid when
 

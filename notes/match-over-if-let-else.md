@@ -15,17 +15,18 @@ Use when:
 
 - An `if let Some(x) = …` has an `else` branch doing real work: both cases
   produce a value, so write both patterns and let the compiler check coverage.
-- The scrutinee is a `Result` and the failure branch needs the error value —
-  `Err(err) =>` names it; an `else` block cannot.
-- The match gains guards or more variants over time — arms stay precise, while
-  an `else` silently absorbs each new case.
+- The scrutinee (the value being matched) is a `Result` and the failure branch
+  needs the error value — `Err(err) =>` names it; an `else` block cannot.
+- The match gains guards (`if` conditions on arms) or more variants over time —
+  arms stay precise, while an `else` silently absorbs each new case.
 
 Avoid when:
 
 - There is no `else` and you genuinely ignore the other cases — a single-armed
   `if let` states "one case matters" more honestly than `match` with `_ => {}`.
 - One binding gates the rest of the body and the alternative diverges (`return`,
-  `continue`, `panic`) — that is `let … else`, not this shape.
+  `continue`, `panic`) — that is `let … else` (a binding with an early-exit
+  `else`), not this shape.
 
 ## Idiomatic
 

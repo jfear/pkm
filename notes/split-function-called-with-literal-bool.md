@@ -115,13 +115,13 @@ caution from the same rule: don't duplicate the shared work — "If there's comm
 code between `foo` and `foo_with_bar`, extract *that* into a common helper" (the
 `footer` above).
 
-This rule and its sister note are remedies keyed to different triggers, and the
-trigger is the value's origin: if a `bool` parameter ever receives a *computed*
-value, api-guidelines' advice applies — give the choice a named type so call
-sites speak. rust-analyzer's split only earns its two names when the argument is
-dead-literal everywhere, and rust-analyzer itself notes such parameters are
-usually dead weight: the parameter is not conveying meaning, it is relaying a
-constant.
+This rule and its sister note [[replace-bool-params-with-named-types]] are
+remedies keyed to different triggers, and the trigger is the value's origin: if
+a `bool` parameter ever receives a *computed* value, api-guidelines' advice
+applies — give the choice a named type so call sites speak. rust-analyzer's
+split only earns its two names when the argument is dead-literal everywhere, and
+rust-analyzer itself notes such parameters are usually dead weight: the
+parameter is not conveying meaning, it is relaying a constant.
 
 ## Related
 

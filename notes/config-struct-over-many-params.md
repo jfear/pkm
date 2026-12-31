@@ -133,8 +133,8 @@ caller has more context to determine better defaults" — and do not store the
 `Config` inside long-lived state, pass it explicitly — "This gives more
 flexibility for the caller". That makes this a deliberate exception to deriving
 `Default` eagerly ([[derive-common-traits-on-data-types]],
-[[implement-default-for-composeable-types]]) : a config's defaults are policy
-the caller owns, not a neutral empty value.
+[[implement-default-for-composeable-types]]): a config's defaults are policy the
+caller owns, not a neutral empty value.
 
 ## Related
 

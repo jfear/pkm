@@ -27,7 +27,8 @@ Use when:
   functional approach "common in Rust, mostly due to the preference for
   immutability", since fresh data structures "make reasoning about the code
   easier in most circumstances". Folding one tree into a "different (but usually
-  similar)" one (the book's AST → HIR example) is the same shape.
+  similar)" one (the book's AST → HIR example, syntax tree to lowered
+  intermediate tree) is the same shape.
 
 Avoid when:
 

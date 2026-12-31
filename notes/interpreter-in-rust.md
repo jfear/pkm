@@ -9,8 +9,9 @@ updated: 2026-12-30
 > TL;DR: expressing recurring problems as sentences in a mini-language is a
 > living, valuable design move — and its Rust rendering is so plain (recursive
 > enum for the grammar, `match` for interpretation, a recursive-descent function
-> per production for parsing) that GoF's Interpreter machinery — the Expression
-> class hierarchy, the shared Context — has nothing left to contribute.
+> per grammar rule for parsing) that the Gang of Four's (GoF) Interpreter
+> machinery — the Expression class hierarchy, the shared Context — has nothing
+> left to contribute.
 
 ## The pattern (OOP origin)
 
@@ -61,13 +62,14 @@ The pattern arrives in Rust pre-split into its two honest halves — *parse* (te
 to tree) and *interpret* (tree to value) — and neither half runs the pattern's
 machinery.
 
-The interpret half renders as data plus one recursive `match`: an AST is a
-recursive enum — one variant per grammar rule, exactly the leaf/nonterminal
-distinction, but as tagged data rather than a class hierarchy — and
-interpretation is a function matching on it, the `Interpret()` method reduced to
-an arm per production.[^5] That is also what the pattern literature for Rust
-converges on: define the grammar, parse into an enum-based AST, evaluate it with
-pattern matching, return `Result` for invalid input and runtime failures.[^6]
+The interpret half renders as data plus one recursive `match`: an abstract
+syntax tree (AST) is a recursive enum — one variant per grammar rule, exactly
+the leaf/nonterminal distinction, but as tagged data rather than a class
+hierarchy — and interpretation is a function matching on it, the `Interpret()`
+method reduced to an arm per production.[^5] That is also what the pattern
+literature for Rust converges on: define the grammar, parse into an enum-based
+AST, evaluate it with pattern matching, return `Result` for invalid input and
+runtime failures.[^6]
 
 The parse half collapses the way compilers actually do it: a recursive-descent
 function per non-terminal, no expression objects at all until a tree is
@@ -161,13 +163,14 @@ fn main() {
 
 Why the rendering takes this shape: an AST is a *closed, finite* choice among
 grammatical forms — precisely what a Rust enum tags and `match` dispatches
-without a vtable per node; and the grammar rules are not independently
-extensible units (the premise of subclass-per-rule) but one authored artifact
-that compiles together. Rust's discipline then pulls the two halves apart:
-parsing is total-ish text processing returning `Result`, interpretation is a
-total function on the enum — GoF's `interpret` returning `Object` never got that
-guarantee.[^5] [^6] The write-time rule — reach for a mini-language when ad-hoc
-branching keeps recurring — is [[express-problems-as-mini-language]].
+without a per-node vtable (the runtime dispatch table); and the grammar rules
+are not independently extensible units (the premise of subclass-per-rule) but
+one authored artifact that compiles together. Rust's discipline then pulls the
+two halves apart: parsing is total-ish text processing returning `Result`,
+interpretation is a total function on the enum — GoF's `interpret` returning
+`Object` never got that guarantee.[^5] [^6] The write-time rule — reach for a
+mini-language when ad-hoc branching keeps recurring — is
+[[express-problems-as-mini-language]].
 
 *(contested)* **Position one — the pattern is alive; the language merely renamed
 its parts.** The community treatments keep the name and teach the design move:
@@ -176,8 +179,8 @@ recursive enum; evaluation is a recursive function over it," a structure
 underpinning every compiler, template engine, query language, and rule
 engine.[^5] Filter specs, query predicates, and templating genuinely recur, and
 building the mini-language is a real decision with the same payoff GoF
-advertised.[^1] On this reading the note above *is* the Visitor of behavioral
-patterns: the pattern intact, the scaffolding traded for the language's own tags
+advertised.[^1] On this reading the note above *is* the Interpreter pattern
+alive: the pattern intact, the scaffolding traded for the language's own tags
 and arms.
 
 **Position two — what survives is the problem, not the pattern.** Every element
@@ -188,10 +191,10 @@ classes,[^2] and rustc's parser, the canonical large-scale case, is
 recursive-descent functions producing enums,[^3] [^4] the opposite of the
 pattern's inheritance architecture. What is actually being practiced is ordinary
 data-oriented design — parse, then evaluate — and GoF's contribution reduces to
-"consider writing a DSL," which the atomics state better as a trigger
-rule.[[express-problems-as-mini-language]] Calling the finished product "the
-Interpreter pattern" preserves a 1994 vocabulary at the cost of implying a
-scaffold nobody builds.
+"consider writing a DSL," which the write-time rule
+[[express-problems-as-mini-language]] states better. Calling the finished
+product "the Interpreter pattern" preserves a 1994 vocabulary at the cost of
+implying a scaffold nobody builds.
 
 ## When it earns its keep
 
@@ -230,8 +233,8 @@ scaffold nobody builds.
 - [[template-method-in-rust]] — fixed structure, varying parts: the same trade
   in inheritance shape
 
-- [[state-in-rust]] — parsers live at this machine too: the token stream is an
-  FSM before it is a tree
+- [[state-in-rust]] — parsers live at this machine too: the token stream is a
+  finite-state machine (FSM) before it is a tree
 
 - [[skip-gof-patterns-rust-features-cover]] — the scaffold (expression classes,
   shared context) is language-covered; what remains is the decision to write the

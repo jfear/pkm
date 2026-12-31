@@ -19,8 +19,9 @@ Use when:
   one inner module and build the ergonomic API above it, the way `std::String`
   wraps `Vec<u8>` plus the UTF-8 invariant.
 - Callers should never see the keyword: expose safe functions taking `&CStr`,
-  slices, or validated newtypes, so writing the outer module means counting on
-  the inner module's guarantees instead of re-auditing raw code.
+  slices, or validated newtypes (single-field wrappers that enforce the
+  invariant), so writing the outer module means counting on the inner module's
+  guarantees instead of re-auditing raw code.
 - Someone must audit the crate later: the module boundary says exactly where to
   read, and outside it the compiler still checks everything.
 
@@ -32,9 +33,9 @@ Avoid when:
 - The façade would lie: a "safe" wrapper whose API still accepts arbitrary
   `*mut T` from callers upholds no invariant; containment is worthless without a
   real one.
-- You are at the FFI acceptance boundary itself — those functions must take raw
-  pointers from C, so containment there is the one-line conversion
-  ([[accept-ffi-strings-as-borrowed-cstr]]).
+- You are at the FFI (foreign-function interface) acceptance boundary itself —
+  those functions must take raw pointers from C, so containment there is the
+  one-line conversion ([[accept-ffi-strings-as-borrowed-cstr]]).
 
 ## Idiomatic
 
@@ -104,12 +105,13 @@ Same output, worse shape. The safe façade is gone: `word_report` takes the raw
 pointer, so every call site must write an `unsafe` block and re-derive an
 invariant the crate could have proven from a `&CStr`. The body is one unsafe
 context — a later edit can slide safe bookkeeping into the unchecked zone with
-no compiler signal — which is exactly the failure the discipline chapter
-measures: a function wrapped in one big unsafe region is far harder to maintain
-than the same code with a few one-line blocks, because the block, not the
-function, is what the reviewer must audit. The patterns book's advantages go the
-same way: containment restricts the unsafe code that must be audited, and the
-outer module is cheap to write once you can count on the inner one.
+no compiler signal — which is exactly the failure rust-best-practices'
+unsafe-discipline chapter measures: a function wrapped in one big unsafe region
+is far harder to maintain than the same code with a few one-line blocks, because
+the block, not the function, is what the reviewer must audit. The patterns
+book's advantages go the same way: containment restricts the unsafe code that
+must be audited, and the outer module is cheap to write once you can count on
+the inner one.
 
 ## Related
 

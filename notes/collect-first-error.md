@@ -6,7 +6,7 @@ updated: 2026-12-29
 
 # Collect an iterator of `Result`s to yield the first error, not a hand-rolled loop
 
-> TL;DR: when every item is already a `Result`, annotate the target as
+> TL;DR: when an iterator's items are already `Result`s, annotate the target as
 > `Result<Vec<T>, E>` and `.collect()` — it yields all the `Ok`s or the first
 > `Err`, and stops pulling the iterator at that error.
 
@@ -14,9 +14,9 @@ updated: 2026-12-29
 
 Use when:
 
-- A map/filter chain produces `Result`s (a parse step with `?` inside the
-  closure, one fallible call per input) and the operation is all-or-nothing: all
-  values or the first failure.
+- A `map` chain produces `Result`s (a parse step with `?` inside the closure,
+  one fallible call per input) and the operation is all-or-nothing: all values
+  or the first failure.
 - You are about to write a loop that pushes `Ok` values into a vector and
   `return Err`s at the first failure — that whole shape is one `collect`.
 - The error type `E` is uniform across items; if items fail with different
@@ -26,7 +26,7 @@ Use when:
 Avoid when:
 
 - You need every error, not just the first — then you want a
-  collect-all-failures shape (e.g. `Vec<E>` as the success type), which is a
+  collect-all-failures shape (e.g. `Result<Vec<T>, Vec<E>>`), which is a
   different pattern.
 - Items must keep being processed after a failure, or partial results are
   meaningful alongside the error.

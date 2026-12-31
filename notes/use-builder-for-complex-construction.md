@@ -17,13 +17,14 @@ Use a builder when:
 - You are about to write `Server::new(host, port, None, None, 0)`: Rust
   functions neither overload nor default parameters, so the patterns book
   reaches for builders to prevent "proliferation of constructors", and
-  api-guidelines C-BUILDER triggers on exactly these construction inputs — a
-  large number of inputs, compound data, optional configuration, or a choice
+  api-guidelines' C-BUILDER rule triggers on exactly these construction inputs —
+  a large number of inputs, compound data, optional configuration, or a choice
   between several flavors.
 - An invariant must hold before any `T` exists: `build(self) -> Result<T, E>`
-  checks it once, at the single point where values are produced — DPBP ch5's
-  `ExpressionBuilder::build` enforces parenthesis balance and expression shape
-  before handing out an `Expression`.
+  checks it once, at the single point where values are produced —
+  Design-Patterns-and-Best-Practices-in-Rust ch5's `ExpressionBuilder::build`
+  enforces parenthesis balance and expression shape before handing out an
+  `Expression`.
 - The struct is expected to grow: the patterns book notes that adding a field
   can update only the builder and leave client code backwards compatible, while
   a positional constructor rewrites every call site.
@@ -181,8 +182,9 @@ parts behind unchanged call sites.
 The other camps, fairly stated: design-patterns-rust teaches the GoF shape and
 disqualifies the block above — its README calls fluent chaining "not the
 Builder", just a Fluent Interface, because *Builder* there is a shared building
-trait with `type OutputType` plus a Director: one `construct_sports_car` recipe
-fills either a `CarBuilder` or a `CarManualBuilder` and yields different
+trait with `type OutputType` plus a Director (a separate object that drives the
+builder through the recipe; [[builder-in-rust]]): one `construct_sports_car`
+recipe fills either a `CarBuilder` or a `CarManualBuilder` and yields different
 products. Its due: when one construction recipe must produce several product
 kinds, or build steps must travel as trait objects, trait + Director buys
 precisely that — and even there `car.rs` accumulates `Option<T>` fields and
@@ -197,7 +199,7 @@ inside the dominant camp, consuming `self` versus `&mut self`, is
 ## Related
 
 - [[builder-setters-consume-self]] — the receiver shape of this builder's
-  setters, the other live half of the register's builder-shape entry
+  setters, the other live side of the builder-shape debate
 - [[hide-builder-constructor-behind-type-builder]] — how callers reach this
   builder: `Server::builder()`, not `ServerBuilder::new()`
 - [[model-optional-arguments-with-builders-or-options]] — function arguments

@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 > TL;DR: delete every type annotation the compiler doesn't complain about; when
 > a hole must be filled, fill the minimum (`Vec<_>`, not
-> `Vec<SomeLongType<...>>`), placed on the `let`, not the turbofish.
+> `Vec<SomeLongType<...>>`), placed on the `let`, not the turbofish (`::<T>`).
 
 ## Use when / avoid when
 
@@ -58,11 +58,11 @@ fn main() {
 
 Two boundary facts, no more. Inside `longest_words` the return type already pins
 the `collect` — zero inner annotations needed. In `main` the `collect` genuinely
-cannot decide its collection (deleting the annotation is a hard E0283, verified
-on rustc 1.101), so the `let` states only what inference lacks — "this is a
-`Vec`" — and leaves the element as `_`, derived from `to_lowercase`. The name
-`words` does the documentation job the source's counter-example tries to do with
-a giant type.
+cannot decide its collection (deleting the annotation is a hard E0283 — type
+annotations needed — verified on rustc 1.101), so the `let` states only what
+inference lacks — "this is a `Vec`" — and leaves the element as `_`, derived
+from `to_lowercase`. The name `words` does the documentation job the source's
+counter-example tries to do with a giant type.
 
 ## Non-idiomatic
 

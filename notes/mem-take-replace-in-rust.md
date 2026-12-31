@@ -6,12 +6,12 @@ updated: 2026-12-30
 
 # `mem::take`/`mem::replace` in Rust — the borrow checker's sanctioned artifact swap: leave a cheap placeholder where the value was and carry the original out owned; when mutability was only setup, close that door too with a nested block or a rebind
 
-> TL;DR: moving out of a `&mut` is E0507, so reassembling a value in place
-> tempts a clone; `mem::take` swaps in the type's (non-allocating) `Default` and
-> hands back the original, `mem::replace` names the placeholder — and the twin
-> problem, mutability leaking past setup, is closed by doing the mutation in a
-> nested block or rebinding `let data = data;` so the rest of the scope *cannot*
-> mutate.
+> TL;DR: moving out of a `&mut` is rejected by the borrow checker (E0507), so
+> reassembling a value in place tempts a clone; `mem::take` swaps in the type's
+> (non-allocating) `Default` and hands back the original, `mem::replace` names
+> the placeholder — and the twin problem, mutability leaking past setup, is
+> closed by doing the mutation in a nested block or rebinding `let data = data;`
+> so the rest of the scope *cannot* mutate.
 
 ## The problem in unidiomatic Rust
 
@@ -186,19 +186,19 @@ them.[^1]
 - The field is `Option<T>`: `opt.take()` is the idiom, "shorter and more
   idiomatic" than the `mem::replace(opt, None)` spelling.[^1]
 - You only have `&self`: the twins live in `Cell` — `Cell::replace`,
-  `Cell::take` — which is the interior-mutability rung, not this
-  swap.[[cell-replace-to-mutate-behind-shared-ref]]
+  `Cell::take` — which is the interior-mutability rung, not this swap.
+  [[cell-replace-to-mutate-behind-shared-ref]]
 - `Default` exists but lies (`Default` for your type is a nonsense state):
   `mem::replace` with an explicitly chosen placeholder; if no placeholder is
-  honest, the empty state belongs in the type — an enum variant or
-  `Option`.[[validate-newtypes-at-construction]]
+  honest, the empty state belongs in the type — an enum variant or `Option`.
+  [[validate-newtypes-at-construction]]
 - The freeze needs to outlive one scope: rebinding is a local courtesy; a type
   that cannot be mutated without going back through the constructor is the
-  durable version — parse, don't validate at the
-  boundary.[[parse-dont-validate-in-rust]]
+  durable version — parse, don't validate at the boundary.
+  [[parse-dont-validate-in-rust]]
 - Reach for this to "satisfy the borrow checker" in general: the pattern removes
-  one named instance of that anti-pattern, not the underlying design
-  pressure.[[avoid-clone-to-satisfy-borrow-checker]]
+  one named instance of that anti-pattern, not the underlying design pressure.
+  [[avoid-clone-to-satisfy-borrow-checker]]
 
 ## Related
 

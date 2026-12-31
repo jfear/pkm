@@ -25,9 +25,10 @@ Use when:
 
 Avoid when:
 
-- The guard protects the callee's own invariant (empty slice, zero divisor)
-  rather than a policy of whether to run: validation belongs with the invariant,
-  and [[early-returns]] is the sanctioned in-callee shape.
+- The guard protects the callee's own invariant (an empty slice the body cannot
+  handle, a zero divisor) rather than a policy of whether to run: validation
+  belongs with the invariant, and [[early-returns]] is the sanctioned in-callee
+  shape.
 - You are designing a published API: external callers must not be trusted to
   gate the call, so the function checks its preconditions and *reports*
   violations — an error, not a silent skip.
@@ -92,15 +93,16 @@ inside functions, push it to the caller" — with GOOD `if cond { f() }` against
 BAD `fn f() { if !cond { return; } ... }`, and flags it as "a special case of
 the previous rule" (function preconditions in types; see
 [[express-preconditions-in-signature]]). Two concrete costs follow. The skipped
-case loses its meaning: in the idiomatic version the `else` branch is visible
-and can log, count, or choose a different action; inside the callee it is just
-nothing. And the policy is welded to the implementation: a second caller that
-wants an empty report ("total=0") cannot get one without editing the function.
-The style guide links matklad's
+case loses its meaning: in the idiomatic version the skipped branch is visible
+at the call site and an `else` can log, count, or choose a different action;
+inside the callee it is just nothing. And the policy is welded to the
+implementation: a second caller that wants an empty report ("total=0") cannot
+get one without editing the function. The style guide links matklad's
 <https://matklad.github.io/2023/11/15/push-ifs-up-and-fors-down.html> as the
 extended argument ("push ifs up"). Like its parent rule, the convention presumes
-in-tree callers who can be asked to branch; a published API cannot rely on that
-and must keep the check at the boundary — reporting, never silently skipping.
+in-tree callers (callers in the same codebase) who can be asked to branch; a
+published API cannot rely on that and must keep the check at the boundary —
+reporting, never silently skipping.
 
 ## Related
 

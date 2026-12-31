@@ -70,9 +70,9 @@ fn main() {
 }
 ```
 
-The same `Database` shape, decomposed: each field is now a named type, so
-`print_settings` takes the pieces it prints instead of the whole struct. The
-live `&mut db.connection_string` no longer conflicts — the borrow checker sees
+`Database`, decomposed: each field is now a named type, so `print_settings`
+takes the pieces it prints instead of the whole struct. The live
+`&mut db.connection_string` no longer conflicts — the borrow checker sees
 disjoint field paths (`db.connection_string` vs `db.timeout`, `db.pool_size`)
 and never borrows all of `db`.
 
@@ -121,6 +121,9 @@ cost: more verbose code, and a bad design if the split is arbitrary.
   (`Timeout(u32)`) are newtypes; they pay rent when the unit is a real concept
 - [[no-self-referential-structs]] — another case where the fix is reshaping the
   struct, not fighting the checker
+- [[avoid-clone-to-satisfy-borrow-checker]] — the other escape the paragraph
+  above names: cloning the whole struct to silence the conflict, at the cost of
+  a silently diverging copy
 
 ## Sources
 

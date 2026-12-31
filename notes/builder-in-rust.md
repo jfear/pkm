@@ -9,7 +9,8 @@ updated: 2026-12-30
 > TL;DR: far from being eaten, Builder is the most-used creational pattern in
 > Rust — accumulating `Option` fields with by-value setters and a terminal
 > `build(self)` that validates, so the product type only ever holds valid values
-> — while GoF's multi-implementation director form shrinks to a niche.
+> — while GoF's multi-implementation form, a separate `Director` driving several
+> builders, shrinks to a niche.
 
 ## The pattern (OOP origin)
 
@@ -61,14 +62,15 @@ builder interface worth having.[^1]
 ## The Rust rendering
 
 Rust keeps the step-by-step accumulation but drops the Director and the builder
-*trait* for the common case. What replaces them is a convention so widely used
-it reads as language syntax: a `Foo::builder()` entry point returns a builder
-struct of `Option` fields; each setter consumes and returns `self` so values
-move through the chain; the terminal `build(self)` checks the required parts and
-yields `Result<Foo, E>` — invalid `Foo` values never exist.[^2] The Community
-book's page spells out the same parts: the `builder` method exists "to help
-users to discover the builder", setters return the builder "by value", and
-because `build` consumes it, a builder can also sit around as a template for
+*trait* for the common case: the call chain itself is the script a Director used
+to drive. What replaces them is a convention so widely used it reads as language
+syntax: a `Foo::builder()` entry point returns a builder struct of `Option`
+fields; each setter consumes and returns `self` so values move through the
+chain; the terminal `build(self)` checks the required parts and yields
+`Result<Foo, E>` — invalid `Foo` values never exist.[^2] The Community book's
+page spells out the same parts: the `builder` method exists "to help users to
+discover the builder", setters return the builder "by value", and because
+`build` consumes it, a builder can also sit around as a template for
 constructing many objects.[^2]
 
 ```rust,warn
@@ -152,9 +154,9 @@ Two refinements keep the same skeleton. A step that can fail validates
 immediately by returning `Result<Self, String>` — the Williams calculator's
 `ExpressionBuilder` closes a parenthesis only if one is open, and its `build`
 still checks the whole expression at the end.[^3] And when the *sequence itself*
-is the invariant, a typestate builder encodes each stage in a generic parameter
-so calling `build()` before `set_source()` simply does not compile (see
-`typestate`, a wave-4 candidate; the rule-level form is
+is the invariant, a typestate builder (one whose type parameter encodes the
+current stage) makes calling `build()` before `set_source()` fail to compile
+(see [[typestate-in-rust]]; the rule-level form is
 [[encode-typestate-in-generic-parameter]]).
 
 The GoF multi-product form — one build trait, different concrete builders — is

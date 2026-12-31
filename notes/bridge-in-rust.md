@@ -9,7 +9,8 @@ updated: 2026-12-30
 > TL;DR: Bridge is the abstractions-and-backends split, and Rust renders it
 > exactly — a generic abstraction over an implementation trait, no pointer
 > required — but the sources fall out over how often it earns the split: pattern
-> books build it, and the same book's next chapter deletes one.
+> books build it, and the same book's later chapter deletes the implementation
+> trait.
 
 ## The pattern (OOP origin)
 
@@ -52,8 +53,9 @@ an implementation-level interface, and each side grows its own hierarchy.[^1]
 The combination matrix is M + N types instead of M × N; a new device lands
 without touching any remote and vice versa. The cost: clients now program
 against an indirection they may never exercise, and the split is pure overhead
-whenever one of the two axes has only one shape — GoF themselves assume you know
-when you have two dimensions, and teams frequently think they do.[^1]
+whenever one of the two axes has only one shape — the Gang of Four (GoF)
+themselves assume you know when you have two dimensions, and teams frequently
+think they do.[^1]
 
 ## The Rust rendering
 
@@ -61,9 +63,10 @@ The two axes become two traits; the abstraction is generic over (or boxed
 around) the implementation trait. Design-patterns-rust's remote/device example
 is the archetype: `trait Device` with `Tv` and `Radio`; remote behavior written
 once as default methods over an accessor, and the remotes generic over any
-device — any remote drives any device, and vice versa, with static dispatch, no
-`Box`, no vtable.[^2] Williams's calculator display is the runtime-spelling
-version: a `Display` abstraction holding `Box<dyn DisplayImplementation>` with
+device — any remote drives any device, and vice versa, with static dispatch
+(calls resolved at compile time), no `Box`, no vtable (the runtime dispatch
+table).[^2] Williams's calculator display is the runtime-spelling version: a
+`Display` abstraction holding `Box<dyn DisplayImplementation>` with
 console/HTML/JSON backends.[^3]
 
 Two axes — QC-pipeline frontends × execution backends:
@@ -171,8 +174,8 @@ rule is [[split-bridge-only-when-both-dimensions-vary]].
   freely: frontends × executors, report kinds × renderers, remotes ×
   devices.[^2]
 - The pairing happens at runtime (a config selects the backend) and the
-  abstraction must stay open to both — swap `Box<dyn Executor>` into the same
-  generic-shaped struct.
+  abstraction must stay open to both — hold the backend as `Box<dyn Executor>`
+  in the abstraction instead of a generic parameter, as Williams's display does.
 - The backend axis crosses a crate boundary and you want the abstraction
   compiled once against your trait, adapters per vendor — the seam doubles as an
   adapter boundary (see [[adapter-in-rust]]).
@@ -230,8 +233,8 @@ fn main() {
   split pays only when both axes vary
 - [[adapter-in-rust]] — the backend seam is often an adapter over a vendor trait
   rather than a second hierarchy
-- `strategy-in-rust` *(unwritten — wave 3)* — one axis made *per-call* instead
-  of per-instance; the flat-trait sibling this note degenerates into
+- [[strategy-in-rust]] — one axis made *per-call* instead of per-instance; the
+  flat-trait sibling this note degenerates into
 - [[skip-gof-patterns-rust-features-cover]] — no implementation inheritance
   means the fusion Bridge prevents can't happen in the first place
 

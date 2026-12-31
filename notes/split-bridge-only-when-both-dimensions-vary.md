@@ -22,24 +22,24 @@ Use the two-level split when:
   opposite hierarchy".
 - You want the M × N matrix without the M × N code: implement the remote
   behavior once against `trait Device` and make each remote
-  `struct BasicRemote<D: Device>` — static dispatch, no box, the ledger's
-  "generic over an impl trait" rendering
-  ([[prefer-static-dispatch-trait-objects-when-open]]).
+  `struct BasicRemote<D: Device>` — static dispatch, no box, the "generic over
+  an impl trait" rendering ([[prefer-static-dispatch-trait-objects-when-open]]).
 
 Avoid the split (keep one flat trait) when:
 
-- Only the implementation side varies — DPBP ch8 deleted ch6's
-  `DisplayImplementation` trait entirely: with a single display abstraction,
-  `ConsoleDisplay` just implements `trait Display` directly. The second trait
-  was forwarding tax: every new message had to be added to two traits and two
-  impls, and every call crossed two dispatches.
-- The "abstraction" is a bare delegate over one method — that is Strategy or
-  plain boxing, not a Bridge, and it names a pattern where a call would do
+- Only the implementation side varies — Design Patterns and Best Practices in
+  Rust (DPBP) ch8 deleted ch6's `DisplayImplementation` trait entirely: with a
+  single display abstraction, `ConsoleDisplay` just implements `trait Display`
+  directly. The second trait was forwarding tax: every new message had to be
+  added to two traits and two impls, and every call crossed two dispatches.
+- The "abstraction" is a bare delegate over one method — that is Strategy
+  ([[render-strategy-as-trait-or-closure]]) or plain boxing, not a Bridge, and
+  it names a pattern where a call would do
   ([[simple-factory-function-returns-enum-or-dyn]] for the same ceremony-check).
 
-The register calls this entry contested (*Bridge split*): design-patterns-rust
-and DPBP ch6 build the two-level Bridge; DPBP ch8 flattens the display one —
-and, the disagreement being internal too, ch8 keeps the two-level
+This rule is contested (*Bridge split*): design-patterns-rust and DPBP ch6 build
+the two-level Bridge; DPBP ch8 flattens the Display bridge — and, the
+disagreement being internal to the book as well, ch8 keeps the two-level
 `Evaluator { strategy: Box<dyn EvaluationStrategy> }` while doing it. The
 reading that fits all three sources: the test is per-seam — split where both
 sides fork (ch8 kept the evaluator split because Standard and Optimizing
@@ -217,9 +217,8 @@ written once, and each `D` instantiation reuses it. There is no
 the seam only if the device is chosen at runtime
 ([[prefer-static-dispatch-trait-objects-when-open]]). DPBP ch6 builds exactly
 this two-level shape at runtime — `trait Display` over
-`trait DisplayImplementation`, `trait EvaluationStrategy` over
-`struct Evaluator` — so the books agree on the machinery; they disagree on where
-it earns its keep.
+`trait DisplayImplementation`, `Evaluator` over `trait EvaluationStrategy` — so
+the sources agree on the machinery; they disagree on where it earns its keep.
 
 ## Non-idiomatic
 
@@ -277,15 +276,15 @@ Worse: `CalculatorDisplay` is the only implementor of `Display`, so the seam
 separates one type from its own methods. Adding a `show_prompt` message means
 touching `Display`, `CalculatorDisplay`, `DisplayImplementation`, *and* every
 implementation — four sites where the flat version needs one — and every call
-now passes a heap-allocated `Box<dyn DisplayImplementation>` to reach a
+now goes through a heap-allocated `Box<dyn DisplayImplementation>` to reach a
 forwarding layer that decides nothing. DPBP ch8 ran this experiment on itself
 and deleted the trait: its `bridge.rs` declares one `Display: Send + Sync` and
 has `ConsoleDisplay` implement it directly. Fair to the split's defenders — and
 to ch8's own `Evaluator { strategy: Box<dyn EvaluationStrategy> }`, which keeps
-the identical two-level shape — when the implementation side forks under a
-shared abstraction (Standard vs Optimizing evaluators), the "extra" trait is
-what lets both evolve alone; the failure is applying the shape before checking
-that it does.
+the identical two-level shape — the "extra" trait is what lets both evolve alone
+when the implementation side forks under a shared abstraction (Standard vs
+Optimizing evaluators); the failure is applying the shape before checking that
+it does.
 
 ## Related
 

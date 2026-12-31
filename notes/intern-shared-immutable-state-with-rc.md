@@ -20,8 +20,8 @@ Use this shape when:
 - The shared part is immutable and comparable: `Eq` + `Hash` let a `HashSet`
   deduplicate it, and nobody needs to mutate one "copy".
 - The public API must stay stable while the memory layout changes — the cache is
-  "an internal cache hidden behind a settle Facade-like API", invisible to
-  callers.
+  "an internal cache hidden behind a settle Facade-like API" (one simplified
+  front door), invisible to callers.
 
 Avoid when:
 
@@ -29,12 +29,13 @@ Avoid when:
   allocation header, and reference-count traffic — inline it or use `Cow`
   ([[use-cow-to-clone-only-on-write]]).
 - Instances must mutate the shared part independently: that is not Flyweight;
-  keep mutable state out of the interned value (interior mutability is its own
-  trade — [[prefer-mut-plumbing-over-rc-refcell]]).
+  keep mutable state out of the interned value (interior mutability, mutation
+  through a shared reference, is its own trade —
+  [[prefer-mut-plumbing-over-rc-refcell]]).
 - Sharing crosses threads: swap `Rc` for `Arc` — or pass the common part as `&T`
   if lifetimes allow.
-- Keys are unbounded: the cache grows forever unless bounded (the pattern book
-  notes it can be a FIFO too — eviction is your call).
+- Keys are unbounded: the cache grows forever unless bounded (the README notes
+  it can be a FIFO too — eviction is your call).
 
 ## Idiomatic
 
@@ -181,8 +182,8 @@ fn main() {
 }
 ```
 
-Worse: every instance deep-copies the whole bulk part — the pattern book sizes
-it at 46 vs 16 bytes per tree — and the common part has nowhere to live except a
+Worse: every instance deep-copies the whole bulk part — the README sizes it at
+46 vs 16 bytes per tree — and the common part has nowhere to live except a
 master value every caller must carry, which is exactly the "pass a common part
 from top to bottom" burden the cache exists to remove. Because the copies have
 no identity, a change to one logical kind becomes a rewrite of every instance

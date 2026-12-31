@@ -17,23 +17,26 @@ Use when:
 
 - You have defined any type `E` used in a `Result<T, E>` returned by a public
   function: `impl std::error::Error for E {}` plus a `Display` is the entry
-  ticket — without `Error`, your type cannot be a `source()` or flow through
-  error-handling machinery.
+  ticket — without `Error`, your type cannot be another error's `source()` or
+  flow through error-handling machinery.
 - Your error may cross threads: an error returned from `thread::spawn`, shared
   via `Arc`, or packaged with `std::io::Error::new` (whose bound is
-  `Error + Send + Sync`) must satisfy those auto-traits.
+  `Error + Send + Sync`) must satisfy those auto-traits — `Send` and `Sync` hold
+  only if every field does.
 - You want the thread-safety promise to survive refactors: add
-  `assert_send::<E>()` / `assert_sync::<E>()` compile-time tests, the pattern
-  the API guidelines recommend.
+  `assert_send::<E>()` / `assert_sync::<E>()` compile-time tests — empty generic
+  functions that break the build once the bound stops holding, as
+  `assert_behaves_like_an_error` below shows — the pattern the API guidelines
+  recommend.
 
 Avoid when:
 
 - The error carries a non-thread-safe payload (`Rc`, a raw handle): the type
   silently loses `Send + Sync` — switch the payload (`Arc`, owned data) or
-  publish a note on why this error is deliberately not thread-safe. The
-  guidelines' own header qualifies "where possible", while a soundness-first
-  reading holds that a published error type is `Send + Sync` or documents why
-  not.
+  document why this error is deliberately not thread-safe. The guidelines' own
+  header qualifies "where possible", while a soundness-first reading — a data
+  race is undefined behaviour — holds that a published error type is
+  `Send + Sync` or documents why not.
 - You are asked for a one-word error label: override `Display`, never
   `description()` — it is deprecated, and consumers who print errors use
   `Display` (message casing rules live in [[error-message-style]]).

@@ -17,8 +17,8 @@ Expose the intermediate when:
 - You are writing the next-token step of a parser, lexer, or finder: the scan
   that answers "what is next" also discovers "where it stops" — hand back the
   offset or remaining input so the caller advances without rescanning.
-- A search or insert computes an index the caller almost always wants: the
-  guideline's std examples are `Vec::binary_search` (found index, or the
+- A search or insert computes an index the caller almost always wants:
+  api-guidelines' std examples are `Vec::binary_search` (found index, or the
   insertion point if absent) and `HashMap::insert` (the pre-existing value, so
   recovery costs no second lookup).
 - A fallible transform consumes its input progressively: on failure, expose how

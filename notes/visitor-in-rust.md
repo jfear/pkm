@@ -6,11 +6,12 @@ updated: 2026-12-30
 
 # Visitor in Rust — `match` beats it for every type set you own; the visitor earns its keep on open or foreign node sets, which is why serde's data model is the pattern's most-used implementation *(contested)*
 
-> TL;DR: for an enum AST, `match` *is* the visitor — variants are element types,
-> arms are `visit_` methods, and exhaustiveness checking hands GoF's maintenance
-> trade-off into reverse; the trait-and-`accept` form survives exactly where the
-> node set is not yours — open extension or foreign types — and serde runs that
-> shape over nearly every Rust program on earth.
+> TL;DR: for an enum AST (syntax tree), `match` *is* the visitor — variants are
+> element types, arms are `visit_` methods, and exhaustiveness checking turns
+> the Gang of Four's (GoF) maintenance trade-off — a new node type must update
+> every visitor — into a compile error; the trait-and-`accept` form survives
+> exactly where the node set is not yours — open extension or foreign types —
+> and serde runs that shape over nearly every Rust program on earth.
 
 ## The pattern (OOP origin)
 
@@ -61,6 +62,9 @@ exhaustiveness checker performs the "update all visitors" chore GoF left to
 discipline. The Community book's own example shows the point structurally: its
 `Visitor<T>` trait walks an `ast` module whose nodes — `Stmt`, `Expr` — are
 themselves enums whose arms `match` recursively anyway.[^2]
+
+The closed-set rendering — a recursive enum, each operation one method over
+`match`:
 
 ```rust,warn
 enum AbundanceNode {
@@ -121,7 +125,7 @@ fn main() {
 }
 ```
 
-The trait-and-`accept` form still has its territory, and both local sources walk
+The trait-and-`accept` form still has its territory, and both Rust sources walk
 into it. When the node set is *open* — downstream crates add node types — a
 `match` over your own enum cannot see them, and the double-dispatch pair
 returns: Williams's expression visitor is
@@ -154,11 +158,12 @@ everywhere.** For owned enums: one operation is one method with one `match`, no
 visitor object threading state through calls; adding a variant does *not*
 require silently-missing visitor updates because the compiler enumerates the
 fixes; traversal can stay in the data (recursive methods) or be factored into a
-`fold_*` trait without a second type hierarchy.[^2] The OO port's own
-awkwardness argues the case — Williams needs `Send + Sync` bounds and `as_any`
-downcasts just to make double dispatch workable on trait objects.[^3] The
-write-time rule draws the line the same way: visitor only for open or foreign
-type sets.[[use-visitor-only-for-open-type-sets]]
+`fold_*` trait (see [[rebuild-structures-with-fold-trait]]) without a second
+type hierarchy.[^2] The OO port's own awkwardness argues the case — Williams
+needs `Send + Sync` bounds (values safe to move and share across threads) and
+`as_any` downcasts just to make double dispatch workable on trait objects.[^3]
+The write-time rule draws the line the same way: visitor only for open or
+foreign type sets. [[use-visitor-only-for-open-type-sets]]
 
 ## When it earns its keep
 
@@ -178,7 +183,8 @@ type sets.[[use-visitor-only-for-open-type-sets]]
   `match` — exhaustive, allocation-free, and the update chore is compiler-
   enforced, which GoF could only prescribe.[^1] [^2]
 - The `accept` double-dispatch plumbing on closed data: pure ceremony; the
-  vtable hop is already in `match`'s jump table for free.
+  vtable hop (a trait object's runtime dispatch-table lookup) is already in
+  `match`'s jump table for free.
 - Generic tree walking over your own recursive enums: a `fold_*` trait with
   default traversal — [[rebuild-structures-with-fold-trait]] — gives the
   "traversal once, operations as callbacks" benefit without the visitor class

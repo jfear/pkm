@@ -22,8 +22,9 @@ Use when:
   source's canonical conversion-function pattern.
 - Chaining in the same scope with the same type (`let raw = raw.trim();`) —
   "there is no restriction placed on this"; but if the chain only mutates one
-  value during construction, write the scoped-`mut` pattern instead
-  ([[shadow-mut-as-immutable-after-setup]], [[scope-mut-to-construction]]).
+  value during construction, write the scoped-`mut` block or same-name rebind
+  instead ([[scope-mut-to-construction]],
+  [[shadow-mut-as-immutable-after-setup]]).
 
 Avoid when:
 
@@ -31,9 +32,9 @@ Avoid when:
   still reads as the same data; a second stops meaning anything the name can
   carry ("never across unrelated types").
 - Naming a type the name of an existing item — "Do not name-shadow with types":
-  the compiler sees one type per value, and a reader fooled by an alias
-  "possibly many lines away" won't know they're wrong until something "seems
-  impossible".
+  each value has exactly one possible type and representation, and a reader
+  fooled by an alias "possibly many lines away" won't know they're wrong until
+  something "seems impossible".
 
 ## Idiomatic
 
@@ -89,10 +90,10 @@ fn main() {
 ```
 
 Legal — and a moving target. Five shadows, every one of them changing the type:
-`String → &str → usize → String → Vec<String> → String`. At line 4 there is no
-way to know what `input` *is* without re-reading from the top, which destroys
-the one thing shadowing is for: "highlighting that the 'same' data is being
-processed". The budget exists because that claim degrades with each
+`String → &str → usize → String → Vec<String> → String`. By the fourth binding
+there is no way to know what `input` *is* without re-reading from the top, which
+destroys the one thing shadowing is for: "highlighting that the 'same' data is
+being processed". The budget exists because that claim degrades with each
 re-presentation — one type change reads as a conversion, five read as five
 unrelated values wearing one name (and two of them should have been separate
 names anyway).

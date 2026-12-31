@@ -7,9 +7,9 @@ updated: 2026-12-30
 # Eagerly implement common traits on data types; `Copy` only for pure data
 
 > TL;DR: derive `Debug`, `Clone`, the comparison traits, `Hash`, and `Default`
-> on every data type at authoring time — the orphan rule means nobody downstream
-> can add them later — but hold `Copy` back for types that are pure bits, never
-> resource holders.
+> on every data type at authoring time — the orphan rule (you must own the trait
+> or the type) means nobody downstream can add them later — but reserve `Copy`
+> for types that are pure bits, never resource holders.
 
 ## Use when / avoid when
 
@@ -33,7 +33,7 @@ Avoid when:
   but not `Eq`/`Ord`/`Hash`): implement what is applicable, not the full list.
 - The type missing impls is someone else's: you cannot fix it in place — newtype
   it ([[use-newtype-to-distinguish-same-shaped-values]]) or add an extension
-  trait.
+  trait ([[extend-foreign-types-via-extension-traits]]).
 
 ## Idiomatic
 
@@ -93,32 +93,32 @@ fn main() {
 }
 ```
 
-Worse: this type cannot be `{?}`-logged, compared with `==`, sorted, put in a
+Worse: this type cannot be `{:?}`-logged, compared with `==`, sorted, put in a
 `HashMap`, or cloned — and the damage is permanent outside the defining crate.
 Rust has no orphan impls: a downstream crate that imports `std`'s `Display` and
 this `Pixel` can add neither, because it defines neither; api-guidelines'
 C-COMMON-TRAITS is built entirely on that asymmetry — implement all applicable
 common traits eagerly, because "later" is a rule the compiler enforces, not a
 deadline you can miss. Newtypes are the escape hatch, and the guideline itself
-calls them "an efficient, but inconvenient workaround". The book's examples show
-the habit at both sizes: `Pumpkin` derives `Clone, Debug` and hand-writes
-`Default`; the ch06 `LinkedList` hand-rolls `Clone` (bounded on `T: Clone`) and
-`Debug` (bounded on `T: Debug`) so its iterators, `for` loops, and `debug_list`
-formatting all work.
+calls them "an efficient, but inconvenient workaround". idiomatic-rust-book's
+examples show the habit at both sizes: `Pumpkin` derives `Clone, Debug` and
+hand-writes `Default`; the ch06 `LinkedList` hand-rolls `Clone` (bounded on
+`T: Clone`) and `Debug` (bounded on `T: Debug`) so its iterators, `for` loops,
+and `debug_list` formatting all work.
 
 The other camp, fairly stated: api-guidelines lists `Copy` first among the
 traits to implement eagerly, and a literal reading slaps it on everything — but
 the operative word in the guideline is *applicable*, and the boundary is where a
 type holds a resource. idiomatic-rust-book's ch04 `raii` example is exactly that
-value: `mutex.lock()` hands back a guard whose entire purpose is to release the
+case: `mutex.lock()` hands back a guard whose entire purpose is to release the
 lock exactly once at scope exit; a bitwise-copyable guard would mean two
 releases (or an early one), so resource types need `Drop`, and one type cannot
 have `Drop` and `Copy` — the compiler refuses the pair. That is why neither book
 example derives `Copy`: `Pumpkin` may be pure data but the `LinkedList`'s
-`Rc<RefCell<…>>` topology must not be memcpy'd, and a guard must not be copied
-at all. Treat the eager list as "all applicable traits": derive the batch
-reflexively, then delete `Copy` the moment the type owns something — the
-register's dispute is a fence line, not a contradiction.
+`Rc<RefCell<…>>` topology (reference-counted shared nodes) must not be memcpy'd,
+and a guard must not be copied at all. Treat the eager list as "all applicable
+traits": derive the batch reflexively, then delete `Copy` the moment the type
+owns something — the apparent dispute is a fence line, not a contradiction.
 
 ## Related
 

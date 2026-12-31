@@ -6,9 +6,9 @@ updated: 2026-12-29
 
 # Convert foreign-crate errors into the crate-local `Error` at the first boundary
 
-> TL;DR: convert on the line that produces the foreign error, where the context
-> (`name`, `value`) is still in scope; a `map_err` at the end of a chain sees a
-> typeless late arrival and drops what it could have said.
+> TL;DR: convert on the line that produces the foreign error, where the variable
+> name and the offending value are still in scope; a `map_err` at the end of a
+> chain gets a context-free error late and drops what it could have said.
 
 ## Use when / avoid when
 
@@ -128,15 +128,16 @@ fn main() {
 }
 ```
 
-Worse: the single `map_err` runs at the end of the chain, where the error "comes
-from somewhere in the chain above". By then `value` has been consumed by
-`parse`, the variable name has to be hard-typed into the closure and can drift,
-and `source.to_string()` throws the typed cause away. The `.ok()` earlier in the
-chain is worse still: `VarError` is silently discarded, so a missing variable
-and an unparseable one collapse into string variants of one variant. In a real
-multi-call chain the cost compounds — every intermediate helper must name the
-foreign types in its signature, and the transition to your error language is
-slow and leaky instead of abrupt and local.
+Worse: the single `map_err` runs at the end of the chain, where — as the
+upstream avoid comment puts it — the error "comes from somewhere in the chain
+above". By then `value` has been consumed by `parse`, the variable name has to
+be hard-typed into the closure and can drift, and `source.to_string()` throws
+the typed cause away. The `.ok()` earlier in the chain is worse still:
+`VarError` is silently discarded, so a missing variable and an unparseable one
+collapse into one string-carrying variant. In a real multi-call chain the cost
+compounds — every intermediate helper must name the foreign types in its
+signature, and the transition to your error language is slow and leaky instead
+of abrupt and local.
 
 ## Related
 

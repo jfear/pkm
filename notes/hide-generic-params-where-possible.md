@@ -6,19 +6,19 @@ updated: 2026-12-30
 
 # Hide generic type parameters with elision and `impl Trait` — but keep lifetimes visible
 
-> TL;DR: a type parameter used exactly once should be `impl Trait`; a lifetime
-> parameter with no job should be `'_` — but never drop the lifetime argument
-> itself: `Message<'_>` says "this borrows", bare `Message` pretends it does
-> not.
+> TL;DR: a type parameter used exactly once in the signature should be
+> `impl Trait`; a lifetime parameter with no job should be `'_` — but never drop
+> the lifetime argument itself: `Message<'_>` says "this borrows", bare
+> `Message` pretends it does not.
 
 ## Use when / avoid when
 
 Hide when:
 
-- A function declares a generic type parameter that appears exactly once and
-  relates nothing — `fn transmit(tx: impl Transmitter, ...)` says all that
-  `<T: Transmitter>` says, with one fewer name in the signature and one fewer
-  knob in the API.
+- A function declares a generic type parameter that appears exactly once in the
+  signature and ties no two positions together —
+  `fn transmit(tx: impl Transmitter, ...)` says all that `<T: Transmitter>`
+  says, with one fewer name in the signature and one fewer knob in the API.
 - A generic *lifetime* parameter can be elided: write `'_`.
 - Writing an `impl` block header: introduce only strictly-necessary constraints
   — every extra bound is cognitive overhead and one scenario the block can no

@@ -8,8 +8,8 @@ updated: 2026-12-30
 
 > TL;DR: when an exported object grows satellite types (iterators, cursors), do
 > not export them as their own handles — fold their state into the one wrapper
-> handle (a resettable cursor, not a live iterator), keep the Rust side clean,
-> and let the exported `first`/`next` functions copy data out.
+> handle (a resettable cursor, not a live borrowed iterator), keep the Rust side
+> clean, and let the exported `first`/`next` functions copy data out.
 
 ## Use when / avoid when
 
@@ -223,16 +223,16 @@ fn main() {
 }
 ```
 
-Worse, in two ways. First, making a live iterator live inside its own borrow
-source requires erasing its lifetime — "`transmute` being used to extend a
-lifetime, and a pointer to hide it, it's ugly already" — and the erasure is
-exactly the information the exported API then cannot honor. Second, and this is
-the pitfall the chapter stresses: *any other operation can cause Rust undefined
-behaviour while that iterator exists*. A `myset_store` taking `&mut` to the
-collection while the wrapper still holds the iterator's shared reference
-violates the exclusivity rule of mutable references — and the iterator does not
-have to be *read during* the store for this to matter: the compiler is allowed
-to assume exclusivity, and may reorder or spill such that the iterator's later
+Worse, in two ways. First, storing a live iterator inside its own borrow source
+requires erasing its lifetime — "`transmute` being used to extend a lifetime,
+and a pointer to hide it, it's ugly already" — and the erasure is exactly the
+information the exported API then cannot honor. Second, and this is the pitfall
+the chapter stresses: *any other operation can cause Rust undefined behaviour
+while that iterator exists*. A `myset_store` taking `&mut` to the collection
+while the wrapper still holds the iterator's shared reference violates the
+exclusivity rule of mutable references — and the iterator does not have to be
+*read during* the store for this to matter: the compiler is allowed to assume
+exclusivity, and may reorder or spill such that the iterator's later
 observations are inconsistent, "any time after the mutable reference is
 created". C gets away with the same shape because it "cheats": it ignores
 aliasing for its pointers, and pays for it with manuals full of "not thread

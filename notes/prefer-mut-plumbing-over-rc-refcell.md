@@ -27,9 +27,11 @@ Avoid plumbing (shared mutability is the honest shape) when:
 
 - The values form a genuinely shared mutable graph — parent links, observer
   lists, sibling nodes mutating each other — with no top-down owner; keep the
-  `Rc` graph but break its cycles with weak links and confine the mutability.
+  `Rc` graph but break its cycles with weak links
+  ([[break-rc-cycles-with-weak]]) and confine the mutability.
 - The sharing crosses threads: `&mut` does not travel between threads, so
-  `Arc<Mutex<T>>` (wrapped at the boundary) is the fix.
+  `Arc<Mutex<T>>`, wrapped at the boundary
+  ([[wrap-shared-mutability-at-boundary]]), is the fix.
 - The mutation is genuine interior state (a memo cache, instrumentation):
   idiomatic-rust-book presents `RefCell` as ordinary mutability behind an
   immutable binding there, not as a defeat.
@@ -179,17 +181,17 @@ runtime" — the demo above catches one such panic live. Every field type also
 announces that nobody knows who owns what, pushing the reader from the borrow
 checker to prose.
 
-The other camp, fairly stated: idiomatic-rust-book treats interior mutability as
-the standard answer rather than a last resort — its immutability review takes a
-`String` that "cannot be changed", wraps it as
-`RefCell::from(immutable_string)`, and mutates through `borrow_mut()` as if
-nothing happened, and its graph chapters (linked list, observer) keep shared
-`Rc`/`RefCell` as the working shape. The steelman is real: some mutable
-structures are accepted by no signature — the mediator README itself concedes
-the direct OOP form "won't pass unless oversimplified". When aliasing that
-genuine is what the domain demands, runtime-checked beats unchecked: worse than
-the borrow checker, better than `unsafe`. The rule above orders first resorts;
-it does not forbid the tool.
+The other camp, fairly stated: idiomatic-rust-book treats interior mutability
+(mutation through a shared reference) as the standard answer rather than a last
+resort — its immutability review takes a `String` that "cannot be changed",
+wraps it as `RefCell::from(immutable_string)`, and mutates through
+`borrow_mut()` as if nothing happened, and its graph chapters (linked list,
+observer) keep shared `Rc`/`RefCell` as the working shape. The steelman is real:
+some mutable structures are accepted by no signature — the mediator README
+itself concedes the direct OOP form "won't pass unless oversimplified". When
+that genuine aliasing is what the domain demands, runtime-checked beats
+unchecked: worse than the borrow checker, better than `unsafe`. The rule above
+orders first resorts; it does not forbid the tool.
 
 ## Related
 

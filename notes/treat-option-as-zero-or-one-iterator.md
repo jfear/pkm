@@ -31,7 +31,7 @@ Avoid it (write the plain form) when:
 - Extracting `Some` values mid-pipeline: `filter_map` is the pointed tool the
   same page points at, not a loop over an `Option`.
 
-This row is contested inside a single file: the patterns book endorses the
+The position is contested inside a single file: the patterns book endorses the
 0-or-1 view for `extend`/`chain` glue, then carves out both alternatives above.
 Honest reading: the container view is *glue for generic iterator APIs*, never a
 replacement for case analysis on one value.

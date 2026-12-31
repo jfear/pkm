@@ -39,7 +39,8 @@ lives.[^1] [^3]
 
 ## The Rust rendering
 
-Two orthogonal tools, one boundary:
+Two orthogonal tools — private `mod` for where the code lives, `pub use` for
+what callers see — one boundary:
 
 ```text
   lib.rs (the chosen interface)        src/ (the actual structure)
@@ -62,7 +63,7 @@ named.[^2] Callers import `samsa::Broker` from a flat vocabulary; the directory
 tree is invisible to them. The book calls this *modules as interfaces* — the
 module is where the interface is drawn, and re-exporting is how the drawn
 interface gets a public address. The standard library itself is organized this
-way, and the book quotes the same `pub use` technique as "making a name
+way, and the Rust Book quotes the same `pub use` technique as "making a name
 available for any code to use from a new scope".[^1]
 
 One file, the pattern complete — private structure, chosen surface:
@@ -130,7 +131,7 @@ fn main() {
 }
 ```
 
-The second half of the row — the book's "data flows downward" — is the same
+The second half of the claim — the book's "data flows downward" — is the same
 visibility discipline applied to *direction*: bottom layers own the data and
 expose only in-parameters and queries; they never hold references upward. The
 chapter's cast is explicit about it: "Producers only push data downward — they

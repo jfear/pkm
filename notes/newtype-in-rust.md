@@ -112,8 +112,8 @@ read-only *view of the wrapped value itself*, with the mutation denial as the
 point. The shared mechanic — implicit method fall-through — is exactly what one
 position warns will surprise readers and what the other relies on for
 ergonomics; which side a given wrapper is on is a question about intent, and the
-vault's rule is to keep the relationship
-smart-pointer-shaped.[[freeze-ownership-with-deref-only-newtype]]
+rule is to keep the relationship smart-pointer-shaped.
+[[freeze-ownership-with-deref-only-newtype]]
 
 The freeze rendering, compiled:
 
@@ -155,19 +155,19 @@ fn main() {
 ## When it earns its keep
 
 - Two same-shaped values confusing them would be a bug — units, roles,
-  identifiers: the atomic's
-  test.[[use-newtype-to-distinguish-same-shaped-values]]
+  identifiers: the write-time rule
+  [[use-newtype-to-distinguish-same-shaped-values]]
 - A public API must not expose its representation type — hide the assembled
-  compound behind a wrapper or
-  `impl Trait`.[[hide-return-representation-behind-newtype-or-impl-trait]] The
-  Community book's example is precisely this: `Foo(Bar<T1, T2>)` where the users
-  should never learn `Bar`, `T1`, or `T2`.[^1]
+  compound behind a wrapper or `impl Trait`.
+  [[hide-return-representation-behind-newtype-or-impl-trait]] The Community
+  book's example is precisely this: `Foo(Bar<T1, T2>)` where the users should
+  never learn `Bar`, `T1`, or `T2`.[^1]
 - A trait surface must change: redacting `Display` for a secret, or restricting
   functionality to a chosen set of impls.[^1]
 - A value finalizes and must stay read-only afterward: the `Deref`-only freeze
-  above.[[freeze-ownership-with-deref-only-newtype]]
+  above. [[freeze-ownership-with-deref-only-newtype]]
 - A `bool`/positional parameter could mean several things: a named tiny type
-  says what the call site chose.[[replace-bool-params-with-named-types]]
+  says what the call site chose. [[replace-bool-params-with-named-types]]
 
 ## When the language ate it
 
@@ -197,8 +197,8 @@ alternatives:
   returning the refined type
 - [[typestate-in-rust]] — the lifecycle generalization: several marker types
   where the stage is the parameter
-- [[sealed-trait-in-rust]] — the other privacy trick of the wave: closing a
-  trait's implementation set
+- [[sealed-trait-in-rust]] — the other privacy trick: closing a trait's
+  implementation set
 
 ## References
 

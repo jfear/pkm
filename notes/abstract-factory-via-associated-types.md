@@ -8,8 +8,8 @@ updated: 2026-12-30
 
 > TL;DR: one `impl` of `trait GuiFactory { type B: Button; type C: Checkbox; }`
 > ties a family together so callers cannot mix products and generic clients need
-> no vtable; erase the factory behind `dyn` only when the concrete family is
-> picked at runtime.
+> no vtable (the runtime method-dispatch table); erase the factory behind `dyn`
+> only when the concrete family is picked at runtime.
 
 ## Use when / avoid when
 
@@ -17,13 +17,13 @@ Use the associated-type factory when:
 
 - Products must vary *together*: the pattern "solves the problem of creating
   entire product families without specifying their concrete classes" — a GUI
-  theme ships its button and checkbox as one unit, DPBP ch5's scientific
-  calculator changes its number type at the same time it grows its operator set
-  with functions.
+  theme ships its button and checkbox as one unit,
+  Design-Patterns-and-Best-Practices-in-Rust ch5's scientific calculator changes
+  its number type at the same time it grows its operator set with functions.
 - Client code should name no product: "most of the `app` code doesn't depend on
   specific types of GUI elements", so `fn render(factory: impl GuiFactory)` is
   written once against the trait.
-- The family is chosen where the type is known — the chapter's `render` is a
+- The family is chosen where the type is known — the README's `render` is a
   generic call, which "allow[s] the compiler to create a code that does NOT
   require dynamic dispatch in runtime".
 
@@ -143,9 +143,10 @@ fn main() {
 Each `impl GuiFactory` fixes `B` and `C` *together*, so a caller cannot ask
 Windows for its button and Mac for its checkbox — mixing would need two factory
 values and the trait bound would force which one answers.
-`render(WindowsFactory)` monomorphizes: no `Box`, no vtable anywhere, the
-chapter's static-dispatch claim in executable form. The product method bodies
-return strings instead of printing only so the family pairing can be asserted.
+`render(WindowsFactory)` monomorphizes (one specialized copy of `render` per
+concrete factory): no `Box`, no vtable anywhere, the README's static-dispatch
+claim in executable form. The product method bodies return strings instead of
+printing only so the family pairing can be asserted.
 
 ## Non-idiomatic
 

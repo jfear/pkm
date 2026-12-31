@@ -29,8 +29,9 @@ Collect when:
   owned at the right level is the honest answer.
 - The chain is shared: `Iterator` is single-pass, so reuse means materializing
   (or `VecDeque`/caching as its own decision).
-- Debuggability demands it: the same guide that bans needless `Vec`s says extra
-  variables earn their keep when you must print intermediate results.
+- Debuggability demands it: rust-analyzer's style guide — the one that bans
+  needless `Vec`s — says extra variables earn their keep when you must print
+  intermediate results.
 
 ## Idiomatic
 

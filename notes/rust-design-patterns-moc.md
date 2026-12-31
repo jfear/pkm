@@ -7,18 +7,22 @@ updated: 2026-12-31
 # MOC: Rust design patterns — Map of Content
 
 > TL;DR: detailed human-readable reference notes built by the
-> [[rust-design-patterns]] project — one note per pattern: what it was in OOP
-> (intent, motivation, ASCII structure), how Rust renders it, and a cited
-> verdict. All seven writing waves are complete (closed 2026-12-31); the frozen
-> record of every row: [[rust-design-patterns-ledger]].
+> [[rust-design-patterns]] project — 23 Gang of Four (GoF) patterns (their OOP
+> origin: intent, motivation, ASCII structure, consequences) and 13 Rust-native
+> techniques, each with its Rust rendering and a cited verdict. All seven
+> writing waves are complete (closed 2026-12-31); the frozen record of every
+> row: [[rust-design-patterns-ledger]].
 
-Every note follows [[rust-design-patterns-recipe]]: the GoF triple first, then
-`## The Rust rendering` with compile-verified snippets, then when the pattern
-earns its keep and when the language ate it. The title's em-dash clause is the
-verdict. The agent-facing rule layer lives in the "Rendering GoF patterns"
-sections of [[rust-idioms-moc]]; this MOC links to those atomics and never
-restates them. The meta-verdict behind every note — check whether the language
-already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
+Every note follows [[rust-design-patterns-recipe]]:
+`## The pattern (OOP origin)` first — intent, motivation, structure,
+consequences — then `## The Rust rendering` with compile-verified snippets, then
+when the pattern earns its keep and when the language ate it. The 13 Rust-native
+notes swap that origin section for `## The problem in unidiomatic Rust`. The
+title's em-dash clause is the verdict. The agent-facing rule layer lives in the
+"Rendering GoF patterns" sections of [[rust-idioms-moc]]; the notes link to
+those atomics and never restate them. The meta-verdict behind every note — check
+whether the language already covers the scaffold — is
+[[skip-gof-patterns-rust-features-cover]].
 
 ## Creational (wave 1 — written)
 
@@ -37,7 +41,8 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
 ## Structural (wave 2 — written)
 
 - [[adapter-in-rust]] — alive and nearly trivial: own the foreign value,
-  implement your trait over it; coherence eats the wrapper when you skip it
+  implement your trait over it; coherence (the local-trait rule) eats the
+  wrapper when the trait is local
 - [[bridge-in-rust]] — split the hierarchy in two only when both halves
   genuinely vary *(contested; note shows both positions)*
 - [[composite-in-rust]] — trait-object tree for open node sets; recursive enum +
@@ -67,9 +72,9 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
   `next` alone; a private iterator interface is the anti-pattern
 - [[mediator-in-rust]] — alive only inverted: the mediator owns the components
   and hands itself to them per call
-- [[memento-in-rust]] — the snapshot is a value (`Clone`, serde); the opaque
-  module-token form survives as the fence *(contested; note shows both
-  positions)*
+- [[memento-in-rust]] — the snapshot is a value (`Clone`, serde); when the past
+  must stay opaque (storable, not readable), the module-token form survives
+  *(contested; note shows both positions)*
 - [[observer-in-rust]] — alive as the event bus: closures in an event-keyed map;
   `Weak` handles replace the detach discipline
 - [[state-in-rust]] — the FSM is data: enum + `match` for closed sets,
@@ -79,16 +84,16 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
   stored `fn`, or a closure; the class family is dead *(contested; note shows
   both positions)*
 - [[template-method-in-rust]] — the default trait method calling required steps;
-  no super-call, so composition-first often wins *(contested; note shows both
-  positions)*
+  Rust has no super-call (an override cannot call the default it replaces), so
+  composition-first often wins *(contested; note shows both positions)*
 - [[visitor-in-rust]] — `match` beats it for owned enums; `accept` dispatch and
   serde's data model own the open/foreign sets *(contested; note shows both
   positions)*
 
 ## Rust-native: type system (wave 5 — written)
 
-- [[typestate-in-rust]] — the protocol held by ZST markers and consuming
-  transitions: out-of-protocol calls fail to compile, not at runtime
+- [[typestate-in-rust]] — the protocol held by zero-sized type (ZST) markers and
+  consuming transitions: out-of-protocol calls fail to compile, not at runtime
 - [[newtype-in-rust]] — the one-field tuple struct: zero-cost type distinction
   std itself is built from; how far `Deref` may reach is the contested seam
   *(contested; note shows both positions)*
@@ -111,8 +116,8 @@ already covers the scaffold — is [[skip-gof-patterns-rust-features-cover]].
   `UnsafeCell` plus an enforcement mechanism; pick the cheapest rung your access
   shape and thread boundary allow
 - [[on-stack-dynamic-dispatch-in-rust]] — `let r: &mut dyn Trait = if … else …`:
-  one ascription buys the vtable, no heap; erase-vs-generic is the contested
-  seam *(contested; note shows both positions)*
+  one ascription buys the vtable (dispatch table), no heap; erase-vs-generic is
+  the contested seam *(contested; note shows both positions)*
 
 ## Rust-native: composition & modules (wave 7 — written)
 

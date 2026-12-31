@@ -7,9 +7,10 @@ updated: 2026-12-30
 # Adapter in Rust — fully alive and almost trivial: own the foreign value, implement your trait over it
 
 > TL;DR: the trait system makes the classic Adapter the default fix for an
-> interface mismatch — a thin local struct that owns the adaptee and implements
-> the client's trait, converting per method; Rust even allows skipping the
-> wrapper sometimes, which is the only part of the pattern the language eats.
+> interface mismatch — a thin local struct that owns the adaptee (the existing
+> type being adapted) and implements the client's trait, converting per method;
+> Rust even allows skipping the wrapper sometimes, which is the only part of the
+> pattern the language eats.
 
 ## The pattern (OOP origin)
 
@@ -21,11 +22,12 @@ classes with incompatible interfaces can work together.[^1]
 ### Motivation
 
 A client is written against one interface — say a reporting function that
-accepts anything answering `request()`. An existing class (GoF's Adaptee, often
-third-party or legacy) offers exactly the needed capability under different
-names, argument shapes, or data conventions. Editing either side is off the
-table, so a converter object is inserted: the client calls the target interface,
-the adapter translates and delegates to the adaptee.[^1]
+accepts anything answering `request()`. An existing class, often third-party or
+legacy — the Adaptee in the Gang of Four (GoF) patterns book — offers exactly
+the needed capability under different names, argument shapes, or data
+conventions. Editing either side is off the table, so a converter object is
+inserted: the client calls the target interface, the adapter translates and
+delegates to the adaptee.[^1]
 
 ### Structure
 

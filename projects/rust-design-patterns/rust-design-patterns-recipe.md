@@ -18,9 +18,11 @@ updated: 2026-12-31
 ## Scope
 
 Human-readable reference: what each pattern's problem and shape were (OOP
-origin), how Rust renders it idiomatically, and a verdict. Out of scope: agent
-write-time rules (the atomics in [[rust-idioms-moc]] stay as they are, linked
-and never rewritten), non-GoF catalogs (PoSA, EIP), migrating real codebases.
+origin) for the Gang-of-Four (GoF) patterns, how Rust renders it idiomatically,
+and a verdict. Out of scope: agent write-time rules (the atomics in
+[[rust-idioms-moc]] stay as they are, linked and never rewritten); non-GoF
+catalogs (PoSA, *Pattern-Oriented Software Architecture*; EIP, *Enterprise
+Integration Patterns*); migrating real codebases.
 
 ## Note schema
 
@@ -94,9 +96,9 @@ Dead-in-Rust patterns get the same structure; their `Motivation` and
 ### Verdict rules
 
 - The title's em-dash clause **is** the verdict; TL;DR restates it.
-- Where local sources disagree (ledger marks the row ⚔), the note presents both
-  positions with citations — never papers over. Mark the section `*(contested)*`
-  as the atomics do.
+- Where local sources disagree (the ledger marks the row ⚔), the note presents
+  both positions with citations — never papers over. Mark the section
+  `*(contested)*` as the atomics do.
 - Verdicts are claims → cite-or-cut: every factual claim about what a pattern
   does/doesn't do in Rust needs a footnote to a source or a runnable snippet.
 
@@ -128,10 +130,11 @@ the vendored copy `projects/rust-design-patterns/verify_snippets.py`.
 - Blocks containing `assert*!` are run and must exit 0.
 - A block marked `ignore` must **fail** to compile and carry a
   `// fails: <error text>` line the script matches.
-- Adapted in the vendored copy (done 2026-12-30): `deps:` fragments are
-  collected from `## References` as well as `## Sources`, and
-  `## The Rust rendering` is treated as the strict section (`-D warnings`)
-  wherever `## Idiomatic` was in the ancestor schema.
+- Adapted in the vendored copy (done 2026-12-30): `deps:` fragments (a line
+  naming the extra crates a note's snippets need) are collected from
+  `## References` as well as `## Sources`, and `## The Rust rendering` is
+  treated as the strict section (`-D warnings`) wherever `## Idiomatic` was in
+  the ancestor schema.
 - Wave-0 task (done 2026-12-30): the fence grammar now includes `warn` (=
   `-D warnings`; `ignore,warn` is a contradiction error). Mark every
   `## The Rust rendering` snippet `rust,warn` so showcase code is warning-free;
@@ -172,8 +175,9 @@ the vendored copy `projects/rust-design-patterns/verify_snippets.py`.
 
 ## Ledger statuses
 
-`indexed → drafted → verified → reviewed → committed` (same meanings as
-[[rust-idioms-ledger]]).
+`indexed → drafted → verified → reviewed → committed` — the first three and the
+last as in [[rust-idioms-ledger]] (which has no `reviewed` stage); `reviewed`
+means the batch passed the `pkm-note-review` gate.
 
 ## References
 

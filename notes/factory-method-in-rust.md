@@ -129,10 +129,11 @@ fn main() {
 
 The second shape answers "must the consumer know the concrete product at compile
 time?". Returning `Box<dyn Product>` keeps the set open (anyone can impl
-`Pipeline` later) at the price of a vtable and a heap allocation; an
-**associated product type** binds each impl to one concrete product, generic
-callers then need neither box nor vtable — the same choice Factory Method faces
-as dynamic vs static dispatch in the adaptation:[^2]
+`Pipeline` later) at the price of a vtable (the runtime dispatch table) and a
+heap allocation; an **associated product type** binds each impl to one concrete
+product, so generic callers are specialized per concrete product and need
+neither box nor vtable — the same choice Factory Method faces as dynamic vs
+static dispatch in the adaptation:[^2]
 
 ```rust,warn
 trait Assembler {

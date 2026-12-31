@@ -171,11 +171,12 @@ fn main() {
 
 Worse in two directions. The parse cause is flattened into a `String`: with no
 `Error` impl and no `source`, consumers get rendered text they cannot walk by
-type — no retrying on `ErrorKind::WouldBlock`, no downcasting, nothing but
-`Display`. And `Io(std::io::Error)` exposes a dependency's type as public API:
-dependants match on it, so an upstream change is now your breaking change. The
-fix is symmetric — causes live in a named `source` field wired through
-`source()`, and types you do not want to promise live behind `Internal`.
+type — no retrying on `ErrorKind::WouldBlock`, no downcasting back to the
+concrete cause, nothing but `Display`. And `Io(std::io::Error)` exposes a
+dependency's type as public API: dependants match on it, so an upstream change
+is now your breaking change. The fix is symmetric — causes live in a named
+`source` field wired through `source()`, and types you do not want to promise
+live behind `Internal`.
 
 ## Related
 

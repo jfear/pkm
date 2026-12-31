@@ -6,11 +6,11 @@ updated: 2026-12-30
 
 # Typestate in Rust — the protocol moves into the type parameter: ZST markers plus consuming transitions make out-of-protocol calls a compile error
 
-> TL;DR: encode a value's lifecycle stage as a zero-sized marker type held in a
-> `PhantomData` parameter, give each stage only its own `impl` block, and make
-> transitions consume `self` and return the next stage's type — a call out of
-> protocol then names a method the type does not have, so the invalid state is
-> not handled at runtime, it never exists.
+> TL;DR: encode a value's lifecycle stage as a zero-sized marker type carried by
+> a `PhantomData` field (a type-only tag with no storage), give each stage only
+> its own `impl` block, and make transitions consume `self` and return the next
+> stage's type — a call out of protocol then names a method the type does not
+> have, so the invalid state is not handled at runtime, it never exists.
 
 ## The problem in unidiomatic Rust
 
@@ -36,16 +36,19 @@ many kinds of programming problems into 'static typing' problems".[^1]
 ## The Rust rendering
 
 The rendering has three moving parts: marker types, a phantom parameter, and
-transitions that move the token. Williams builds exactly this for a consumer
-lifecycle in ch10: zero-sized markers `Disconnected`, `Connected`, `Subscribed`,
-`Paused` in a `states` module, `Consumer<State>` holding `PhantomData<State>`,
-one `impl` block per state holding only the calls that stage permits, and every
-transition taking `self` by value and returning the next stage's
-`Consumer<...>`; the chapter's unit test is a comment listing the methods that
-"would not compile" on the wrong state.[^2] Ch11 lifts the same machine one
-level abstract: transitions become trait methods on small type-class traits
-(`Activatable`, `Suspendable`) whose associated `Output` type *is* the next
-state, so generic code can demand "this transition exists" as a bound.[^3]
+transitions that move the value — the single token the protocol tracks. Williams
+builds exactly this for a consumer lifecycle in ch10: zero-sized markers
+`Disconnected`, `Connected`, `Subscribed`, `Paused` in a `states` module,
+`Consumer<State>` holding `PhantomData<State>`, one `impl` block per state
+holding only the calls that stage permits, and every transition taking `self` by
+value and returning the next stage's `Consumer<...>`; the chapter's unit test is
+a comment listing the methods that "would not compile" on the wrong state.[^2]
+Ch11 lifts the same machine one level abstract: transitions become trait methods
+on small type-class traits (`Activatable`, `Suspendable`) whose associated
+`Output` type *is* the next state, so generic code can demand "this transition
+exists" as a bound.[^3]
+
+A three-stage sequencing run shows the same machinery in miniature:
 
 ```rust,warn
 use std::marker::PhantomData;
@@ -151,8 +154,8 @@ moves the token into the transition, so the previous stage's value cannot be
 used again — the borrow checker enforces the protocol's one-token rule without
 any extra machinery. The idiomatic-rust-book's `LightBulb<State: BulbState>` and
 `Session<State>` projects are the same three-part machinery; the book's session
-gets `update_property` only while `Authenticated`, exactly as the samsa consumer
-gets `receive` only while `Subscribed`.[^5]
+gets `update_property` only while `Authenticated`, exactly as Williams' ch10
+consumer gets `receive` only while `Subscribed`.[^5]
 
 Ecosystem lens: blessed.rs lists no typestate crate (checked 2026-12-30),[^8]
 and the hand-rolled marker pattern above is the practice. The machine libraries
@@ -167,8 +170,8 @@ repeated setter is a compile error rather than a failed `build()`.[^7]
 ## When it earns its keep
 
 - Methods already carry "already connected" / "cannot do that yet" guards: the
-  guards are a protocol the type system can hold instead — the atomic rule's
-  opening test.[[encode-typestate-in-generic-parameter]]
+  guards are a protocol the type system can hold instead — the write-time rule's
+  opening test [[encode-typestate-in-generic-parameter]]
 - Some operations must *not exist* rather than fail: `receive` while
   `Subscribed`, `publish` while reviewed; a security-relevant "impossible"
   belongs in a type, not a branch.[^2]
@@ -195,7 +198,8 @@ these variants belong elsewhere:
 - Code size matters at a crate boundary: every instantiation compiles its own
   copy ([[avoid-monomorphization-at-crate-boundaries]]).
 - The struct must become a trait object: generics over state defeat
-  dyn-compatibility; the runtime machine is the dyn-compatible rendering.
+  dyn-compatibility (each state is its own concrete type, so no single `dyn`
+  type spans the stages); the runtime machine is the dyn-compatible rendering.
 
 ## Related
 

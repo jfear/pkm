@@ -7,9 +7,10 @@ updated: 2026-12-30
 # Declare supertrait bounds so implementations inherit required capabilities
 
 > TL;DR: when a trait's own code needs another trait's methods, write it in the
-> supertrait list — `trait CloneAndDebug: Clone + Debug` — and then a default
-> method can use `clone` and `{:?}` directly, and `T: CloneAndDebug` alone is
-> enough at every use site.
+> supertrait list — trait bounds every implementor must also meet, e.g.
+> `trait CloneAndDebug: Clone + Debug` — and then a default method can use
+> `clone` and `{:?}` directly, and `T: CloneAndDebug` alone is enough at every
+> use site.
 
 ## Use when / avoid when
 
@@ -125,12 +126,12 @@ method, so every consumer that wants the promised capabilities enumerates
 `Clone + Debug` again beside it, and those hand-written lists drift from what
 the trait's name claims. The impl is unchecked in the other direction too:
 nothing stops a type from implementing `CloneAndDebug` while not being `Clone`,
-and the E0277 then surfaces at a call site far from the lie. The supertrait
-version states the precondition once: default methods compile against it,
-generic code inherits it, and an un-`Clone` type is refused at its
-`impl CloneAndDebug for ...` line. The book's example is exactly this trait —
-`trait CloneAndDebug: Clone + Debug` with a default `clone_and_dbg` that clones,
-logs (with `dbg!` there), and returns.
+and the E0277 (trait bound not satisfied) then surfaces at a call site far from
+the lie. The supertrait version states the precondition once: default methods
+compile against it, generic code inherits it, and an un-`Clone` type is refused
+at its `impl CloneAndDebug for ...` line. The book's example is exactly this
+trait — `trait CloneAndDebug: Clone + Debug` with a default `clone_and_dbg` that
+clones, logs (with `dbg!` there), and returns.
 
 ## Related
 

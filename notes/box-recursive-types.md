@@ -74,8 +74,9 @@ The shape follows the book's `NextNode`/`ListNode` pair: when two types form the
 cycle together, the `Box` only has to sit on one edge of it — `ListNode` holds
 `NextNode<T>` inline because the recursion through `NextNode` is already broken
 by `Next(Box<ListNode<T>>)`. The book also boxes the payload (`data: Box<T>`)
-beside the load-bearing link, but a `T: Sized` field already has a known size;
-the recursive edge is the one that must be boxed.
+beside the load-bearing link, but `T` is `Sized` by default (its size is known
+at compile time), so a field of `T` is already finite; the recursive edge is the
+one that must be boxed.
 
 ## Non-idiomatic
 

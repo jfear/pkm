@@ -15,10 +15,10 @@ updated: 2026-12-30
 
 Use the trait-hook rendering when:
 
-- You are porting a GoF factory-method sketch: the pattern is "an interface for
-  creating objects in a supertrait, but allows subtraits to alter the type of
-  objects that will be created" — in Rust, "subtraits" become impls that
-  override one method.
+- You are porting a GoF factory-method sketch: design-patterns-rust renders the
+  pattern as "an interface for creating objects in a supertrait, but allows
+  subtraits to alter the type of objects that will be created" — in Rust,
+  "subtraits" become impls that override one method.
 - There is a shared flow around the product: `Dialog::render` in
   design-patterns-rust is a default method that only calls `create_button`, so
   concrete dialogs supply the button and inherit the flow — "most of the app

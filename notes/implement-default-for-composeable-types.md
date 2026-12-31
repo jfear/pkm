@@ -8,21 +8,23 @@ updated: 2026-12-30
 
 > TL;DR: `Default` is composition plumbing, not a nicety — derive it (or hand
 > write it) whenever an honest empty value exists, and the rest of the language
-> starts handing your type empty values: struct-update syntax,
-> `unwrap_or_default`, defaulting containers.
+> starts handing your type empty values: struct-update syntax
+> (`..Default::default()` literal form), `unwrap_or_default`, defaulting
+> containers.
 
 ## Use when / avoid when
 
 Use `Default` when:
 
 - You define a data record whose fields are all `Default` themselves: one
-  `#[derive(Default)]` is the whole constructor, and the patterns example builds
-  the same value twice — mutated after `MyConfiguration::default()`, and
-  partial-initialised with `..Default::default()` — asserting equality.
+  `#[derive(Default)]` is the whole constructor, and the patterns book's
+  `MyConfiguration` example builds the same value twice — mutated after
+  `MyConfiguration::default()`, and partial-initialised with
+  `..Default::default()` — asserting equality.
 - You want the type usable where an empty value is *asked for generically*: the
-  idiom file names `Option::unwrap_or_default()` as such a consumer, and
-  containers (`Cow`, `Box`, `Arc`) supply `Default` for contained `Default`
-  types automatically.
+  patterns book's `default` idiom names `Option::unwrap_or_default()` as such a
+  consumer, and containers (`Cow`, `Box`, `Arc`) supply `Default` for contained
+  `Default` types automatically.
 - You are weighing whether the derive is worth it: "the more types implement
   `Default`, the more useful it becomes" — the payoff compounds across crates,
   since containers and combinators pick your impl up.
@@ -110,8 +112,8 @@ fn main() {
 ```
 
 Worse: every site that wants "an empty one" restates the entire field list —
-three places in this small file, and the fourth (a `Box::default()`, an
-`unwrap_or_default()`, a helper generic in `T: Default`) is simply closed: the
+twice in this small file — and the generic routes (a `Box::default()`, an
+`unwrap_or_default()`, a helper generic in `T: Default`) are simply closed: the
 trait does not exist for this type, and Rust "cannot abstract over 'everything
 that has a `new()` method'" — the stated reason `Default` was conceived. The
 hand-typed empty values are knowledge duplicated without a contract: the moment

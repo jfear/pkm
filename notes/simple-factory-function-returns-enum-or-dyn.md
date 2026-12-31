@@ -8,7 +8,8 @@ updated: 2026-12-30
 
 > TL;DR: if a value — not a type parameter — decides which product to build, one
 > `fn` with a conditional returning the enum or `Box<dyn Trait>` is the whole
-> pattern; a creational trait re-wraps the same `if` in ceremony.
+> pattern; a creational trait (a trait whose method constructs the product)
+> re-wraps the same `if` in ceremony.
 
 ## Use when / avoid when
 
@@ -29,8 +30,9 @@ Avoid it when:
 
 - The call site already knows the concrete product: construct directly or via
   the type's own associated constructor
-  ([[provide-new-associated-constructors]]); erasing to `Box<dyn Trait>` buys a
-  vtable for nobody ([[prefer-static-dispatch-trait-objects-when-open]]).
+  ([[provide-new-associated-constructors]]); erasing the concrete type to
+  `Box<dyn Trait>` buys a vtable (the runtime dispatch table) for nobody
+  ([[prefer-static-dispatch-trait-objects-when-open]]).
 - You own every variant and the set is closed: return the enum and keep static
   dispatch — the enum-vs-`dyn` decision is owned by
   [[use-dyn-for-heterogeneous-collections]].
@@ -147,17 +149,18 @@ fn main() {
 ```
 
 Worse: three items — trait, factory struct, impl — where one function was the
-pattern. The generic parameter `F` monomorphises `render_dialog` per factory,
-yet nothing about the product moved to compile time: `random_number` is still
-data, so the `if` still runs inside `create`, and the call already goes through
-a vtable on the way to the button anyway. design-patterns-rust sells the Simple
-factory exactly on this point — "there is no inheritance and complex creational
-traits, thus it's the Simple factory" — the trait shape is what you graduate to
-only when *the factory itself* must vary polymorphically (a registry of
-factories, plugins); until then it is the inheritance reflex the Rust rendering
-refuses. And if the duplicated-conditional failure mode is what you see in your
-code — the same `if` re-typed in several consumers — the fix is to extract the
-plain function, one `create_button`, not to wrap it.
+pattern. The generic parameter `F` monomorphises `render_dialog` per factory — a
+separate compiled copy per concrete factory type — yet nothing about the product
+moved to compile time: `random_number` is still data, so the `if` still runs
+inside `create`, and the call already goes through a vtable on the way to the
+button anyway. design-patterns-rust sells the Simple factory exactly on this
+point — "there is no inheritance and complex creational traits, thus it's the
+Simple factory" — the trait shape is what you graduate to only when *the factory
+itself* must vary polymorphically (a registry of factories, plugins); until then
+it is the inheritance reflex the Rust idiom refuses. And if the
+duplicated-conditional failure mode is what you see in your code — the same `if`
+re-typed in several consumers — the fix is to extract the plain function, one
+`create_button`, not to wrap it.
 
 ## Related
 

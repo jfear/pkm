@@ -8,7 +8,8 @@ updated: 2026-12-29
 
 > TL;DR: `Cell` is not only for `Copy` types — `replace` swaps a non-`Copy`
 > field out through a shared reference and `take` leaves its `Default` behind,
-> giving swap-shaped `&self` mutation with no `RefCell` flags and no panic.
+> giving swap-shaped `&self` mutation with no `RefCell` borrow flag and no
+> panic.
 
 ## Use when / avoid when
 
@@ -17,8 +18,9 @@ Use `Cell::replace`/`take` when:
 - An `&self` method must consume or drain a non-`Copy` field wholesale — flush a
   `Vec` buffer, take an iterator out of a `Cell<Option<I>>` to print it — and
   the operation never needs a reference into the field that outlives the call.
-- You want the lightest interior mutability: `Cell` has no borrow state, so the
-  `BorrowMutError` panic that `RefCell` can raise is not even representable.
+- You want the lightest interior mutability (mutation through a shared
+  reference): `Cell` has no borrow state, so the `BorrowMutError` panic that
+  `RefCell` can raise is not even representable.
 - A single-threaded counter/flag has outgrown `Cell::get` (which requires
   `T: Copy`) and the next thought is `RefCell` — try the swap trick first.
 
@@ -26,8 +28,9 @@ Avoid it when:
 
 - Callers need views into the field or in-place edits across several statements:
   that is `RefCell`'s job, or a redesign to `&mut self`.
-- The state is shared across threads: `Cell` is not `Sync`; put a `Mutex` behind
-  a newtype at the boundary instead.
+- The state is shared across threads: `Cell` is not `Sync` (it cannot be shared
+  between threads); put a `Mutex` behind a newtype at the boundary
+  ([[wrap-shared-mutability-at-boundary]]) instead.
 - The mutation is a logical change to the value the caller passed you — then the
   receiver should say so (`&mut self`), not hide behind a `Cell`.
 
@@ -73,7 +76,7 @@ fn main() {
 }
 ```
 
-The book's motivation is exactly this gap: `Cell::<T>::get` requires `T: Copy`,
+elements-of-rust names exactly this gap: `Cell::<T>::get` requires `T: Copy`,
 but `fn replace(&self, val: T) -> T` and `fn take(&self) -> T where T: Default`
 "implement an analogue of `std::mem::swap` (swap trick) or `std::mem::replace`
 (Jones's trick) which doesn't need a `&mut` reference". Its showcase is

@@ -7,8 +7,8 @@ updated: 2026-12-30
 # Model trait outputs as associated types; use a generic trait parameter only for multiple inputs
 
 > TL;DR: if each implementor has exactly one output, declare `type Output;` and
-> let the impl choose it — `trait T<I>` over an output buys no flexibility, only
-> bounds that must name it.
+> let the impl choose it — parameterizing the trait over the output
+> (`trait Query<Output>`) buys no flexibility, only bounds that must name it.
 
 ## Use when / avoid when
 
@@ -31,8 +31,8 @@ Use a generic trait parameter when:
 - Users or blanket impls should supply the input: `impl<T> Query<T> for Sled`
   forwards a family of implementations, which an output can never do.
 - The trait needs both — many accepted inputs, one resulting output per input:
-  `trait Query<I> { type O; }`, subject to the coherence rule that the outputs
-  must be uniquely determined by the inputs.
+  `trait Query<I> { type O; }`, subject to the coherence rule — impls of a trait
+  must not overlap — so outputs must be uniquely determined by the inputs.
 
 Avoid parameterizing over the output when:
 

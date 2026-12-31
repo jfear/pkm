@@ -87,7 +87,7 @@ fn main() {
 In a library crate the placement differs only in address: `Error` is defined in
 `lib.rs` itself, immediately below the `mod` and `use` declarations, with the
 `Result` alias immediately below it — the one exception the module-layout rules
-allow at the crate root.
+allow at the crate root (see [[mod-rs-declarations-only]]).
 
 ## Non-idiomatic
 
@@ -164,6 +164,8 @@ into an ordinary `?` into `Error`.
 
 - [[domain-error-enum-per-crate]] — what the standard location houses: the one
   domain enum
+- [[mod-rs-declarations-only]] — the module-layout rule whose one `lib.rs`
+  exception lets `Error` sit at the root
 - [[convert-foreign-errors-early]] — boundary conversion needs an importable
   root `Error` to convert into
 - [[error-source-field]] — the root enum's variants wrap causes in `source`

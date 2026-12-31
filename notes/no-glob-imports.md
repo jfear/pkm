@@ -6,10 +6,10 @@ updated: 2026-12-30
 
 # Import items explicitly — never `use path::*`
 
-> TL;DR: no glob imports of crates, preludes, or enum variants; a glob hides
-> which names the file actually needs, so a dependency update breaks the build
-> with errors pointing nowhere and name-clashes — rename a long enum name
-> locally (`use SomeEnum as Se`) instead of globbing its variants.
+> TL;DR: no glob imports (`use path::*`) of crates, preludes, or enum variants;
+> a glob hides which names the file actually needs, so a dependency update
+> breaks the build with errors pointing nowhere or name clashes — rename a long
+> enum name locally (`use SomeEnum as Se`) instead of globbing its variants.
 
 ## Use when / avoid when
 
@@ -132,8 +132,8 @@ quieter damage: `Idle =>` in the `match` arm reads like a local constant, hiding
 both the type and the fact that an enum is being handled, and a second glob from
 another crate can shadow the bare name invisibly. Neither tool saves you —
 rustfmt has no opinion on globbing and no clippy lint rejects it by default —
-and rust-analyzer's flat "avoid local `use MyEnum::*` imports" is consistency,
-enforced by review, standing behind the same rule.
+and rust-analyzer's flat "avoid local `use MyEnum::*` imports" backs the same
+rule for consistency, enforced by review.
 
 ## Related
 

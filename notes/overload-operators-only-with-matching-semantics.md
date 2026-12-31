@@ -17,11 +17,13 @@ Use when:
 - The operation genuinely resembles the operator on its canonical types: `&` on
   permission or bit-flag sets is bit intersection — the same algebra integers
   have, so every reader's expectations transfer for free.
-- The expected properties actually hold: C-OVERLOAD names associativity for
-  `Mul`; `&` additionally owes commutativity and idempotence. Test them, do not
-  assume them.
-- You build a bit-flag newtype: `BitAnd`/`BitOr` are exactly at home there —
-  this operator is the one your reader will never mispredict.
+- The expected properties actually hold: api-guidelines' C-OVERLOAD names
+  associativity for `Mul`; `&` additionally owes commutativity
+  (`a & b == b & a`) and idempotence (`a & a == a`). Test them, do not assume
+  them.
+- You build a bit-flag newtype (a one-field wrapper over an integer bitmask):
+  `BitAnd`/`BitOr` are exactly at home there — `&` is the one your reader will
+  never mispredict.
 
 Avoid when:
 

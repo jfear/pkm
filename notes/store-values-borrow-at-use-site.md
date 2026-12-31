@@ -98,9 +98,9 @@ fn main() {
 ```
 
 Worse: `name` is a `&String` resting on a temporary whose owner is anonymous —
-the compiler's temporary-storage magic makes this legal, and that is the
-problem: transfer of ownership stops being explicit, and the single `&` many
-lines from the consumers is the only trace that no value was held. The
+the compiler's temporary-storage magic (temporary lifetime extension) makes this
+legal, and that is the problem: transfer of ownership stops being explicit, and
+the single `&` at the declaration is the only trace that no value was held. The
 consequence shows up the moment something needs to own — here `Record` pays a
 `.clone()` the owned binding avoided. Store the value explicitly, take a
 reference where needed; by the source's rule of thumb, `&` at the start of a

@@ -33,8 +33,9 @@ mechanical:
 
 None of this is forced on Rust: `Option<T>` and `Result<T, E>` are ordinary
 enums, and ordinary enums get methods — std ships a whole algebra whose rule is
-one sentence: combinators that *transform* keep the effect shell, combinators
-that *sequence* let the next step choose the shell.[^1]
+one sentence: combinators that *transform* keep the effect shell (the
+`Option`/`Result` wrapper), combinators that *sequence* let the next step choose
+the shell.[^1]
 
 ## The Rust rendering
 
@@ -104,7 +105,7 @@ fn main() {
 }
 ```
 
-The second identity: `Option` is a *container of zero or one*, implementing
+A second identity: `Option` is a *container of zero or one*, implementing
 `IntoIterator` — so optional elements join collections without a branch:
 `extend(opt)` appends zero-or-one, `chain` tacks an `Option` onto an iterator,
 and `filter_map` is `map` specialized to functions that return `Option`.[^3] The

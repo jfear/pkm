@@ -6,10 +6,10 @@ updated: 2026-12-30
 
 # Map Rust error enums to C integer codes, with a description accessor at the boundary
 
-> TL;DR: at an FFI boundary, errors are return codes: project the Rust error
-> enum to a `c_int` with `impl From`, stash the rich payload behind an accessor
-> the foreign caller can query, and never let a `Result` — or a panic — be the
-> interface.
+> TL;DR: at an FFI (foreign-function interface) boundary, errors are return
+> codes: project the Rust error enum to a `c_int` with `impl From`, stash the
+> rich payload behind an accessor the foreign caller can query, and never let a
+> `Result` — or a panic — be the interface.
 
 ## Use when / avoid when
 
@@ -17,16 +17,17 @@ Use when:
 
 - An exported function's Rust side returns `Result` with a domain error enum:
   the flat projection crosses as integers (`impl From<DbError> for c_int`, or a
-  fieldless enum with explicit discriminants), so the caller can branch per
-  variant — retry on I/O, give up on corruption.
+  fieldless enum with explicit discriminants — each variant pinned to its
+  numeric code), so the caller can branch per variant — retry on I/O, give up on
+  corruption.
 - The enum is structured (variants carry payloads): the code alone erases the
-  detail, so pair every non-zero return with a description accessor — the
+  detail, so pair every non-zero return with a description accessor — the source
   chapter mallocs a copy for the caller to own; a thread-local borrowed string
   (SDL-`GetError` style, valid until the next failure on that thread) spares the
   caller a `free` contract.
 - The error is a plain-fields struct: the chapter's third tier makes it
-  *transparent* — a `#[repr(C)]` mirror plus `From` — so C reads the fields
-  directly instead of through an accessor.
+  *transparent* — a `#[repr(C)]` (C-layout) mirror plus `From` — so C reads the
+  fields directly instead of through an accessor.
 
 Avoid when:
 

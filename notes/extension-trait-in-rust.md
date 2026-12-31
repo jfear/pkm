@@ -8,11 +8,13 @@ updated: 2026-12-30
 
 # Extension traits in Rust — the legal way to give types you don't own new methods: your trait, their type, imported on demand; name it `FooExt`, and remember an inherent method added upstream will silently outrank yours
 
-> TL;DR: coherence forbids inherent impls on foreign types, so Rust's extension
-> mechanism is a trait of yours implemented for their type — chainable method
-> syntax, opt-in by `use`, blanket-able over a bound; the naming convention is
-> `FooExt`, the semver trick is shipping convenience in a separate trait, and
-> the hazard is shadowing: inherent methods always win method lookup.
+> TL;DR: coherence (an `impl` is legal only when the trait or the type is local)
+> forbids inherent impls — traitless `impl` blocks — on foreign types, so Rust's
+> extension mechanism is a trait of yours implemented for their type — chainable
+> method syntax, opt-in by `use`, one impl covering every type that meets a
+> bound; the naming convention is `FooExt`, the semver trick is shipping
+> convenience in a separate trait, and the hazard is shadowing: inherent methods
+> always win method lookup.
 
 ## The problem in unidiomatic Rust
 
@@ -128,21 +130,23 @@ traits or prefer generically useful traits to extension traits whenever
 feasible"; a true extension trait has "a clear type or trait that they are
 extending" and "should be called `FooExt`".[^2] Hence `AsyncReadExt`,
 `StreamExt`, `Itertools` — and, to keep the extension honest, libraries seal it
-or make the extended trait a supertrait, so callers can use but not implement it
-([[sealed-trait-in-rust]], [[declare-supertrait-bounds]]).[^5] The convenience
-methods land in `pub use`-able preludes ([[expose-prelude-module]]).
+or make the extended trait a supertrait (`trait FooExt: Iterator`), so callers
+can use but not implement it ([[sealed-trait-in-rust]],
+[[declare-supertrait-bounds]]).[^5] The convenience methods land in
+`pub use`-able preludes ([[expose-prelude-module]]).
 
-The same mechanism, aimed inward, is a semver tool. An unsealed public trait is
-a frozen contract — "adding a non-defaulted trait item" is a major-version
-change, and even a defaulted addition is flagged "possibly-breaking" (it can
-collide with a downstream inherent method). So crates split the contract from
-the convenience: a minimal trait users implement, plus an `Ext` trait the crate
-implements for every `T: TheTrait`, which can grow methods in minor versions
-because nobody downstream implements it.[^3] A sealed trait is the alternative
-growth story — "we are free to add methods to `TheTrait` in a non-breaking
-release" — and the two patterns answer the same future-proofing question from
-opposite directions: close the implementation set, or move the growing methods
-into a trait whose implementation set you already control.[^3]
+The same mechanism, aimed inward, is a semver tool. An unsealed public trait —
+one any downstream crate may implement — is a frozen contract: "adding a
+non-defaulted trait item" is a major-version change, and even a defaulted
+addition is flagged "possibly-breaking" (it can collide with a downstream
+inherent method). So crates split the contract from the convenience: a minimal
+trait users implement, plus an `Ext` trait the crate implements for every
+`T: TheTrait`, which can grow methods in minor versions because nobody
+downstream implements it.[^3] A sealed trait is the alternative growth story —
+"we are free to add methods to `TheTrait` in a non-breaking release" — and the
+two patterns answer the same future-proofing question from opposite directions:
+close the implementation set, or move the growing methods into a trait whose
+implementation set you already control.[^3]
 
 ### The hazard: inherent methods always win
 

@@ -18,13 +18,14 @@ Where a resource must be finalised after use — unlock, return to pool, delete
 the temp directory — a manual `acquire()`/`release()` pair fails on every
 non-happy path: an early `return`, `?`, or panic skips the release, and nothing
 stops a released handle being used or released twice, because the handle is just
-a value.[^1] C++ RAII and Java try-with-resources fix the skip by tying
-finalisation to scope exit, but the API still *says* "you must close this, and
-please don't touch it afterwards" — discipline, not type. The Rust-native
-extension the community book names is the guard object: resource initialisation
-in the constructor and finalisation in `Drop`, *plus* the type system making the
-guard the only route to the resource, so accessing it without holding the guard
-is a compile error, not a rule in a manual.[^1]
+a value.[^1] C++ RAII (resource acquisition is initialisation) and Java
+try-with-resources fix the skip by tying finalisation to scope exit, but the API
+still *says* "you must close this, and please don't touch it afterwards" —
+discipline, not type. The Rust-native extension the community book names is the
+guard object: resource initialisation in the constructor and finalisation in
+`Drop`, *plus* the type system making the guard the only route to the resource,
+so accessing it without holding the guard is a compile error, not a rule in a
+manual.[^1]
 
 ## The Rust rendering
 
@@ -248,13 +249,13 @@ faster").[^4]
   `close()` checkpoint and `Drop` as the log-and-swallow fallback —
   [[destructors-never-fail-or-block]].
 - Scope exit is the release time — a guard kept in a long-lived binding holds
-  the resource that long; shrink the scope or release early with `drop(guard)`
-  (the sanctioned use of explicit `drop`, [[avoid-explicit-drop]]).
+  the resource that long; shrink its scope with a `{ }` block instead of a
+  mid-body `drop(guard)` call ([[avoid-explicit-drop]]).
 - A struct that stores its own guard is self-referential
   ([[no-self-referential-structs]]); pooled leases go the `Arc`/index route
   instead.[^3]
-- Forgetting to release returns as a *leak*, not UB: `mem::forget` and leaked
-  guards skip `Drop` by design.
+- Forgetting to release returns as a *leak*, not undefined behaviour:
+  `mem::forget` and leaked guards skip `Drop` by design.
 
 ## Related
 

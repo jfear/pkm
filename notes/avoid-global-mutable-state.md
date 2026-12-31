@@ -192,17 +192,17 @@ fn main() {
 }
 ```
 
-Worse, and the book's own comment names the four costs: "Hard to test" — two
-tests cannot have clean state, as the second `evaluate` above depends on the
+Worse, and the Packt book's own comment names the four costs: "Hard to test" —
+two tests cannot have clean state, as the second `evaluate` above depends on the
 first run's `set_variable`; "Thread safety concerns" — every function is now a
 critical section, and lock order between `VARIABLES` and `HISTORY` is a
 convention nobody enforces; "Difficult to reason about program behavior" —
 signatures lie, `evaluate("x * 2")` takes no state but reads and writes plenty;
 "Tight coupling between components" — any module can reach any field, so the
-invariant lives nowhere. The GoF framing is what smuggles this in: the Singleton
-book defines the pattern as "a global mutable object" and immediately notes it
-"can be perceived as unsafe" — Rust's answer to that perception is to refuse the
-global, not to lock it.
+invariant lives nowhere. The GoF (Gang of Four design-patterns book) framing is
+what smuggles this in: the Singleton book defines the pattern as "a global
+mutable object" and immediately notes it "can be perceived as unsafe" — Rust's
+answer to that perception is to refuse the global, not to lock it.
 
 ## Related
 

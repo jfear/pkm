@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 > TL;DR: an owned collection should `Deref` to its borrowed view
 > (`Vec<T>`→`[T]`, `String`→`str`), so every method of the view is available on
-> the owner and `&Owner` coerces where `&view` is expected.
+> the owner and `&Owner` deref-coerces where `&view` is expected.
 
 ## Use when / avoid when
 
@@ -91,6 +91,9 @@ fn main() {
 `[u32]`. That is the book's point — a `Vec<T>` is the owning collection and
 `&[T]` the borrowed one, implementing `Deref` for `Vec` puts the relationship in
 auto-dereference searches, and most `Vec` methods are really slice methods.
+`Vec` also implements `DerefMut` so mutating slice methods reach the owner;
+leave it out when the wrapper should stay read-only
+([[freeze-ownership-with-deref-only-newtype]]).
 
 ## Non-idiomatic
 

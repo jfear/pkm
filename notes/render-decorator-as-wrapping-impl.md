@@ -14,10 +14,11 @@ updated: 2026-12-30
 
 Use when:
 
-- One operation needs optional, stackable side behavior around it — DPBP ch6
-  wraps its `Expression` trait four times over: logging, timing, caching, and
-  range validation, each `impl Expression for *Expression` forwarding
-  `to_string`/`precedence` to the wrapped `inner: Box<dyn Expression>`.
+- One operation needs optional, stackable side behavior around it — Design
+  Patterns and Best Practices in Rust (DPBP) ch6 wraps its `Expression` trait
+  four times over: logging, timing, caching, and range validation, each
+  `impl Expression for *Expression` forwarding `to_string`/`precedence` to the
+  wrapped `inner: Box<dyn Expression>`.
 - You want the behavior chosen by the caller at construction, not by the base
   type: design-patterns-rust's model is std — "a buffered reader decorates a
   vector reader adding buffered behavior", `BufReader::new(Cursor::new(..))`,
@@ -34,9 +35,10 @@ Avoid when:
 - The behavior applies to every user of the type unconditionally — put it in the
   type itself; a permanent decorator for invariant behavior is one hop of
   indirection buying nothing.
-- The stack would be deep and hot: each layer is a vtable call plus (for
-  `Box<dyn _>`) an allocation; a generic wrapper is cheaper where the stack is
-  compile-time-fixed ([[prefer-static-dispatch-trait-objects-when-open]]).
+- The stack would be deep and hot: each layer is a vtable call (a lookup in the
+  runtime dispatch table) plus (for `Box<dyn _>`) an allocation; a generic
+  wrapper is cheaper where the stack is compile-time-fixed
+  ([[prefer-static-dispatch-trait-objects-when-open]]).
 
 ## Idiomatic
 
@@ -87,10 +89,10 @@ DPBP makes explicit in its `Expression` tree
 DPBP ch6 keeps its stacks dynamic (`inner: Box<dyn Expression>`,
 `Box<dyn Logger>`) so a calculator can bolt logging onto *some* expressions at
 runtime; the generic `R: Read` version above is the same shape with the layer
-fixed at compile time. Note the forwarding tax both books pay and the note
-should own: `LoggingExpression` re-implements `to_string` and `precedence` as
-`self.inner.…` — every trait method a decorator forgets to forward is a
-behavioral hole, which is exactly why std's decorators all wrap one tiny trait.
+fixed at compile time. Both sources pay a forwarding tax worth naming:
+`LoggingExpression` re-implements `to_string` and `precedence` as `self.inner.…`
+— every trait method a decorator forgets to forward is a behavioral hole, which
+is exactly why std's decorators all wrap one tiny trait.
 
 ## Non-idiomatic
 

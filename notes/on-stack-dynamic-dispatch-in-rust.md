@@ -23,7 +23,10 @@ copy of the pipeline for *each* alternative — fine on a hot path, "bloat… in
 places where performance is not of the essence", costing compile time and
 cache.[^1] So: dynamic dispatch — "Rust monomorphises code by default… Rust
 allows us to use dynamic dispatch, but we have to explicitly ask for it."[^1]
-The question the pattern answers is *how to ask without paying heap*:
+Dynamic dispatch goes through a *vtable* — one table of the trait's method
+pointers per concrete type — and `dyn Trait` is an *unsized* type, the concrete
+implementor erased: the reference carries a data pointer plus that table. The
+question the pattern answers is *how to ask without paying heap*:
 `Box<dyn Read>` allocates a `Stdin` or `File` that never outlives the function,
 buying a lifetime the scope does not use.
 
@@ -62,22 +65,23 @@ fn main() -> io::Result<()> {
 ```
 
 "We need to describe the type to get dynamic dispatch"[^1] — without the
-ascription the arms must unify to one concrete type and the idiom dissolves. The
-advantages are exactly the `Box`'s costs declined: "we do not need to allocate
-anything on the heap. Neither do we need to initialize something we won't use
-later, nor do we need to monomorphize the whole code that follows to work with
-both `File` or `Stdin`."[^1]
+ascription (the type spelled out on the binding) the arms must unify to one
+concrete type and the idiom dissolves. The advantages are exactly the `Box`'s
+costs declined: "we do not need to allocate anything on the heap. Neither do we
+need to initialize something we won't use later, nor do we need to monomorphize
+the whole code that follows to work with both `File` or `Stdin`."[^1]
 
-The idiom's own history is its ⚔ marker. As written, the community book's page
-dates from the era where the *point* was "deferred conditional initialization":
-before Rust 1.79.0 the temporary borrowed in a branch died at the `if`
-expression, so the pattern needed two bindings — a `let mut source;` declared
-outside, assigned in one arm, borrowed into the `dyn` binding — which the book
-concedes "made up more moving parts than the `Box`-based version".[^1] Since
-1.79.0, "the compiler will automatically extend the lifetimes of temporary
-values within `&` or `&mut` as long as possible within the scope of the
-function"[^1] — the single-line form above is the whole idiom, and the book
-files its disadvantage under *gone*: "this disadvantage is now gone. Yay!"[^1]
+The idiom's own history is part of what makes it contested. As written, the
+community book's page dates from the era where the *point* was "deferred
+conditional initialization": before Rust 1.79.0 the temporary borrowed in a
+branch died at the `if` expression, so the pattern needed two bindings — a
+`let mut source;` declared outside, assigned in one arm, borrowed into the `dyn`
+binding — which the book concedes "made up more moving parts than the
+`Box`-based version".[^1] Since 1.79.0, "the compiler will automatically extend
+the lifetimes of temporary values within `&` or `&mut` as long as possible
+within the scope of the function"[^1] — the single-line form above is the whole
+idiom, and the book files its disadvantage under *gone*: "this disadvantage is
+now gone. Yay!"[^1]
 
 *(contested)* **Position one — the community book: the ascription is the idiom,
 because asking for erasure is a deliberate size decision.** Rust monomorphizes
@@ -115,19 +119,20 @@ fn main() -> io::Result<()> {
 }
 ```
 
-The atomic counterpart note states this position's fairness plainly: the generic
-alternative "is not wrong either, just a different trade" — no vtable, but the
-consumer is monomorphized once per concrete alternative, "which is exactly the
-code bloat this idiom exists to avoid *where performance is not the
-essence*."[^2] So the seam is scope, not syntax: erase when the consumer is big,
-called from many branch points, or must hold heterogeneous values — stay generic
-when it is small, hot, or a single helper. The book itself wrote its page as a
-lifetime workaround; once 1.79 dissolved the workaround, what remains
-contestable is only the codegen argument.[^1] [^2]
+The matching write-time rule [[bind-dyn-trait-in-binding-for-stack-dispatch]]
+states this position's fairness plainly: the generic alternative "is not wrong
+either, just a different trade" — no vtable, but the consumer is monomorphized
+once per concrete alternative, "which is exactly the code bloat this idiom
+exists to avoid *where performance is not the essence*."[^2] So the seam is
+scope, not syntax: erase when the consumer is big, called from many branch
+points, or must hold heterogeneous values — stay generic when it is small, hot,
+or a single helper. The book itself wrote its page as a lifetime workaround;
+once 1.79 dissolved the workaround, what remains contestable is only the codegen
+argument.[^1] [^2]
 
 The erased value that must *move* — returned, stored, kept past the branch —
 outgrows a borrow of branch-locals, and the `Box<dyn Trait>` form is then
-honest, not a failure of the idiom; the atomic states the boundary ("Avoid when:
+honest, not a failure of the idiom; that rule states the boundary ("Avoid when:
 the erased value must move").[^2] A function that tries to return the stack form
 fails at the signature:
 
@@ -209,13 +214,12 @@ conventions).
     <https://github.com/rust-unofficial/patterns/blob/main/src/idioms/on-stack-dyn-dispatch.md>
     (MPL-2.0, attributed paraphrase).
 
-[^2]: The vault's own atomic note
-    [[bind-dyn-trait-in-binding-for-stack-dispatch]] — the generic-consumer
-    alternative "is not wrong either, just a different trade", monomorphizing
-    per alternative being "exactly the code bloat this idiom exists to avoid
-    where performance is not the essence"; the ascription required in both
-    `&mut dyn` and `Box<dyn>` forms; the "avoid when the erased value must move"
-    boundary.
+[^2]: The write-time rule [[bind-dyn-trait-in-binding-for-stack-dispatch]] — the
+    generic-consumer alternative "is not wrong either, just a different trade",
+    monomorphizing per alternative being "exactly the code bloat this idiom
+    exists to avoid where performance is not the essence"; the ascription
+    required in both `&mut dyn` and `Box<dyn>` forms; the "avoid when the erased
+    value must move" boundary.
 
 [^3]: blessed.rs — *Crates for experienced Rust developers*; searched 2026-12-30
     for dynamic-dispatch helper crates, none present:

@@ -6,9 +6,10 @@ updated: 2026-12-30
 
 # Seal public traits when implementations must not come from downstream
 
-> TL;DR: Require a supertrait living in a private module
-> (`pub trait TheTrait: private::Sealed`) so only your crate can implement the
-> trait — then adding methods to it stays a non-breaking change.
+> TL;DR: Require a supertrait (another trait your trait is bounded by) living in
+> a private module (`pub trait TheTrait: private::Sealed`) so only your crate
+> can implement the trait — then adding methods to it stays a non-breaking
+> change.
 
 ## Use when / avoid when
 
@@ -21,9 +22,9 @@ Seal the trait when:
 - You want semver headroom: a new *required* method on an unsealed public trait
   breaks every downstream impl; sealed, the impls are all in your crate and a
   trait change lands in one commit.
-- Generic machinery is parameterized on the trait — the book's
-  `TypedMessage<S: MessageSchema>` — and the set of valid `S` is yours to
-  control.
+- Generic machinery is parameterized on the trait — the Design Patterns and Best
+  Practices in Rust book's `TypedMessage<S: MessageSchema>` — and the set of
+  valid `S` is yours to control.
 - You publish the trait, but are willing to document in rustdoc that it is
   sealed and not implementable outside the crate — the guideline warns of
   "frustrated users trying to implement the trait" otherwise.
@@ -130,9 +131,9 @@ only added capability; the usual outcome is either a shipped default that lies
 or a feature you dare not add. The sealed version is the same v0.2 diff with the
 user's file deleted from the blast radius: all implementations live in your
 crate, so the method addition is a non-breaking-change release, and
-`#[doc(hidden)]` methods are free to change signature too. The cost is the point
-— you traded away user extension, so make that trade deliberately and document
-it.
+`#[doc(hidden)]` methods (public but omitted from rustdoc, hence not part of the
+documented API) are free to change signature too. The cost is the point — you
+traded away user extension, so make that trade deliberately and document it.
 
 ## Related
 

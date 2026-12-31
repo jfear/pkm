@@ -16,8 +16,8 @@ updated: 2026-12-29
 Use when:
 
 - A data structure must expose traversal without exposing internals — a
-  calculation history, a tree walk, a socket stream — the GoF Iterator pattern,
-  which in Rust spells out as the std trait.
+  calculation history, a tree walk, a socket stream — the Gang of Four (GoF)
+  Iterator pattern, which in Rust spells out as the std trait.
 - The traversal needs state the stock adapters can't express: chunking,
   striding, merging sources, walking backwards through something that only grows
   forwards. Keep that state in your iterator struct, implement `next`.

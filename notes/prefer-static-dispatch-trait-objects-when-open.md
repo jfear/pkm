@@ -7,8 +7,9 @@ updated: 2026-12-30
 # Prefer static dispatch; take `Box<dyn Trait>` only when the set is open
 
 > TL;DR: when call sites already know the concrete types, a generic call
-> compiles to a direct call — no heap, no vtable; erase to `dyn` only for sets
-> that must stay heterogeneous or extensible at runtime.
+> compiles to a direct call — no heap, no vtable (the runtime function-pointer
+> table a `dyn` call goes through); erase the concrete type to `dyn` only for
+> sets that must stay heterogeneous or extensible at runtime.
 
 ## Use when / avoid when
 
@@ -37,9 +38,9 @@ Avoid erasing when:
 - Both (or all) types are visible at the call site and no extensibility is
   required — a boxed parameter pays a heap allocation and a vtable lookup to
   advertise openness nobody uses.
-- The body is hot and inlinable: dynamic dispatch blocks specialization — though
-  note rust-analyzer's counter-weight below, a large generic body at a crate
-  boundary is also not free.
+- The body is hot and inlinable: dynamic dispatch blocks specialization (a copy
+  optimized for the concrete type) — though note rust-analyzer's counter-weight
+  below, a large generic body at a crate boundary is also not free.
 
 ## Idiomatic
 
@@ -140,8 +141,10 @@ per instantiation, per crate, and "all code has to be compiled"
 disadvantage list agrees: "The increase in code size must be weighed against the
 performance benefits of static dispatch." For a hot leaf with known types,
 specialize; for a large body many crates call, keep the generic surface to a
-shim over a `dyn` core; for an open set, erase. The three rules of this register
-entry partition the same decision.
+shim over a `dyn` core; for an open set, erase. This rule and its two siblings
+([[generics-minimize-parameter-assumptions]],
+[[avoid-monomorphization-at-crate-boundaries]]) partition one
+generics-vs-dyn-and-concrete decision.
 
 ## Related
 

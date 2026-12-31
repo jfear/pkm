@@ -38,8 +38,8 @@ Avoid when:
 
 - The error crosses a crate boundary a consumer links against: erasing is "a
   very strong opinion" imposed on them.
-- Any caller might need `downcast_ref` or `match` today — then the concrete type
-  is the API, not the box.
+- Any caller might need `downcast_ref` (recover the concrete error type at
+  runtime) or `match` today — then the concrete type is the API, not the box.
 
 ## Idiomatic
 
@@ -150,10 +150,10 @@ errors", which is why their rule is concrete types in anything with dependents.
 
 The counter-position deserves its due, and both camps actually agree on the
 boundary. rust-analyzer mandates `anyhow::Result` — full type erasure — as
-style, but inside an application whose crate consumers are itself; rust-best-
-practices concedes the ergonomic edge and limits its ban to "library crates",
-allowing erasure in prototypes. When erasure is forced anyway (trait-object
-returns), the API guidelines arbitrate the shape: "Typically
+style, but inside an application whose only crate consumer is itself;
+rust-best-practices concedes the ergonomic edge and limits its ban to "library
+crates", allowing erasure in prototypes. When erasure is forced anyway
+(trait-object returns), the API guidelines arbitrate the shape: "Typically
 `Error + Send + Sync + 'static` will be the most useful for callers", with
 `'static` kept precisely so `Error::downcast_ref` remains available as the
 last-resort inspection the text-matching block above forfeits by hiding its

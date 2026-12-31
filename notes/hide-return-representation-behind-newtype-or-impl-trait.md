@@ -7,9 +7,9 @@ updated: 2026-12-30
 # Hide the return representation behind a newtype or `impl Trait`
 
 > TL;DR: never let a public `fn` hand back the concrete compound type it
-> assembles — wrap it in a newtype (future-proof: nameable, promises can grow)
-> or return `impl Trait` (concise: right for internal APIs and single-trait
-> promises).
+> assembles — wrap it in a newtype (a one-field wrapper struct: future-proof —
+> nameable, promises can grow) or return `impl Trait` (concise: right for
+> internal APIs and single-trait promises).
 
 ## Use when / avoid when
 
@@ -29,7 +29,7 @@ Return `impl Trait` when:
   public APIs, but probably not in all cases".
 - No caller needs to name the result: an `impl Trait` return is anonymous —
   holding it in a field or promising extra traits (`Debug`, `Clone`, or
-  combinations of the iterator extension traits) is what the guideline calls
+  combinations of the iterator extension traits) is what api-guidelines calls
   "problematic".
 
 Return a newtype when:
@@ -96,16 +96,16 @@ fn main() {
 }
 ```
 
-Worse: the client can name the construction. With `Enumerate<Skip<I>>` public, a
+Worse: the client can name the return type. With `Enumerate<Skip<I>>` public, a
 caller may store that type, and the day `skip(3)` becomes skip-until-predicate
 or grows a `filter`, the compound type no longer exists — a breaking change to a
-function whose behavior and item type never changed. C-NEWTYPE-HIDE's wrapper
-"allows us to promise less to the client. The client does not know *how* the
-result iterator is constructed or represented, which means the representation
-can change in the future without breaking client code." The same chapter's
-C-STRUCT-PRIVATE makes the identical argument about public fields — a public
-field "pins down a representation choice"; a public compound return pins it from
-the signature.
+function whose behavior and item type never changed. api-guidelines'
+C-NEWTYPE-HIDE wrapper "allows us to promise less to the client. The client does
+not know *how* the result iterator is constructed or represented, which means
+the representation can change in the future without breaking client code." The
+same chapter's C-STRUCT-PRIVATE makes the identical argument about public fields
+— a public field "pins down a representation choice"; a public compound return
+pins it from the signature.
 
 The other camp, in the same file: `impl Trait` hides the representation in one
 line —
@@ -125,8 +125,8 @@ compound type is wrong; they dispute how much the wrapper is worth.
 
 ## Related
 
-- [[keep-struct-fields-private-unless-data-only]] — the same chapter, same logic
-  on the field side: a public representation pins the representation
+- [[keep-struct-fields-private-unless-data-only]] — the same future-proofing
+  chapter, same logic on the field side: a public field pins the representation
 - [[seal-traits-for-controlled-extension]] — future-proofing the other public
   surface: seal traits so the trait, not just the return type, can change
 - [[use-newtype-to-distinguish-same-shaped-values]] — newtypes' other job:

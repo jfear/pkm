@@ -6,11 +6,12 @@ updated: 2026-12-30
 
 # Memento in Rust — the snapshot is a value: `Clone` eats the object form and serde eats persistence; the class-shaped Memento survives only where the restorable past must stay opaque *(contested)*
 
-> TL;DR: GoF built Memento because state lived behind methods and copying it
-> meant violating encapsulation; in Rust a state struct *is* a value, so the
-> snapshot is one `#[derive(Clone)]` away and durable checkpoints are serde's
-> job — what genuinely survives is the narrow-interface discipline: a token the
-> caretaker can store but cannot read or edit.
+> TL;DR: the Gang of Four (GoF) built Memento because state lived behind methods
+> and copying it meant violating encapsulation; in Rust a state struct *is* a
+> value, so the snapshot is one `#[derive(Clone)]` away and durable checkpoints
+> are serde's job — what genuinely survives is the narrow-interface discipline:
+> a token the caretaker — the history keeper — can store but cannot read or
+> edit.
 
 ## The pattern (OOP origin)
 
@@ -21,11 +22,11 @@ state so it can be restored later.[^1]
 
 ### Motivation
 
-Undo and checkpoints need old states kept outside the object. But naive
-`getState()/setState()` exposes the entire representation to whoever holds the
-snapshot. Memento splits the interface in two: a *wide* one only the originator
-sees, and a *narrow* one the caretaker — the history keeper — gets, opaque
-except as a storage token.[^1]
+Undo and checkpoints need old states kept outside the object (the originator).
+But naive `getState()/setState()` exposes the entire representation to whoever
+holds the snapshot. Memento splits the interface in two: a *wide* one only the
+originator sees, and a *narrow* one the caretaker — the history keeper — gets,
+opaque except as a storage token.[^1]
 
 ### Structure
 
@@ -65,6 +66,9 @@ sharper than OOP could: privacy is per-module, so a snapshot type with private
 fields, defined alongside its originator's module, gives a token outsiders can
 store and hand back but never inspect — a compile-time guarantee rather than a
 convention.
+
+A variant curator whose snapshot type lives in its module, and a caretaker that
+can only store it:
 
 ```rust,warn
 mod editor {
@@ -135,10 +139,10 @@ fn main() {
 Why the rendering takes this shape: `Snapshot`'s fields have no `pub`, and
 privacy in Rust is lexical — the originator module reads them, the caretaker
 gets a compile error trying. GoF's wide/narrow pair, which OOP enforced with
-friend declarations and team discipline, becomes an ordinary file boundary. And
-when opacity is *not* needed, the whole ceremony is one derive. The write-time
-rule — snapshot with `Clone`/`Serialize` unless the fence is the requirement —
-is [[snapshot-state-with-serialize]].
+friend declarations (C++'s access exception) and team discipline, becomes an
+ordinary file boundary. And when opacity is *not* needed, the whole ceremony is
+one derive. The write-time rule — snapshot with `Clone`/`Serialize` unless the
+fence is the requirement — is [[snapshot-state-with-serialize]].
 
 *(contested)* **Position one — Memento survives as persistence and as a fence.**
 A snapshot that must outlive the process is not a `Clone`: it is serialized
@@ -156,8 +160,8 @@ premise — a state struct is a value, `#[derive(Clone)]` is the snapshot, and
 nothing left to *call* Memento: `Clone` for in-memory undo, serialization for
 durable checkpoints, and module privacy — a default, not a pattern — when the
 past must stay sealed. The write-time rule counts a hand-rolled memento type as
-a smell precisely because the one-line answer is so
-close.[[snapshot-state-with-serialize]]
+a smell precisely because the one-line answer is so close.
+[[snapshot-state-with-serialize]]
 
 ## When it earns its keep
 
@@ -176,9 +180,9 @@ close.[[snapshot-state-with-serialize]]
   no split interfaces.
 - Persistence: serialization frameworks own it; a "memento" that is really a
   stored JSON value is not running the pattern, it is running serde.[^2]
-- Whole-state safety: `#[non_exhaustive]` and private fields fence
-  representations by default; GoF needed a whole pattern for what Rust gives you
-  by omission.
+- Whole-state safety: `#[non_exhaustive]` (closed construction and matching for
+  other crates) and private fields fence representations by default; GoF needed
+  a whole pattern for what Rust gives you by omission.
 - Undo of *single edits*: inverse commands are cheaper than whole snapshots —
   see [[command-in-rust]].
 

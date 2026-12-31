@@ -18,8 +18,8 @@ Return values when:
   `(usize, usize)` — or, when positions are not self-evident, a small named
   struct — says in the signature exactly what flows out.
 - You find yourself pre-declaring variables just so the callee can fill them:
-  one `let (count, longest) = word_stats(text)` is shorter than a `let mut` pair
-  and leaves the results immutable.
+  one `let (count, longest) = word_stats(text)` is shorter than two `let mut`
+  bindings and leaves the results immutable.
 - The caller should not be able to forget the result: a return value cannot be
   silently left unfilled the way an out-parameter can.
 

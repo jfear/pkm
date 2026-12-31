@@ -6,12 +6,12 @@ updated: 2026-12-30
 
 # Template Method in Rust — alive as the default trait method: the skeleton is a default method calling required steps; but Rust has no super-call, so composition-first designs often win *(contested)*
 
-> TL;DR: GoF's template — fixed algorithm skeleton in a base class, varying
-> steps deferred to subclasses — ports almost word-for-word as a default trait
-> method calling required methods, which is exactly how both local sources
-> render it; the two cracks are that overriding implementors cannot call the
-> default they replace, and that Rust's finer-grained answer (pass the varying
-> step as a function) eats the pattern for most call sites.
+> TL;DR: the Gang of Four's (GoF) template — fixed algorithm skeleton in a base
+> class, varying steps deferred to subclasses — ports almost word-for-word as a
+> default trait method calling required methods, which is exactly how both Rust
+> sources render it; the two cracks are that overriding implementors cannot call
+> the default they replace, and that Rust's finer-grained answer (pass the
+> varying step as a function) eats the pattern for most call sites.
 
 ## The pattern (OOP origin)
 
@@ -53,9 +53,10 @@ plus optional hooks.[^1]
 
 Invariant algorithm structure with per-subclass variation, and "inversion of
 control": the parent calls the child. Costs: subclass-level granularity only,
-the fragile base class problem when defaults change, and — invisible in the
-original — overriding replaces: a subclass that wants to *extend* a default step
-needs a super-call, one of OOP's most tangled features.[^1]
+the fragile base class problem (changing a base default breaks subclasses that
+relied on the old one), and — invisible in GoF's own account — overriding
+replaces: a subclass that wants to *extend* a default step needs a super-call
+(calling the base class's version), one of OOP's most tangled features.[^1]
 
 ## The Rust rendering
 
@@ -154,9 +155,11 @@ fn main() {
 
 Why the rendering takes this shape: the template is inheritance-shaped, and
 default trait methods are Rust's controlled inheritance — the skeleton lives in
-the trait, dispatch to the steps goes through the vtable or monomorphization,
-and the client's generic bound is the "program to the AbstractClass" advice,
-unchanged. The honest caveat, which the write-time rule
+the trait, dispatch to the steps goes through the vtable (the runtime dispatch
+table) or monomorphization (one compiled copy per concrete type), and the
+client's bound, generic or `&dyn Report`, is the "program to the AbstractClass"
+advice — depend on the trait, not the concrete type — unchanged. The honest
+caveat, which the write-time rule
 [[render-template-method-as-default-trait-method]] carries: Rust has no `super`.
 Williams's own file shows the workaround — a separately named
 `base_validate_tokens` that overriding implementations call explicitly[^3] — and
@@ -182,8 +185,8 @@ use cases (add validation on top of the default): without `super`, the
 composition equivalent — run the default function, then yours — is strictly
 clearer.[^3] And template-method's classic disease, fragile base classes,
 transfers wholesale to traits with defaults; the write-time rule exists
-precisely to keep the skeleton
-narrow.[[render-template-method-as-default-trait-method]] On this reading the
+precisely to keep the skeleton narrow.
+[[render-template-method-as-default-trait-method]] On this reading the
 trait-default rendering is for frameworks; application code that reaches for it
 is re-implementing inheritance by habit.
 

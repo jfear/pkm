@@ -16,13 +16,13 @@ updated: 2026-12-30
 
 Use top-down ownership when:
 
-- You are wiring GoF's dialog/controller and started from the OO sketch — "every
-  component has a link to a mediator" *and* "a mediator has a link to every
-  object". design-patterns-rust reads it in Rust terms: "mutable structures have
-  mutable references to a shared mutable object (mediator) which in turn has
-  mutable references back to those mutable structures", and a re-entrant
-  notification (component notified, mediator notifies another, that one calls
-  back) is the second mutable borrow — "Bang!".
+- You are wiring the Gang of Four (GoF) dialog/controller and started from the
+  OO sketch — "every component has a link to a mediator" *and* "a mediator has a
+  link to every object". design-patterns-rust reads it in Rust terms: "mutable
+  structures have mutable references to a shared mutable object (mediator) which
+  in turn has mutable references back to those mutable structures", and a
+  re-entrant notification (component notified, mediator notifies another, that
+  one calls back) is the second mutable borrow — "Bang!".
 - You own both the components and the event loop: the station takes ownership
   (`station.accept(train1)` moves the train in), callers address components by
   name or id afterwards, and each `arrive`/`depart` receives
@@ -31,19 +31,20 @@ Use top-down ownership when:
   it compiles precisely because ownership flows top-down, so nested `&mut` calls
   follow the ownership tree instead of fighting a graph.
 
-Pay the wrapped-handle tax (counter-position, per DPBP) when:
+Pay the wrapped-handle tax — the counter-position in Design Patterns and Best
+Practices in Rust (DPBP) — when:
 
 - Components are shared beyond one main loop and must cross threads: DPBP's
-  calculator mediator is `pub trait CalculatorMediator: Send + Sync`, every
-  component stores `Arc<Mutex<dyn CalculatorMediator>>`, and the book ships this
-  wiring as the pattern's Rust form in both its ch7 and ch8 calculators.
-  design-patterns-rust likewise ships a single-threaded `Rc<RefCell<..>>` binary
-  where "all trait methods are read-only" and the cells "take responsibility for
-  the mutable borrowing from compiler to runtime" — explicitly framed as
-  mimicking OOP, "with quite unpredictable behavior in runtime with panics here
-  and there".
-- If you pay: break the cycles with `Weak` deliberately
-  ([[break-rc-cycles-with-weak]]), and re-read
+  calculator mediator is `pub trait CalculatorMediator: Send + Sync` (values
+  safe to move/share across threads), every component stores
+  `Arc<Mutex<dyn CalculatorMediator>>`, and the book ships this wiring as the
+  pattern's Rust form in both its ch7 and ch8 calculators. design-patterns-rust
+  likewise ships a single-threaded `Rc<RefCell<..>>` binary where "all trait
+  methods are read-only" and the cells "take responsibility for the mutable
+  borrowing from compiler to runtime" — explicitly framed as mimicking OOP,
+  "with quite unpredictable behavior in runtime with panics here and there".
+- If you pay: break the cycles with `Weak` (the non-owning reference)
+  deliberately ([[break-rc-cycles-with-weak]]), and re-read
   [[wrap-shared-mutability-at-boundary]] before every `unwrap()` on a lock that
   can be re-entered from a callback — `std::sync::Mutex` is not reentrant.
 
@@ -306,10 +307,11 @@ DPBP presents this wrapped shape as the pattern itself —
 lets calculator components live on separate threads, a requirement top-down's
 single-owner tree cannot meet; design-patterns-rust's own second binary runs the
 single-threaded `Rc<RefCell<..>>` cousin, all trait methods read-only, for the
-same reason — components that address each other outside a mediator call. The
-book's verdict is the honest one ("a safe mutability being checked at
-compilation time" for ownership versus "panics here and there" for the cells):
-share only what outlives the call, and count the wrapping as the tax that it is.
+same reason — components that address each other outside a mediator call.
+design-patterns-rust's verdict is the honest one ("a safe mutability being
+checked at compilation time" for ownership versus "panics here and there" for
+the cells): share only what outlives the call, and count the wrapping as the tax
+that it is.
 
 ## Related
 
@@ -323,8 +325,8 @@ share only what outlives the call, and count the wrapping as the tax that it is.
   when the mediator never says no
 - [[chain-handlers-only-when-order-is-domain-data]] — distributed links versus a
   central hub for the same routing problem
-- [[use-dyn-for-heterogeneous-collections]] — the mediator's erased component
-  map is that collection
+- [[use-dyn-for-heterogeneous-collections]] — the mediator's
+  `trains: Vec<Box<dyn Train>>` is that collection
 - [[keep-published-types-send-sync]] — why DPBP reaches for `Arc<Mutex<dyn …>>`
   instead of `Rc<RefCell<…>>`
 

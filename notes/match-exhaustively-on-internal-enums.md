@@ -19,8 +19,9 @@ Use when:
 - Each variant needs real handler work — state machines, protocol or AST
   dispatch — so "what must the new case do?" is a question the next maintainer
   must be forced to answer.
-- A new variant should trip the compiler everywhere at once, the way a new
-  variant of a domain error enum should surface every unhandled case.
+- A new variant must trip every handler at once: every `match` that has not
+  considered it should surface at compile time, not in production — a domain
+  error enum is the canonical case.
 
 Avoid when:
 

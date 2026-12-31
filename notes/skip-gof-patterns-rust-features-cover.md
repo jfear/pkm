@@ -15,9 +15,9 @@ updated: 2026-12-30
 Use (drop the scaffold) when:
 
 - You are defining `trait SomeStrategy` plus a boxed `Context` and the type
-  names come from the pattern book, not the domain: the chapter's own example is
-  "there is no need for the strategy pattern in Rust because we can just use
-  traits".
+  names come from the Gang of Four (GoF) pattern book, not the domain: the
+  upstream patterns chapter's own example is "there is no need for the strategy
+  pattern in Rust because we can just use traits".
 - The machinery answers a future requirement no caller pays for today — YAGNI,
   quoted in the same chapter: "The best code I ever wrote was code I never
   wrote."

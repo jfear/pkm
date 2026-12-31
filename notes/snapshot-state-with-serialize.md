@@ -7,9 +7,9 @@ updated: 2026-12-30
 # Take Mementos by deriving `Clone`/`Serialize`, not by hand-rolling a memento type
 
 > TL;DR: a snapshot is just another value of the same type — `#[derive(Clone)]`
-> plus a `Vec<T>` caretaker for in-process history, `Serialize`/`Deserialize`
-> when snapshots must persist; the GoF sidecar "backup" type duplicates fields
-> by hand and drifts.
+> plus a `Vec<T>` caretaker (the snapshot holder) for in-process history,
+> serde's `Serialize`/`Deserialize` when snapshots must persist; the Gang of
+> Four (GoF) sidecar "backup" type duplicates fields by hand and drifts.
 
 ## Use when / avoid when
 
@@ -35,7 +35,7 @@ Avoid when:
   gate the serde impls behind the `serde` feature
   ([[gate-serde-impls-behind-feature]]).
 - You are about to hand-write a backup struct mirroring the real one: that is
-  this note's anti-pattern, whatever the diagram said.
+  this note's anti-pattern, whatever the GoF class diagram implies.
 
 ## Idiomatic
 
@@ -79,13 +79,13 @@ fn main() {
 The derive is the entire pattern machinery for in-process undo: adding a field
 to `Editor` adds it to every snapshot automatically, because the snapshot *is*
 an `Editor`. When history must survive a restart, swap the element type, not the
-shape: `#[derive(Serialize, Deserialize)]` on the originator turns each snapshot
-into bytes — the book's `serde.rs` is precisely this program with `Vec<String>`
-in place of `Vec<Editor>`. Its README states the ordering of the two options
-outright: "saving and restoring objects can be done via `serde` framework". A
-library exposing such a snapshot type gates the serialization impls so
-non-serializing builds do not pay ([[gate-serde-impls-behind-feature]],
-[[keep-serde-types-local]]).
+shape: `#[derive(Serialize, Deserialize)]` on the originator (the object being
+snapshotted) turns each snapshot into bytes — the book's `serde.rs` is precisely
+this program with `Vec<String>` in place of `Vec<Editor>`. Its README states the
+ordering of the two options outright: "saving and restoring objects can be done
+via `serde` framework". A library exposing such a snapshot type gates the
+serialization impls so non-serializing builds do not pay
+([[gate-serde-impls-behind-feature]], [[keep-serde-types-local]]).
 
 ## Non-idiomatic
 

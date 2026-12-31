@@ -118,12 +118,12 @@ fn main() {
 Worse: it behaves identically, but lies about intent — `?` announces "a fallible
 call, propagate whatever comes", and here the only thing on the right of `?` is
 an error built one line above. It also costs you the compiler: `return` has type
-`!`, so code after a guard is flagged as dead; `Err(err)?` evaluates to an
-unconstrained generic `T` (it settles to `()` by fallback), looks like ordinary
-control flow, and nothing downstream is checked. The mirror-image mistake is
-nesting: `if cond { work } else { return Err(...) }` stacks the happy path
-inside conditions — "reduce cognitive stack usage" is the whole point of the
-guard clause.
+`!` (the never type), so code after a guard is flagged as dead; `Err(err)?`
+evaluates to an unconstrained generic `T` (it settles to `()` by fallback),
+looks like ordinary control flow, and nothing downstream is checked. The
+mirror-image mistake is nesting: `if cond { work } else { return Err(...) }`
+stacks the happy path inside conditions — "reduce cognitive stack usage" is the
+whole point of the guard clause.
 
 ## Related
 

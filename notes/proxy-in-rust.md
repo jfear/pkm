@@ -10,8 +10,8 @@ updated: 2026-12-30
 > rendering is a type that implements the *same trait as the service*, does its
 > work (rate limit, auth, cache, lazy construction) inside the trait method, and
 > forwards only what passes; and std itself now provides the two most-used
-> special cases, the virtual proxy (`LazyLock`) and the protection proxy (lock
-> guards).
+> special cases, the virtual proxy (deferring construction, `LazyLock`) and the
+> protection proxy (controlling access, lock guards).
 
 ## The pattern (OOP origin)
 
@@ -24,11 +24,11 @@ of) passing the request along.[^1]
 ### Motivation
 
 A client should not talk to a fragile or expensive service directly: an nginx
-front for an application server enforces rate limits and caches responses, so
-the app only sees admissible traffic; a lazily-built object is not built until
-first touch; a remote object gets a local stand-in.[^1] [^2] The proxy and the
-real service are interchangeable to the client because they share the service's
-interface.
+front (a reverse-proxy server) for an application server enforces rate limits
+and caches responses, so the app only sees admissible traffic; a lazily-built
+object is not built until first touch; a remote object gets a local
+stand-in.[^1] [^2] The proxy and the real service are interchangeable to the
+client because they share the service's interface.
 
 ### Structure
 
@@ -125,10 +125,11 @@ fn main() {
 
 Why the rendering takes this shape: the interface is a trait any type may claim,
 so "stands in for the service" costs no inheritance — a generic wrapper
-(`QuotaLimited<S>`) keeps static dispatch, a `Box<dyn ArchiveApi>` layer allows
-runtime stacking like middleware. Note the family boundary: a wrapper that
-*adds* behavior to every call decorates ([[decorator-in-rust]]); one that
-*decides whether the call happens* proxies.[^1]
+(`QuotaLimited<S>`) keeps static dispatch (calls resolve to the concrete type at
+compile time), a `Box<dyn ArchiveApi>` layer allows runtime stacking like
+middleware. Note the family boundary: a wrapper that *adds* behavior to every
+call decorates ([[decorator-in-rust]]); one that *decides whether the call
+happens* proxies.[^1]
 
 ## When it earns its keep
 
@@ -139,18 +140,19 @@ runtime stacking like middleware. Note the family boundary: a wrapper that
   callers compile against the interface and the deployment shape can change
   underneath.
 - Stacking gates as middleware: `Box<dyn ArchiveApi>` layers compose the way
-  readers do in [[decorator-in-rust]].
+  std's I/O wrappers stack in [[decorator-in-rust]].
 
 ## When the language ate it
 
-Two of GoF's proxy specializations were so useful that std absorbed them as
-plain library types. The *virtual proxy* — defer construction, substitute
-transparently on first touch — is `LazyLock`: the closure runs exactly once, on
-first deref, and every later use is the built value.[^3] The *protection proxy*
-— reach the value only while some check holds — is the guard pattern of the
-standard synchronization and cell types: `Mutex` hands out a `MutexGuard` that
-is the only way to touch the data, and releases on drop.[^4] No wrapper type or
-trait is written for these; the remaining proxy work is the policy layer above.
+Two of the proxy specializations named in the Gang of Four (GoF) patterns book
+were so useful that std absorbed them as plain library types. The *virtual
+proxy* — defer construction, substitute transparently on first touch — is
+`LazyLock`: the closure runs exactly once, on first deref, and every later use
+is the built value.[^3] The *protection proxy* — reach the value only while some
+check holds — is the guard pattern of the standard synchronization and cell
+types: `Mutex` hands out a `MutexGuard` that is the only way to touch the data,
+and releases on drop.[^4] No wrapper type or trait is written for these; the
+remaining proxy work is the policy layer above.
 
 ```rust,warn
 use std::sync::atomic::{AtomicU8, Ordering};

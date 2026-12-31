@@ -7,9 +7,10 @@ updated: 2026-12-30
 # Expose a `prelude` module re-exporting what every user needs
 
 > TL;DR: collect the imports every user of your crate repeats — core types plus
-> extension traits — into a `pub mod prelude` that contains nothing but
-> `pub use` lines; one `use mylib::prelude::*;` replaces the boilerplate and
-> keeps internal module paths out of the contract.
+> extension traits (traits that add methods to other types) — into a
+> `pub mod prelude` that contains nothing but `pub use` lines; one
+> `use mylib::prelude::*;` replaces the boilerplate and keeps internal module
+> paths out of the contract.
 
 ## Use when / avoid when
 

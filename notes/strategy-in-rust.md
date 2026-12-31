@@ -8,10 +8,10 @@ updated: 2026-12-30
 
 > TL;DR: pluggable behavior is so native to Rust — pass a type parameter, store
 > a `dyn Fn`, hand a closure to `filter` — that the pattern's intent is in every
-> iterator pipeline, while its GoF scaffolding (abstract strategy base, concrete
-> strategy classes, context holding a pointer) is dead furniture. Whether that
-> makes Strategy "alive in Rust" or "eaten by the language" is the honest
-> disagreement.
+> iterator pipeline, while its Gang of Four (GoF) scaffolding (abstract strategy
+> base, concrete strategy classes, context holding a pointer) is dead furniture.
+> Whether that makes Strategy "alive in Rust" or "eaten by the language" is the
+> honest disagreement.
 
 ## The pattern (OOP origin)
 
@@ -56,17 +56,17 @@ Rust makes every rung of binding static or dynamic, and none of them is a class
 hierarchy. The Community book renders Strategy (it flags the alias *Policy*,
 which is the truer Rust name) with a `Formatter` trait and a generic
 `fn generate<T: Formatter>(...)`: the report machinery is written once,
-monomorphized per format, and the strategies are ordinary structs implementing
-the trait — dependency inversion without inheritance.[^2] Design-patterns-rust's
-two-file chapter goes straight to the lighter forms: the conceptual trait
-version, then a functional version where closures are injected as behavior with
-no interface definition at all — observing that in modern Rust the pattern is
-everywhere *implicitly*, exactly the way `iter().filter(|x| x.is_positive())`
-injects a predicate.[^3] Williams keeps the full object form where runtime
-swapping is the point: the evaluator context holds `Box<dyn EvaluationStrategy>`
-(recursive descent vs shunting yard), a `Box<dyn TokenizationStrategy>`, and a
-`Box<dyn PrecisionStrategy>`, with `set_*` methods to swap them after
-construction.[^4]
+monomorphized per format (one specialized copy per implementing type), and the
+strategies are ordinary structs implementing the trait — dependency inversion
+without inheritance.[^2] Design-patterns-rust's two-file chapter goes straight
+to the lighter forms: the conceptual trait version, then a functional version
+where closures are injected as behavior with no interface definition at all —
+observing that in modern Rust the pattern is everywhere *implicitly*, exactly
+the way `iter().filter(|x| x.is_positive())` injects a predicate.[^3] Williams
+keeps the full object form where runtime swapping is the point: the evaluator
+context holds `Box<dyn EvaluationStrategy>` (recursive descent vs shunting
+yard), a `Box<dyn TokenizationStrategy>`, and a `Box<dyn PrecisionStrategy>`,
+with `set_*` methods to swap them after construction.[^4]
 
 The everyday shape, with closures as the strategies:
 
@@ -116,12 +116,12 @@ Why the rendering takes this shape: functions are values in Rust, so GoF's
 always passable. The real design decisions are *when the choice is made*: a
 generic bound (`fn generate<T: Formatter>`, chosen at each call site, zero
 overhead, code bloat as the trade)[^2]; a stored trait object (chosen at
-runtime, swappable, one vtable)[^4]; a boxed closure (chosen per call, state
-captured freely)[^3]; or, for a small fixed family, an enum with a method —
-config-file-driven, no trait at all. The write-time rule — trait bound or stored
-`fn`/closure, never an abstract-class hierarchy — is
-[[render-strategy-as-trait-or-closure]], with the callback-parameter mechanics
-in [[accept-callbacks-as-generic-fn-traits]].
+runtime, swappable, one vtable — the runtime dispatch table)[^4]; a boxed
+closure (chosen per call, state captured freely)[^3]; or, for a small fixed
+family, an enum with a method — config-file-driven, no trait at all. The
+write-time rule — trait bound or stored `fn`/closure, never an abstract-class
+hierarchy — is [[render-strategy-as-trait-or-closure]], with the
+callback-parameter mechanics in [[accept-callbacks-as-generic-fn-traits]].
 
 *(contested)* **Position one — Strategy is alive; Rust renamed it, it did not
 eat it.** The Community book treats it as a first-class, named technique for
@@ -140,8 +140,9 @@ features of their tooling, not of the problem. On this reading the honest
 verdict is the meta-one: check what Rust already covers, and here it covers the
 scaffold completely — the living half is ordinary polymorphism, and the
 write-time rule reads as "pass a bound or a closure", i.e. "don't write the
-pattern".[[render-strategy-as-trait-or-closure]]
-[[skip-gof-patterns-rust-features-cover]]
+pattern" — [[render-strategy-as-trait-or-closure]] is the rule this reading
+yields, and [[skip-gof-patterns-rust-features-cover]] is the meta-verdict it
+rests on.
 
 ## When it earns its keep
 
@@ -160,8 +161,8 @@ pattern".[[render-strategy-as-trait-or-closure]]
 - The abstract base class and its concrete army: a one-line algorithm becomes a
   closure literal, not a `struct PermissivePolicy` with three files.[^3]
 - Static call sites: a generic bound gives the same interchangeability with no
-  dynamic dispatch — the CB report example is Strategy with the vtable edited
-  out.[^2]
+  dynamic dispatch — the Community book's report example is Strategy with the
+  vtable edited out.[^2]
 - A small, closed family chosen from config: an enum with a `match` —
   serializable and exhaustiveness-checked; no objects enter at all.
 - Construction-time wiring of collaborators: that is dependency injection, and

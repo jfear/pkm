@@ -6,8 +6,9 @@ updated: 2026-12-29
 
 # Validate newtypes at construction so invariants hold thereafter
 
-> TL;DR: a newtype's constructor returns `Result` and checks every invariant
-> once; every value of the type that exists afterwards is already valid.
+> TL;DR: a newtype (a single-field wrapper) checks every invariant once in its
+> constructor, which returns `Result`; every value of the type that exists
+> afterwards is already valid.
 
 ## Use when / avoid when
 
@@ -19,10 +20,10 @@ Use when:
 - An invariant is hard to express in the type itself: non-empty topic names,
   ports outside the reserved range, length limits — the constructor rejects what
   the field type cannot.
-- A std wrapper already encodes the invariant — `NonZeroUsize`, `NonZeroU64`,
-  `Ascii`-style wrappers — use it instead of re-checking; the API guideline's
-  order of preference is static enforcement first, dynamic validation at the
-  boundary second.
+- An existing wrapper already encodes the invariant — std's `NonZeroUsize` /
+  `NonZeroU64`, or an `Ascii`-style newtype — use it instead of re-checking; the
+  API guideline's order of preference is static enforcement first, dynamic
+  validation at the boundary second.
 
 Avoid when:
 
@@ -80,7 +81,7 @@ fn main() {
 
 The constructor is the only way in — the tuple field stays private — so the
 checks run exactly once per value and every downstream function can treat
-`&TopicName` as a *proved* non-empty bounded token. This is the DPBP `samsa`
+`&TopicName` as a *proved* non-empty bounded token. This is the book's `samsa`
 `TopicId::new` shape (empty / length / charset checks returning `Result<Self>`
 plus an infallible `as_str` reader), and the API guideline's C-VALIDATE advice
 to push costs to the boundary instead of checking everywhere. Where a type can

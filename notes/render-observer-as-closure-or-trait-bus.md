@@ -7,31 +7,33 @@ updated: 2026-12-30
 # Render Observer as a closure registry or a `Weak` observer bus
 
 > TL;DR: subscribers are function values in an event-keyed map, or
-> `Arc<dyn Observer>` handles that the bus stores as `Weak`; either way a
-> subscriber must be removable — by id, by pointer equality, or simply by
-> dropping it — or the bus leaks its observers.
+> `Arc<dyn Observer>` handles that the bus stores as non-owning `Weak`
+> references; either way a subscriber must be removable — by id, by pointer
+> equality, or simply by dropping it — or the bus leaks its observers.
 
 ## Use when / avoid when
 
 Use when:
 
 - One state change must fan out to several consumers the subject does not know:
-  DPBP ch8's calculator notifies a display, a logger, a history, and a
-  dependent-variable observer from a single `notify`.
+  Design Patterns and Best Practices in Rust (DPBP) ch8's calculator notifies a
+  display, a logger, a history, and a dependent-variable observer from a single
+  `notify`.
 - Subscribers are bare functions or small lambdas: design-patterns-rust
   registers "a function as a callable object", subscribers are "either a lambda
   function or an explicit function" keyed per event, and explicit functions
   "could be also unsubscribed (although, there could be limitations for some
   function types)".
 - The bus may outlive its subscribers or must cross threads: give the trait
-  `Observer: Send + Sync` (DPBP's bus does) and hold the registry entries as
-  `Weak` (idiomatic-rust-book) so a dropped subscriber stops being notified with
-  no detach call.
+  `Observer: Send + Sync` (values safe to move/share across threads; DPBP's bus
+  does) and hold the registry entries as `Weak` (idiomatic-rust-book) so a
+  dropped subscriber stops being notified with no detach call.
 
 Avoid when:
 
 - There is exactly one, fixed consumer — call the method; a bus adds a registry,
-  erasure, and a lifetime question that nobody spends.
+  erasure (hiding observers behind `dyn Observer`), and a lifetime question that
+  nobody needs to answer.
 - The notified component must act on the app, not just watch: reactions belong
   in queued commands ([[render-command-objects-for-deferred-undo]]) or a
   coordinating mediator ([[mediator-owns-components-top-down]]).
@@ -265,8 +267,9 @@ Worse: the notify works, then nothing can free anything — the assert shows the
 subject surviving its own `drop` because the observer's back-pointer and the
 subject's list form an `Rc` cycle ([[break-rc-cycles-with-weak]]). The
 book-idiomatic bus never stores a strong reference at all: idiomatic-rust-book's
-`Subject` holds `Vec<Weak<dyn Observer<Subject = Self>>>`, `attach` pushes
-`Arc::downgrade(&observer)`, `detach` retains on `!ptr_eq`, and `update`
+`Subject` holds `Vec<Weak<dyn Observer<Subject = Self>>>` (the book's trait
+carries a `Subject` associated type, omitted in the snippet above), `attach`
+pushes `Arc::downgrade(&observer)`, `detach` retains on `!ptr_eq`, and `update`
 `flat_map`s `upgrade()` so dead entries are skipped — dropping the `Arc` *is*
 deregistration. The transliteration also moves borrow checking to runtime
 (`notify` above must clone the observer list just to avoid a double `borrow_mut`

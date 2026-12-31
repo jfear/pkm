@@ -7,8 +7,9 @@ updated: 2026-12-30
 # Render Adapter as an impl of your local target trait over the foreign type
 
 > TL;DR: the client demands one local trait; write a thin wrapper that owns the
-> adaptee and implements that trait, converting per method — never fork the
-> client over the adaptee's shape, and never edit a foreign crate.
+> adaptee (the foreign type being wrapped) and implements that trait, converting
+> per method — never fork the client over the adaptee's shape, and never edit a
+> foreign crate.
 
 ## Use when / avoid when
 
@@ -19,9 +20,10 @@ Use when:
   can't accept the `SpecificTarget` whose method is named `specific_request`, so
   `TargetAdapter` implements `Target` over it.
 - Swapping a dependency (math library, logger, wire format) must not rename
-  every call site: DPBP ch6/ch8 wrap the "external library" behind a local
-  `ScientificOperations` trait, so degree/radian conversion lives in the
-  adapter's `sin`/`cos`/`tan` and nowhere else.
+  every call site: Design Patterns and Best Practices in Rust (DPBP) ch6/ch8
+  wrap the "external library" behind a local `ScientificOperations` trait, so
+  degree/radian conversion lives in the adapter's `sin`/`cos`/`tan` and nowhere
+  else.
 - The adaptation is structural, not behavioral: you are translating names,
   units, argument shapes, or error conventions, not adding cross-cutting work.
 
@@ -94,7 +96,8 @@ fn main() {
 The target trait lives beside the client (in DPBP's case `ScientificOperations`
 is declared in the calculator's own `adapter.rs`), so the wrapper's only job is
 `impl Target for TargetAdapter` — translate per method and delegate. Because the
-trait is local, no orphan-rule gymnastics are needed
+trait is local, no orphan-rule gymnastics are needed — you can implement a trait
+only when the trait or the type is defined in your crate
 ([[implement-from-and-tryfrom-not-into]] applies the same "own one side" rule to
 conversions). Taking `&dyn Target` in the client is the
 heterogeneous-collections move ([[use-dyn-for-heterogeneous-collections]]);
@@ -131,7 +134,7 @@ fn main() {
 }
 ```
 
-Worse: it runs — and it can never have only one fix. The reversal (DPBP's
+Worse: it runs — and no fix can ever stay in one place. The reversal (DPBP's
 degree-to-radian conversion, a `Result` convention translation) is pasted into
 every consumer, so an adaptee change is an N-site edit, and no client can be
 handed a value that implements the interface rather than *the* vendor type —

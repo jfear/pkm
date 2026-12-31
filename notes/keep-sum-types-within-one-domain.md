@@ -90,10 +90,11 @@ Each `apply` is total: its `match` needs no wildcard because every variant of
 its own enum is a case the operation actually implements, and there are no
 foreign variants to defend against. `Add` over strings is not a runtime error to
 handle — it is a value that cannot be written. Adding a date family later means
-a third enum; none of the existing matches changes. Exhaustiveness checking only
-pays once an enum means one thing, which is what the source's own per-domain
-`ArithmeticOperator`/`TextOperator`/`DateOperator` split attempts — before those
-enums' fields fall back to the shared union.
+a third enum; none of the existing matches changes. Exhaustiveness checking (the
+compiler confirming every variant is matched) only pays once an enum means one
+thing — which the source's own per-domain
+`ArithmeticOperator`/`TextOperator`/`DateOperator` split attempts, then
+undercuts by giving those enums fields of the shared `Operand`.
 
 ## Non-idiomatic
 

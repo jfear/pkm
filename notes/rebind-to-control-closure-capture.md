@@ -7,8 +7,8 @@ updated: 2026-12-29
 # Rebind in a nested scope to choose how a closure captures each variable
 
 > TL;DR: a closure is an expression — wrap its definition in a block that
-> rebinds each variable (leave, clone, or borrow) exactly as the closure needs,
-> then `move`.
+> rebinds each variable (leave alone, clone, or borrow) exactly as the closure
+> needs, then `move`.
 
 ## Use when / avoid when
 
@@ -52,8 +52,8 @@ fn main() {
 }
 ```
 
-Inside the block, each variable is re-prepared under its own name-free policy
-and the `move` closure takes exactly what the rebindings hold: `num1` moves,
+Inside the block, each variable is re-prepared under its own capture policy and
+the `move` closure takes exactly what the rebindings hold: `num1` moves,
 `num2`'s clone moves, `num3`'s borrow moves in as a reference. The captures are
 grouped with the closure definition, keep the surrounding names, and anything
 unused drops at the block's end. Elements of Rust sells the same shape for
@@ -93,6 +93,8 @@ suffixed names proliferate as closures multiply.
   what `move` can take, and when it must
 - [[shadow-mut-as-immutable-after-setup]] — rebinding in service of mutability
   policy instead of capture policy
+- [[return-closures-as-impl-fn]] — when the closure is returned from a factory:
+  the rebinding block still chooses each capture, but `move` is required
 
 ## Sources
 

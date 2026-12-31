@@ -31,8 +31,9 @@ Avoid when:
   iterate instead of materialising a collection at all ("avoid allocations"
   comes before "push allocations to the call site").
 - You would launder the choice through `impl Into<String>` for convenience: it
-  hides the same allocation this rule exposes, and pays monomorphization cost —
-  the trade-off of [[generics-minimize-parameter-assumptions]] vs
+  hides the same allocation this rule exposes, and pays monomorphization cost (a
+  compiled copy of the function per concrete type) — the trade-off of
+  [[generics-minimize-parameter-assumptions]] vs
   [[avoid-monomorphization-at-crate-boundaries]].
 
 ## Idiomatic
@@ -108,16 +109,16 @@ fn main() {
 
 Worse, in both directions: `register(&str)` converts inside the callee, so the
 caller who already owned a `String` pays for a second allocation — exactly what
-the API guideline's caller-control rule forbids: "If a function requires
-ownership of an argument, it should take ownership of the argument rather than
-borrowing and cloning the argument", and, mirrored, a borrowing function should
-take `&Bar` rather than `Bar` it implicitly drops. The `prefix: String` read
-inverts the same rule and taxes every call site — `String::from("fer")` for a
-function that only peeks. rust-analyzer's "Push Allocations to the Call Site"
-gives the rationale for the by-value side: it "reveals the costs. It is also
-more efficient when the caller already owns the allocation." With the choice
-pushed out, the allocation appears in the caller's code where the caller can
-see, reuse, or hoist it; converted inside, it is invisible and often duplicate.
+api-guidelines' C-CALLER-CONTROL rule forbids: "If a function requires ownership
+of an argument, it should take ownership of the argument rather than borrowing
+and cloning the argument", and, mirrored, a borrowing function should take
+`&Bar` rather than `Bar` it implicitly drops. The `prefix: String` read inverts
+the same rule and taxes every call site — `String::from("fer")` for a function
+that only peeks. rust-analyzer's "Push Allocations to the Call Site" gives the
+rationale for the by-value side: it "reveals the costs. It is also more
+efficient when the caller already owns the allocation." With the choice pushed
+out, the allocation appears in the caller's code where the caller can see,
+reuse, or hoist it; converted inside, it is invisible and often duplicate.
 
 ## Related
 

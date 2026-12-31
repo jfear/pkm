@@ -126,7 +126,8 @@ same memory: mutating a buffer through C while Rust still treats it as a
 `CString` is why the idiomatic side hands `Vec<u8>` to writers
 ([[no-raw-pointer-caching]] is the same keep-the-owner discipline inside safe
 Rust; the chapter's own note that a zeroed `vec![0u8; n]` compiles to a
-`zmalloc`-fast init removes the usual excuse for skimping on the buffer).
+`zmalloc` call — as fast as the OS returning zeroed memory — removes the usual
+excuse for skimping on the buffer).
 
 ## Related
 

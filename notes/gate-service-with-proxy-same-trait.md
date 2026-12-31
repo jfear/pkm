@@ -23,8 +23,8 @@ Use when:
   because the proxy `impl Server` exactly like the service does, swapping one
   for the other is a construction-site change, not a refactor of callers.
 - The gate needs its own state (counters, caches, credentials) beside the
-  delegate: `NginxServer` carries `max_allowed_requests` and a
-  `rate_limiter: HashMap<String, u32>` next to `application: Application`.
+  delegate: design-patterns-rust's `NginxServer` carries `max_allowed_requests`
+  and a `rate_limiter: HashMap<String, u32>` next to `application: Application`.
 
 Avoid when:
 
@@ -42,9 +42,9 @@ Avoid when:
 ```rust,run
 use std::collections::HashMap;
 
-// One interface for both sides of the gate. The checkout splits this into
-// server.rs plus server/nginx.rs and server/application.rs modules; the block
-// inlines the same shape in one file — the idiom is the shape, not the
+// One interface for both sides of the gate. design-patterns-rust splits this
+// into server.rs plus server/nginx.rs and server/application.rs modules; the
+// block inlines the same shape in one file — the idiom is the shape, not the
 // filesystem.
 trait Server {
     fn handle_request(&mut self, url: &str) -> u16;
@@ -108,8 +108,10 @@ The proof is that `client` appears once: `Vec<Box<dyn Server>>`, a stored
 `&mut dyn Server`, a generic `impl Server` parameter — none of them can tell
 `Application` from `NginxProxy`, which is what "substitute for a real service
 object" means operationally. The `403` turn on the third identical call mirrors
-the book's own execution result. When the client is generic (`impl Server`) the
-gate costs no vtable at all, since both types monomorphize
+design-patterns-rust's own execution result. When the client is generic
+(`impl Server`) the gate costs no vtable (the runtime method-dispatch table) at
+all, since both types monomorphize — each generic use compiles a copy
+specialized to `Application` or `NginxProxy`
 ([[prefer-static-dispatch-trait-objects-when-open]]); the `dyn` version above is
 the form that lets the choice stay a runtime one.
 
@@ -181,17 +183,17 @@ fn main() {
 Worse: the gate works but is not a `Server`, so it cannot be handed to anything
 already written against the trait — the client body is copied, and the copy
 drifts the moment the original grows. A `Vec<Box<dyn Server>>` cannot hold it,
-tests cannot exercise the gated path by construction alone, and turning the gate
-on at a call site means editing that call site instead of choosing a different
-value. Keeping the trait is precisely the difference between the two blocks: one
-method implemented twice (gate then delegate, versus delegate) costs one `impl`;
-dropping it costs every consumer.
+tests cannot exercise the gated path by swapping in a value, and turning the
+gate on at a call site means editing that call site instead of choosing a
+different value. Keeping the trait is precisely the difference between the two
+blocks: one method implemented twice (gate then delegate, versus delegate) costs
+one `impl`; dropping it costs every consumer.
 
 ## Related
 
-- [[render-decorator-as-wrapping-impl]] — same same-trait wrapping mechanic,
-  opposite intent: decorators add behavior around the result, proxies decide
-  whether the call happens
+- [[render-decorator-as-wrapping-impl]] — same-trait wrapping mechanic, opposite
+  intent: decorators add behavior around the result, proxies decide whether the
+  call happens
 - [[render-adapter-over-local-target-trait]] — the wrapper that changes the
   interface instead of preserving it
 - [[keep-public-traits-object-safe]] — the shared `Server` trait must stay

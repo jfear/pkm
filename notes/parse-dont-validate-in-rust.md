@@ -7,9 +7,10 @@ updated: 2026-12-30
 # Parse, don't validate in Rust — checks that return nothing are dead weight; the living shape is the parser that returns the knowledge it gained
 
 > TL;DR: a validator checks input and returns `()`; a parser checks input and
-> returns the *checked* type — Rust's whole boundary stack (`FromStr`,
-> `TryFrom`, serde, smart constructors) is parsers, so downstream code takes
-> values that cannot be invalid and never asks "was this validated upstream?".
+> returns the *checked* type — Rust's whole boundary stack, `FromStr`,
+> `TryFrom`, serde, and smart constructors (validating constructors returning
+> `Result`), is parsers, so downstream code takes values that cannot be invalid
+> and never asks "was this validated upstream?".
 
 ## The problem in unidiomatic Rust
 
@@ -48,6 +49,8 @@ at the boundary, before anything acts on the data.[^2]
   | returns    | `Result<(), E>`            | `Result<Valid, E>`                    |
   | knowledge  | discarded on success       | carried in the returned type          |
   | downstream | re-checks, impossible arms | plain calls; values cannot be invalid |
+
+A parser for a genomic region spec, checked once in `FromStr`:
 
 ```rust,warn
 use std::str::FromStr;
@@ -124,8 +127,8 @@ than raw `String`s to be checked later.[^7]
 ## When it earns its keep
 
 - Raw input first becomes a domain value: config, wire messages, CLI args, user
-  strings — the boundary is where errors are cheapest and most
-  explainable.[[validate-newtypes-at-construction]]
+  strings — the boundary is where errors are cheapest and most explainable.
+  [[validate-newtypes-at-construction]]
 - Anywhere a "should never happen; already checked" comment is about to be
   written: that comment is the parser's missing return type.[^1]
 - Anything security-relevant about the input: reject the whole input before
@@ -149,8 +152,8 @@ design practice. Concretely:
   type system.[^1]
 - Validation with context the constructor cannot have (a registry, a live
   connection): *not* eaten — that invariant is not a type invariant yet, so it
-  belongs to the operation that owns the
-  context.[[validate-newtypes-at-construction]]
+  belongs to the operation that owns the context.
+  [[validate-newtypes-at-construction]]
 - Types that admit every value (`MessageId(u64)`): an infallible `new` is the
   honest parser; wrapping `Ok` in `Result` there is noise.[^5]
 

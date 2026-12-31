@@ -9,7 +9,7 @@ updated: 2026-12-30
 > TL;DR: the durable state of [[rust-idioms]], frozen at close 2026-12-30. One
 > row per distinct concept, every kept row `committed` (161), every rejected row
 > recorded with its cut reason (73). To extend the corpus, claim a new row and
-> follow [[rust-idioms-recipe]] as Waves A–6 did.
+> follow [[rust-idioms-recipe]] as the Wave A scan and waves 1–5 did.
 
 ## How to use this
 
@@ -31,6 +31,11 @@ updated: 2026-12-30
   | Sources | `code:<path>` refs into `~/Sources`, `;` separated                   |
   | Flags   | `contested`, `single-source`, `anti-pattern`                         |
   | Status  | `indexed` / `drafted` / `verified` / `committed` / `cut`             |
+
+Term keys used below: **GoF** = Gang-of-Four, the classic OOP design-pattern
+catalogue; **DPBP** = `Design-Patterns-and-Best-Practices-in-Rust` (with
+`design-patterns-rust`, "the two pattern books"); **FFI** = foreign function
+interface (C-compatible entry points).
 
 ## Status histogram
 

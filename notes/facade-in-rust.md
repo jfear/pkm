@@ -6,10 +6,10 @@ updated: 2026-12-30
 
 # Facade in Rust — mostly eaten by the language: modules and crates are the facade; a facade object stays only when the orchestration has state
 
-> TL;DR: GoF needed an object because classes were the only unit of
-> encapsulation; Rust has visibility, modules, and crates, so the simplified
-> front over a subsystem is just a module exposing one entry point — the facade
-> *type* survives exactly where orchestration carries state.
+> TL;DR: the Gang of Four (GoF) needed an object because classes were the only
+> unit of encapsulation; Rust has visibility, modules, and crates, so the
+> simplified front over a subsystem is just a module exposing one entry point —
+> the facade *type* survives exactly where orchestration carries state.
 
 ## The pattern (OOP origin)
 
@@ -46,9 +46,9 @@ not on the parts.[^1] [^2]
 
 Clients decouple from subsystem complexity, and the subsystem can be reorganized
 without touching callers. The costs: the facade is a choke point that can sprawl
-into a god object, and it *limits* — clients needing the full power of the
-subsystem reach around it. GoF also note the layered alternative (each subsystem
-getting its own facade).[^1]
+into a god object (one class that does everything), and it *limits* — clients
+needing the full power of the subsystem reach around it. GoF also note the
+layered alternative (each subsystem getting its own facade).[^1]
 
 ## The Rust rendering
 
@@ -125,7 +125,7 @@ one path — is [[expose-prelude-module]].
   holding parser, variables, and history behind one `evaluate`.[^3]
 - The subsystem is a third-party tangle (an SDK of cooperating types): wrap it
   in your own type whose few methods do the sequencing, so the SDK stays
-  swappable — the wallet pattern generalized.[^2]
+  swappable — the wallet facade generalized.[^2]
 - You want a deliberately *limited* interface for safety or pedagogy: a facade
   module exposing three curated functions beats users discovering forty.
 
@@ -198,8 +198,8 @@ fn main() {
     `ch6/correct-calculator/src/facade.rs`: `CalculatorFacade` owning parser,
     variables, scientific ops, history, and config behind one `evaluate`; the
     chapter's "modules and crates as facades" section (chapter number from the
-    edition's TOC, confirmed in [[rust-design-patterns-ledger]]). Repo (MIT),
-    ideas adapted with attribution:
+    edition's table of contents, recorded in [[rust-design-patterns-ledger]]).
+    Repo (MIT), ideas adapted with attribution:
     <https://github.com/PacktPublishing/Design-Patterns-and-Best-Practices-in-Rust>.
 
 [^4]: RefactoringGuru/design-patterns-rust — `structural/flyweight`: the

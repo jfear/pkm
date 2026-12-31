@@ -97,14 +97,14 @@ fn main() {
 }
 ```
 
-The shape mirrors `samsa`'s `error.rs`: a single `SamsaError` enum whose
-variants cover configuration, topics, routing, connections and the rest, a
-`Result<T>` alias over it, and `lib.rs` re-exporting `{SamsaError, Result}` so
-every module's public function — `Broker::publish`, `Producer::send`,
-`Consumer::poll` — speaks the same error language. Samsa gets there with
-`#[derive(thiserror::Error)]` and `#[error("...")]` attributes; those derives
-only generate the `Display` and `Error` impls written out by hand above, so the
-std-only block is the same contract without the dependency.
+The shape mirrors the book's `samsa` example crate: a single `SamsaError` enum
+in `error.rs` whose variants cover configuration, topics, routing, connections
+and the rest, a `Result<T>` alias over it, and `lib.rs` re-exporting
+`{SamsaError, Result}` so every module's public function — `Broker::publish`,
+`Producer::send`, `Consumer::poll` — speaks the same error language. Samsa gets
+there with `#[derive(thiserror::Error)]` and `#[error("...")]` attributes; those
+derives only generate the `Display` and `Error` impls written out by hand above,
+so the std-only block is the same contract without the dependency.
 
 ## Non-idiomatic
 
@@ -173,11 +173,12 @@ API imports one enum per module and writes one `match` (or one `map_err`) per
 type; wiring `publish` and `parse_port` into one function means hand-converting
 at the seam or nesting `Results` of different `E`s. `?` no longer propagates
 across module boundaries for free, error-handling layers (anything generic over
-`dyn Error`, any `Box<dyn Error + Send + Sync>` collection) see unrelated types
+`E: Error`, any `Box<dyn Error + Send + Sync>` collection) see unrelated types
 where the crate advertised one story, and each new module is invited to mint its
-own enum again. The unification the Samsa book keeps in one `error.rs` —
-"consolidates all error types into a single … enum, providing better ergonomics
-for library users" — is exactly what the scattered layout forfeits.
+own enum again. The unification the book's `samsa` example keeps in one
+`error.rs` — "consolidates all error types into a single … enum, providing
+better ergonomics for library users" — is exactly what the scattered layout
+forfeits.
 
 ## Related
 

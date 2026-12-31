@@ -30,9 +30,9 @@ Avoid bounds on the struct when:
 Bounds on the struct belong there when:
 
 - One of the three required exceptions applies: the struct names an associated
-  type of the trait (`Cow`'s `Borrow::Owned`), the bound is `?Sized` (`Box`), or
-  a `Drop` impl needs it — Rust requires every `Drop` bound to appear on the
-  struct (`BufWriter`).
+  type of the trait (`Cow`'s `Borrow::Owned`), the bound is `?Sized` (allowing
+  unsized `T`, as `Box` does), or a `Drop` impl needs it — Rust requires every
+  `Drop` bound to appear on the struct (`BufWriter`).
 - The bound is non-derivable but semantic, like `Read`/`Write`: a grey zone that
   documents intent at the price of future extensibility — "still less
   problematic than including derivable traits as bounds".
@@ -143,8 +143,8 @@ Clone` is not satisfied`; `Debug` likewise) for a type that only ever needs
 `PartialOrd`. The user gets two bad choices: slap `#[derive(Clone, Debug)]` on
 `Coord` — traits it semantically should not advertise — or wrap the value at
 every use. And the hazard is asymmetric over time: adding `PartialOrd` to the
-derive list of the unbounded `Good` is a non-breaking change, while the same
-derive behind the bounds of `Bad` breaks every existing consumer
+derive list of the unbounded struct is a non-breaking change, while the same
+derive behind a struct-level bound breaks every existing consumer
 (`Bad<T: ... + PartialOrd>` — "breaking change" in the guideline's own
 before/after). A bound is an assumption; the struct's fields make none, so the
 definition should not either.
@@ -157,7 +157,7 @@ definition should not either.
   fewer assumptions in the signature, wider use of the type
 - [[bundle-bounds-behind-named-traits]] — when an impl genuinely needs a long
   bound list, name the capability set once
-- [[hide-return-representation-behind-newtype-or-impl-trait]] — the same
+- [[hide-return-representation-behind-newtype-or-impl-trait]] — api-guidelines'
   future-proofing chapter: promise less up front to stay editable
 
 ## Sources

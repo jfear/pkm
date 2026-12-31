@@ -126,10 +126,11 @@ nothing. The `&mut` shapes have no such step to forget: while the view is alive
 the borrow checker forbids reading the half-edited value, and the old contents
 can even be reclaimed — the idiomatic `replace_toppings` moves them out via
 `std::mem::replace`, where the copy style would clone twice to keep both
-versions. The idiomatic block is the book's own API (`Pizza::toppings_mut`
-handing out `&mut Vec<String>`, `replace_toppings` swapping through
-`&mut self`), and its ch04 companion pairs the free- function versions to make
-the choice explicit: `reverse(s: &str) -> String` for deriving a reversed copy,
+versions. The idiomatic block is the idiomatic-rust-book's own API
+(`Pizza::toppings_mut` handing out `&mut Vec<String>`, `replace_toppings`
+swapping through `&mut self`), and the ch04 pass-by-reference companion pairs
+the free-function versions to make the choice explicit:
+`reverse(s: &str) -> String` for deriving a reversed copy,
 `reverse_inplace(s: &mut String)` for flipping the caller's own `String`.
 
 ## Related

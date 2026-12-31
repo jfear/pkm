@@ -86,8 +86,8 @@ reuse it (the pointer equality above), so the cost is one clone per `Cow`, not
 per access. The book's example is exactly this decision shape: `loud_moo` does
 `Cow::from(cow.to_mut().replace("moo", "MOO"))` in the branch that changes
 something and returns the untouched `cow` otherwise, and `CowList` holds
-`Cow<'a, [String]>` so `add_cow` — after a structural `clone` of the list —
-calls `cows.to_mut().push(…)` to materialize the new vector only for lists that
+`Cow<'a, [String]>` so `add_cow` — after a `clone` of the list struct — calls
+`cows.to_mut().push(…)` to materialize the new vector only for lists that
 actually grow, leaving the original borrowed data shared.
 
 ## Non-idiomatic

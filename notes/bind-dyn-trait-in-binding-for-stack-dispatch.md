@@ -9,7 +9,8 @@ updated: 2026-12-30
 > TL;DR: when a branch must pick between concrete implementors of one trait for
 > a single local consumer, write
 > `let x: &mut dyn Trait = if … { &mut a } else { &mut b }` — the ascription
-> buys the vtable, and the values stay on the stack.
+> (spelling the type out on the binding) buys the vtable (the runtime
+> function-pointer table), and the values stay on the stack.
 
 ## Use when / avoid when
 
@@ -18,10 +19,10 @@ Use when:
 - A conditional initialization chooses between concrete types behind one trait —
   the book's shape is stdin vs file, `&mut io::stdin()` vs
   `&mut fs::File::open(arg)?` — and all following code treats them uniformly.
-- You want to stop the following code from being monomorphized for every
-  alternative: Rust monomorphizes by default, which "bloats the code in places
-  where performance is not of the essence", and dynamic dispatch must be asked
-  for explicitly — the annotation is the asking.
+- You want to stop the following code from being monomorphized (compiled afresh
+  for each concrete alternative): Rust does that by default, which "bloats the
+  code in places where performance is not of the essence", and dynamic dispatch
+  must be asked for explicitly — the annotation is the asking.
 - The chosen value never leaves the scope: since Rust 1.79.0 the borrow of each
   branch's temporary lives as long as the function does, so one binding suffices
   where the idiom once needed two `let`s with deferred initialization.
@@ -95,18 +96,19 @@ fn main() -> io::Result<()> {
 Worse: `Box::new` sends the `File` (or `Stdin`) to the heap and adds a pointer
 hop to every read, to buy a lifetime this scope never uses — the pattern's whole
 advantage is "we do not need to allocate anything on the heap", because the
-compiler knows each value's size and that each borrowed value outlives what is
-borrowed from it. The untyped alternative — no ascription at all — is not wrong
-either, just a different trade: wrap the consumer in a generic
-`fn consume<R: Read>` and there is no vtable, but the consumer is now
-monomorphized once per concrete alternative, which is exactly the code bloat
-this idiom exists to avoid where performance is not the essence. Two notes on
-honesty: the ascription is required in *both* forms ("we still need to describe
-the type to get dynamic dispatch") — the idiom is choosing `&mut dyn` over
-`Box<dyn>`, not choosing dispatch over generics; and the single-binding shape
-relies on Rust 1.79.0's temporary lifetime extension for `&`/`&mut`, before
-which the stack version needed two `let` bindings with deferred conditional
-initialization.
+compiler knows each value's size (the `Stdin`/`File` slots are sized locals; the
+`dyn Read` type itself is unsized — its size is not known at compile time) and
+that each borrowed value outlives what is borrowed from it. The generic
+alternative — no ascription at all — is not wrong either, just a different
+trade: wrap the consumer in a generic `fn consume<R: Read>` and there is no
+vtable, but the consumer is now monomorphized once per concrete alternative,
+which is exactly the code bloat this idiom exists to avoid where performance is
+not the essence. Two notes on honesty: the ascription is required in *both*
+forms ("we still need to describe the type to get dynamic dispatch") — the idiom
+is choosing `&mut dyn` over `Box<dyn>`, not choosing dispatch over generics; and
+the single-binding shape relies on Rust 1.79.0's temporary lifetime extension
+for `&`/`&mut`, before which the stack version needed two `let` bindings with
+deferred conditional initialization.
 
 ## Related
 

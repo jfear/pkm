@@ -15,7 +15,7 @@ updated: 2026-12-29
 
 `unwrap()` is confined (acceptable):
 
-- The receiver is a literal you can verify at review time — the chapter's
+- The receiver is a literal you can verify at review time — rust-best-practices'
   example is `Regex::new("...").unwrap()`, where "a panic can only occur if the
   raw regex constant is invalid"; the std-only twin is `"...".parse().unwrap()`
   on a well-formed literal, a few lines from it.
@@ -30,8 +30,8 @@ updated: 2026-12-29
 
 - The `Option`/`Result` is derived from user input, environment, I/O, or any
   value whose path from source to unwrap spans functions — rust-best-practices'
-  warning is that "as is very likely in code still under active development,"
-  production code may panic.
+  warning is that if that code changes — "as is very likely in code still under
+  active development" — production code may panic.
 - You cannot state the precondition in one clause — then it does not exist, and
   the call must become `?` (with `ok_or`/`ok_or_else` for `Option`s).
 - The type system could carry the guarantee instead ("very much preferable"):
@@ -98,8 +98,8 @@ message following the panic conventions, which at least reports *why* the author
 believed it could not fail.
 
 **The counter-position.** The pattern books treat `unwrap()` mid-program as
-normal shorthand: the chapter-5 calculator's `main` unwraps factory parses and
-the whole builder chain (`close_paren` and `build` return
+normal shorthand: the Design-Patterns book's chapter-5 calculator `main` unwraps
+factory parses and the whole builder chain (`close_paren` and `build` return
 `Result<Self, String>`, so `?` would push error plumbing into a demo
 `fn main()`), and cheats.rs (cross-check, not a co-source) even blesses
 `my_lock.write().unwrap()` as the idiomatic "impossible illegal state" line.

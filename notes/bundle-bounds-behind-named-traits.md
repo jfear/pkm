@@ -19,7 +19,7 @@ Use when:
   ("trait bounds can become somewhat unwieldy, especially if one of the `Fn`
   traits is involved"), where `G: FnMut() -> Result<T, Error>` had to be
   restated on the struct and on every `impl`.
-- The list is a capability set: ch07 names
+- The list is a capability set: idiomatic-rust-book ch07 names
   `Clone + Copy + Debug + Default + Eq + Hash + Ord + PartialEq + PartialOrd` as
   `FullFeatured` so the struct reads `Container<T: FullFeatured>`.
 - Naming can also delete a type parameter: the named getter trait carries an
@@ -30,7 +30,7 @@ Avoid when:
 
 - The list is short and used once — naming has a real cost: a new item to name
   and place, one more thing users must discover, and it stops being obvious that
-  a plain closure satisfies `Getter` (patterns, Disadvantages).
+  a plain closure satisfies `Getter` (the patterns book's Disadvantages).
 - Users must implement the named trait themselves later: the blanket impl that
   makes the name free to satisfy reserves every impl of that trait
   ([[grant-capabilities-with-blanket-impls]]).
@@ -154,14 +154,15 @@ cost is not only length. Three type parameters are needed where two would do,
 `T` existing purely to be threaded through; the requirement on the output
 (`Display`) floats free of the position (the getter) that gives it meaning; and
 the signature says nothing about what `G` is *for*, while `Getter` names the
-abstraction. The book's advantages go one further: once the trait exists, extra
-methods can join it as long as they hold for all relevant types, and specialized
-implementors can join it too. ch07's `FullFeatured` is the same move for
-capability sets: a marker `trait FullFeatured {}` with
-`impl<T: Clone + Copy + Debug + Default + Eq + Hash + Ord + PartialEq + PartialOrd>`
-of it, so `Container` states one bound. What you pay is discoverability — the
-new item needs a good name and place, and users may not guess that an ordinary
-closure satisfies `Getter` without reading its docs.
+abstraction. The patterns book's advantages go one further: once the trait
+exists, extra methods can join it as long as they hold for all relevant types,
+and specialized implementors can join it too. idiomatic-rust-book ch07's
+`FullFeatured` is the same move for capability sets: a marker
+`trait FullFeatured {}` with
+`impl<T: Clone + Copy + Debug + Default + Eq + Hash + Ord + PartialEq + PartialOrd> FullFeatured for T {}`,
+so `Container` states one bound. What you pay is discoverability — the new item
+needs a good name and place, and users may not guess that an ordinary closure
+satisfies `Getter` without reading its docs.
 
 ## Related
 

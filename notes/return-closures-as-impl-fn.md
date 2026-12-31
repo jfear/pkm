@@ -24,7 +24,8 @@ Use when:
 Avoid when:
 
 - Several different closures must live behind *one* type — the same `Vec`, one
-  struct field, interchangeable strategies — then erase once: `Box<dyn Fn ...>`.
+  struct field, interchangeable strategies — then erase the types once:
+  `Box<dyn Fn ...>`.
 - The return must be nameable by callers (stored in their fields, aliased): an
   `impl Trait` return is anonymous — the general trade-off in
   [[hide-return-representation-behind-newtype-or-impl-trait]].
@@ -71,13 +72,13 @@ fn main() {
 
 Worse: this compiles and does the job, but pays twice where `impl Fn` pays
 nothing. Every factory call heap-allocates, and every call through the result
-goes through a vtable pointer — the allocation and the indirection exist to
-support *different* closures behind one type, which a single-purpose factory
-never has. The third option, an `fn` pointer return, drops captures entirely.
-Naming is off the table by design: each closure expression gets its own
-compiler-generated anonymous type, which rustc only ever spells `{closure@...}`;
-`impl Fn` is the way to return what cannot be named. Box the closure when the
-flexibility is real: the source module keeps
+goes through a vtable pointer (a runtime-selected table of function pointers) —
+the allocation and the indirection exist to support *different* closures behind
+one type, which a single-purpose factory never has. The third option, an `fn`
+pointer return, drops captures entirely. Naming is off the table by design: each
+closure expression gets its own compiler-generated anonymous type, which rustc
+only ever spells `{closure@...}`; `impl Fn` is the way to return what cannot be
+named. Box the closure when the flexibility is real: the source module keeps
 `type RoutingStrategy = Box<dyn Fn(&Message) -> Vec<String> + Send + Sync>`, and
 boxed event handlers and pipeline stages, precisely because a `Vec` must hold
 *different* closures side by side — and it still returns `impl Fn` (even nested

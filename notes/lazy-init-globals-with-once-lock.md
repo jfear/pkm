@@ -18,8 +18,8 @@ Use this shape when:
   compile time: a parsed config table, a compiled regex, a log sink set up at
   startup.
 - Initialization must happen at an arbitrary place in the code (after argument
-  parsing), which is exactly what `OnceCell`/`OnceLock` `get_or_init` buys over
-  static-block initializers like `lazy_static!`.
+  parsing): `OnceCell`/`OnceLock` `get_or_init` runs the initializer right
+  there, whereas `lazy_static!` fires on first access.
 - The static must stay mutable and is shared across threads: `Mutex` wraps the
   payload — since Rust 1.63 `Mutex::new` is `const`, so no lazy machinery is
   needed for an empty start value.
@@ -32,8 +32,8 @@ Avoid when:
   ([[intern-shared-immutable-state-with-rc]]).
 - Per-thread state is enough: the `thread_local!` macro gives each thread its
   own `RefCell`-backed value with no lock.
-- The value is fixed at compile time: plain `const`/`static` needs no
-  initializer at all.
+- The value is fixed at compile time: plain `const`/`static` needs no runtime
+  initializer.
 
 ## Idiomatic
 
@@ -112,15 +112,17 @@ fn main() {
 }
 ```
 
-Worse: `static mut` is the literal GoF Singleton in Rust terms — "a global
-mutable object … in terms of Rust it is a `static mut` item" — and the price is
-that *every* read and write sits in `unsafe`, with no compile-time guarantee
-left: two threads calling `record` concurrently is undefined behaviour, and the
-compiler no longer tracks aliasing at all. Modern rustc even warns on taking a
-reference to a `static mut` (the `static_mut_refs` lint above), because the
-pattern is being herded out of the language. The `Mutex`/`OnceLock` shapes are
-strictly better: same globality, `Send`/`Sync` checked, safe accessors, worst
-case a panic on lock poisoning instead of UB.
+Worse: `static mut` is the literal GoF (Gang of Four design-patterns book)
+Singleton in Rust terms — "a global mutable object … in terms of Rust it is a
+`static mut` item" — and the price is that *every* read and write sits in
+`unsafe`, with no compile-time guarantee left: two threads calling `record`
+concurrently is undefined behaviour, and the compiler no longer tracks aliasing
+at all. Modern rustc even warns on taking a reference to a `static mut` (the
+`static_mut_refs` lint), because the pattern is being herded out of the
+language. The `Mutex`/`OnceLock` shapes are strictly better: same globality,
+`Send`/`Sync` checked (safe to move or share between threads), safe accessors,
+worst case a panic on lock poisoning (the thread holding it panicked) instead of
+UB.
 
 ## Related
 

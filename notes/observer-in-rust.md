@@ -9,8 +9,8 @@ updated: 2026-12-30
 > TL;DR: broadcast notification survives because nothing in the language gives
 > you one-to-many decoupling for free — but the Observer *class* does not: Rust
 > subscribers are closures or trait objects keyed by event, and the pattern's
-> attach/detach bookkeeping shrinks to indices in a map, with `Weak` where
-> ownership would cycle.
+> attach/detach bookkeeping shrinks to indices in a map, with `Weak` (non-owning
+> handles) where ownership would cycle.
 
 ## The pattern (OOP origin)
 
@@ -46,10 +46,11 @@ dynamic decouples the publisher from every concrete subscriber.[^1]
 ### Consequences
 
 Dynamic coupling in one direction, broadcast as a single statement, and new
-observers addable without touching the subject. GoF's warnings age well into
-Rust: notifications are implicit and can cascade unpredictably, and the observer
-list is a lifetime trap — a forgotten detach is a dangling subscriber, which in
-Rust becomes a borrow/lifetime argument or a leak rather than a crash.[^1]
+observers addable without touching the subject. The Gang of Four's (GoF)
+warnings age well into Rust: notifications are implicit and can cascade
+unpredictably, and the observer list is a lifetime trap — a forgotten detach is
+a dangling subscriber, which in Rust becomes a borrow-checker complaint or a
+leak rather than a crash.[^1]
 
 ## The Rust rendering
 
@@ -58,12 +59,13 @@ not survive at all. Design-patterns-rust's rendering is explicit about the
 substitution: a convenient subscriber is *a function* — a lambda or an explicit
 `fn` — passed to the publisher, and explicit function objects can be
 unsubscribed when needed.[^2] Williams keeps a trait only where the observer set
-must be open across threads: an `Observer` trait bounded `Send + Sync` receiving
-a `CalculatorEvent` enum, and a `Subject` trait whose `attach` returns an id
-used by `detach` — i.e., the GoF bookkeeping becomes integer keys into a
-registry.[^3] The third rendering, and the one Rust adds: when observers and
-subjects could own each other, hold `Weak` references so deregistration is
-automatic on drop rather than a promise in a comment.[^4]
+must be open across threads: an `Observer` trait bounded `Send + Sync` (safe to
+move and share across threads) receiving a `CalculatorEvent` enum, and a
+`Subject` trait whose `attach` returns an id used by `detach` — i.e., the GoF
+bookkeeping becomes integer keys into a registry.[^3] The third rendering, and
+the one Rust adds: when observers and subjects could own each other, hold `Weak`
+references so deregistration is automatic on drop rather than a promise in a
+comment.[^4]
 
 A workflow bus where subscribers are closures:
 
@@ -178,8 +180,9 @@ which the stringly-typed OOP broadcast versions never were. The write-time rule
 - Event payloads want exhaustiveness: an event enum plus per-subscriber `match`
   makes "who reacts to what" auditable in a way the Observer class hierarchy
   never was.[^3]
-- Cross-thread fan-out: subscribers as `Send` handlers, or an `mpsc` channel per
-  subscriber — same topology, ownership explicit.[^3]
+- Cross-thread fan-out: subscribers as `Send` handlers, or an `mpsc` channel
+  (the standard multi-producer queue) per subscriber — same topology, ownership
+  explicit.[^3]
 
 ## When the language ate it
 

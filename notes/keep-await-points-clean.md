@@ -6,9 +6,10 @@ updated: 2026-12-30
 
 # Never block the executor; do not hold `!Send` values or thread-locals across `.await`
 
-> TL;DR: inside `async`, wait by yielding a pending future, never by halting the
-> thread; keep only `Send` locals (own values, not `Rc`) alive across `.await`,
-> and read thread-locals into ordinary locals before the first one.
+> TL;DR: inside `async`, wait by yielding a pending future (returning
+> `Poll::Pending`), never by halting the thread; keep only `Send` locals (own
+> values, not `Rc`) alive across `.await`, and read thread-locals into ordinary
+> locals before the first `.await`.
 
 ## Use when / avoid when
 
@@ -163,13 +164,13 @@ thread, thread local invalid" — resume can land on a different worker whose co
 of the `thread_local!` was never set — and `Rc::new(); x.await; rc();` compiles
 until someone `spawn`s the future: the held `Rc` (or `RefCell`, `Rc` graphs)
 makes `impl Future` not `Send`, and the error surfaces at the spawn site, far
-from the mistake. The table's third row is *maybe bad*: state mutated before an
-`.await` and fixed after it can stay broken forever, because the `.await` "will
-not return if `Future` dropped while waiting" — cheats.rs' remedy is a drop
-guard, since `Drop` runs even when a future is abandoned mid-flight. None of
-this means fleeing `async`: Rust ships no runtime, so whatever executor you pick
-(tokio and friends) buys its parallel waiting from exactly this discipline at
-every await point.
+from the mistake. The table's remaining row is *maybe bad*: state mutated before
+an `.await` and fixed after it can stay broken forever, because the `.await`
+"will not return if `Future` dropped while waiting" — cheats.rs' remedy is a
+drop guard (a local whose `Drop` repairs the state), since `Drop` runs even when
+a future is abandoned mid-flight. None of this means fleeing `async`: Rust ships
+no runtime, so whatever executor you pick (tokio and friends) buys its parallel
+waiting from exactly this discipline at every await point.
 
 ## Related
 

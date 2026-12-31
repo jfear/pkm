@@ -17,9 +17,9 @@ updated: 2026-12-30
 Keep the policy out of source (name lints, deny in CI) when:
 
 - You publish a crate: downstream compiles with a rustc you do not choose, and
-  the chapter's mechanism is relentless — new lints warn for a grace period
-  before becoming errors (the `overlapping-inherent-impls` case), and APIs get
-  deprecated, so "something changes" is a matter of when.
+  the source chapter's mechanism is relentless — new lints warn for a grace
+  period before becoming errors (the `overlapping-inherent-impls` case), and
+  APIs get deprecated, so "something changes" is a matter of when.
 - You care about specific disciplines: name them. The chapter lists
   warn-by-default lints "(hopefully) safe to deny" plus allow-by-default ones
   worth denying (`missing_docs`, `trivial_casts`, …) — and pointedly excludes
@@ -125,9 +125,9 @@ chapter concedes it by describing the practice at the top: for an unpublished
 application with a pinned toolchain, `deny(warnings)` does exactly what its
 author wants — a tree that will not build a warning — and it is short. The
 disagreement is about scope, not intent: the promise is only keepable by whoever
-controls the compiler, so the rule carves the published crate out. (The register
-lists this position as single-source; the counter-position is the observed
-practice the chapter itself acknowledges, not a second citation.)
+controls the compiler, so the rule carves the published crate out. (The patterns
+book is this rule's only source; the counter-position is observed practice the
+chapter itself acknowledges, not a second citation.)
 
 ## Related
 

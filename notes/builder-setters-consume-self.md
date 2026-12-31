@@ -9,7 +9,7 @@ updated: 2026-12-30
 > TL;DR: when `build(self)` takes the accumulated data with it, setters should
 > be `fn with_x(self) -> Self` — rust-best-practices' default — so values move
 > through the chain; choose `&mut self` setters only when the terminal method
-> borrows, `Command`-style.
+> (the final `build`) borrows, `Command`-style.
 
 ## Use when / avoid when
 
@@ -62,7 +62,7 @@ impl Query {
 
 impl QueryBuilder {
     // Consuming setters written with struct-update syntax, the shape
-    // idiomatic-rust-book ch05's fluent-builder macros expand to.
+    // idiomatic-rust-book ch05's fluent-builder uses.
     fn table(self, table: String) -> Self {
         Self { table, ..self }
     }
@@ -179,7 +179,7 @@ dispute lives in [[use-builder-for-complex-construction]].
 ## Related
 
 - [[use-builder-for-complex-construction]] — whether to have a builder at all;
-  the GoF-versus-fluent half of the same register entry
+  the GoF-versus-fluent debate this rule belongs to
 - [[hide-builder-constructor-behind-type-builder]] — where this builder's entry
   point should live (`Query::builder()`)
 - [[model-optional-arguments-with-builders-or-options]] — setters exist to

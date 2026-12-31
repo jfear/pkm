@@ -8,7 +8,7 @@ updated: 2026-12-30
 
 # Contained mutability in Rust — share the service, hide the lock: private fields plus interior mutability behind `&self` methods give shared mutable state with its invariants policed at one choke point
 
-> TL;DR: the architectural companion to the interior-mutability ladder —
+> TL;DR: the architectural companion to [[interior-mutability-ladder-in-rust]] —
 > mutation is fine, *leaked* mutation is not: fields stay private (public ones
 > forfeit validation and representation freedom), the lock or cell lives inside
 > the type, and the public API is `&self` methods, so callers share an `Arc`
@@ -27,11 +27,12 @@ offers its state at the wrong altitude in ported style:
   enforced nowhere.
 - `&mut self` methods everywhere — safe, but the sharing question resurfaces the
   moment two owners appear: `&mut` through call chains is fine plumbing, yet a
-  service cloned into several workers cannot lend itself exclusively to one at a
+  service shared with several workers cannot lend itself exclusively to one at a
   time ([[prefer-mut-plumbing-over-rc-refcell]]).
 - Handing out `Arc<Mutex<Stats>>` to callers — the lock becomes part of the
   interface: every user chooses the lock order, holds it across awaits, and
-  decides what a poisoned guard means.
+  decides what to do when `lock()` reports a poisoned lock (a holder panicked
+  mid-update, so the data may be inconsistent).
 
 The API-level fix is not a mechanism choice (that's the ladder —
 [[interior-mutability-ladder-in-rust]]) but a *containment* decision: the type
@@ -113,11 +114,11 @@ fn main() {
 
 Two details make containment real rather than cosmetic. The guard never escapes
 a method — returning the `MutexGuard` or a `&mut` into the map would leak the
-lock's scope into the caller's borrowck world
+lock's scope into the caller's borrow-checker world
 ([[wrap-shared-mutability-at-boundary]], [[destructors-never-fail-or-block]]).
 And `&self` is the tell: once the public surface takes shared references
-exclusively, callers physically cannot serialize each other at compile time —
-they must go through operations, or not mutate at all.
+exclusively, the compiler bars callers from claiming exclusive access — they
+must go through operations, or not mutate at all.
 
 The single-threaded form is the same shape without `Arc`: private `Cell`/
 `RefCell` fields, `&self` methods, no locks and no poisoning
@@ -198,8 +199,9 @@ the "functionality is now included in the standard library".[^4]
 - Plain exclusive plumbing: if one owner at a time suffices, `&mut` methods need
   no containment theater — the compiler polices instead
   ([[prefer-mut-plumbing-over-rc-refcell]]).
-- Message-passing designs: a channel-owning actor contains mutability by not
-  sharing it at all — same goal, different mechanism.
+- Message-passing designs: a channel-owning actor (one task owns the state,
+  reachable only by messages) contains mutability by not sharing it at all —
+  same goal, different mechanism.
 - Write-once state: `OnceLock`/`OnceCell` is the minimal container — mutability
   only during initialization, `&T` afterwards
   ([[lazy-init-globals-with-once-lock]]).

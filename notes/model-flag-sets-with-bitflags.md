@@ -7,8 +7,9 @@ updated: 2026-12-30
 # Model a set of flags with bitflags, not an enum with discriminants
 
 > TL;DR: when an input is "any subset of N toggles", wrap `u32`/`u64` in a
-> newtype with set operations (hand-rolled or the `bitflags` crate) — a raw
-> integer accepts anything, and an enum cannot hold a subset at all.
+> newtype (a one-field wrapper) with set operations (hand-rolled or the
+> `bitflags` crate) — a raw integer accepts anything, and an enum cannot hold a
+> subset at all.
 
 ## Use when / avoid when
 
@@ -33,8 +34,9 @@ Avoid when:
   states should be enum variants (or [[encode-typestate-in-generic-parameter]]),
   not bits that compile combinations the code then rejects at runtime.
 - You are tempted by `enum Perm { Read = 0b0001, Write = 0b0010 }`: custom
-  discriminants exist to serialize an enum compatibly with another
-  system/language — they do not make the enum a set (see below).
+  discriminants (the integer tag behind each variant) exist to serialize an enum
+  compatibly with another system/language — they do not make the enum a set (see
+  below).
 
 ## Idiomatic
 

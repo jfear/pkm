@@ -6,23 +6,24 @@ updated: 2026-12-30
 
 # Keep published types `Send` + `Sync`; assert raw-pointer wrappers, bound shared-dispatch traits
 
-> TL;DR: `Send` and `Sync` are part of your public API: give traits meant for
-> shared dispatch the `Send + Sync` superbounds, and pin a raw-pointer wrapper's
-> status with a `fn assert_send_sync<T: Send + Sync>()` check so a refactor
-> cannot silently change the answer.
+> TL;DR: `Send` and `Sync` (safe to move / share across threads) are part of
+> your public API: give traits meant for shared dispatch the `Send + Sync`
+> supertrait bounds (every implementor must meet them), and pin a raw-pointer
+> wrapper's status with a `fn assert_send_sync<T: Send + Sync>()` check so a
+> refactor cannot silently change the answer.
 
 ## Use when / avoid when
 
 Use when:
 
-- You publish a type that manipulates raw pointers: the auto impls vanish the
-  moment a field stops being `Send`, and the compiler will not tell you that you
-  broke a downstream `thread::spawn` — the guideline's assert tests are the
-  regression tripwire.
+- You publish a type that manipulates raw pointers: the compiler's automatic
+  `Send`/`Sync` impls vanish the moment a field stops being `Send` or `Sync`,
+  and the compiler will not tell you that you broke a downstream `thread::spawn`
+  — api-guidelines' assert tests are the regression tripwire.
 - You design a trait that callers put behind `Arc<Mutex<dyn …>>` or hand to
-  threads: the DPBP calculator bounds `CalculatorMediator`, `Display`,
-  `Observer`, and `VariableProvider` with `Send + Sync` precisely because every
-  instance ends up in an `Arc`.
+  threads: the Design Patterns and Best Practices in Rust book's calculator
+  bounds `CalculatorMediator`, `Display`, `Observer`, and `VariableProvider`
+  with `Send + Sync` precisely because every instance ends up in an `Arc`.
 - The type is an error type: C-GOOD-ERR is close to absolute here — error types
   should implement `Send` and `Sync`, and a returned `Error` trait object is
   most useful as `Error + Send + Sync + 'static`.
@@ -31,10 +32,11 @@ Avoid when:
 
 - The type is genuinely not thread-safe by construction (holds `Rc`,
   thread-locals, a handle bound to one OS thread): then the honest status is
-  `!Send`/`!Sync` plus documentation — do not paper over it with `unsafe`.
+  `!Send`/`!Sync` (explicitly not `Send` or `Sync`) plus documentation — do not
+  paper over it with `unsafe`.
 - You are about to write `unsafe impl Send`/`Sync` because it makes an error go
   away: the markers must reflect real thread-safety characteristics; that is the
-  one rule both camps of this contested row agree on.
+  one rule both camps of the dispute below agree on.
 
 ## Idiomatic
 
@@ -135,38 +137,41 @@ fn main() {
 
 Worse, and silently: this compiles clean and passes its single-threaded test.
 `Send` here is arguably fine — the pointee is uniquely owned — but `Sync` is a
-lie: the auto-rule rejected it for exactly the right reason, and the
-`unsafe impl` overrules the compiler without adding any synchronisation. Markers
-are an API promise downstream generic code will spend: two `thread::spawn` calls
-later, the data race arrives with no diagnostic and no trace back to your crate.
-`Cell` → `AtomicU32` and a lock around the pointee would earn the `Sync`; or
-drop the impl and document `!Sync`.
+lie: the compiler's auto-trait rule rejected it for exactly the right reason,
+and the `unsafe impl` overrules the compiler without adding any synchronisation.
+Markers are an API promise downstream generic code will spend: two
+`thread::spawn` calls later, the data race arrives with no diagnostic and no
+trace back to your crate. `Cell` → `AtomicU32` and a lock around the pointee
+would earn the `Sync`; or drop the impl and document `!Sync`.
 
-The register's dispute, fairly stated: api-guidelines words C-SEND-SYNC as
-"types are `Send` and `Sync` *where possible*" — a hedge, because some
-legitimate types cannot honestly be either (`Rc` fields, thread-locals,
-thread-affine FFI handles), and forcing markers onto them is the unsoundness the
-non-idiomatic block shows. The soundness-first camp treats "where possible" as
-too weak for a *published* type: a private `!Send` field silently poisons every
-downstream bound, so the status must be `Send + Sync` or an explicitly
-documented exception. Its evidence sits in the row's own sources: DPBP puts
-`: Send + Sync` superbounds on every trait built for shared dispatch, unhedged,
-and api-guidelines itself drops the hedge for errors — "error types should
-implement the `Send` and `Sync` traits". The camps converge more than they
-fight: both demand the status be accurate, tested, and visible; they differ only
-on whether absence must be *declared* rather than merely defaulted to. An assert
-test plus a `Safety:` comment satisfies either reading, which is why the
-idiomatic block carries both.
+The dispute, fairly stated: api-guidelines words C-SEND-SYNC as "types are
+`Send` and `Sync` *where possible*" — a hedge, because some legitimate types
+cannot honestly be either (`Rc` fields, thread-locals, thread-affine FFI
+(foreign function interface) handles), and forcing markers onto them is the
+unsoundness (undefined behaviour, a data race) the non-idiomatic block shows.
+The soundness-first camp treats "where possible" as too weak for a *published*
+type: a private `!Send` field silently poisons every downstream bound, so the
+status must be `Send + Sync` or an explicitly documented exception. Its evidence
+sits in this note's own sources: the Design Patterns and Best Practices in Rust
+book puts `: Send + Sync` supertrait bounds on every trait built for shared
+dispatch, unhedged, and api-guidelines itself drops the hedge for errors —
+"error types should implement the `Send` and `Sync` traits". The camps converge
+more than they fight: both demand the status be accurate, tested, and visible;
+they differ only on whether absence must be *declared* rather than merely
+defaulted to. An assert test plus a `Safety:` comment satisfies either reading,
+which is why the idiomatic block carries both.
 
 ## Related
 
 - [[error-types-implement-error-send-sync]] — the near-absolutist corner of the
   same guideline, already applied to error types
 - [[keep-public-traits-object-safe]] — object safety decides whether
-  `Arc<dyn Trait>` compiles at all; the `Send + Sync` superbounds decide whether
-  it compiles across threads
+  `Arc<dyn Trait>` compiles at all; the `Send + Sync` supertrait bounds decide
+  whether it compiles across threads
+- [[declare-supertrait-bounds]] — the syntax behind the `Send + Sync` supertrait
+  bounds this rule puts on shared-dispatch traits
 - [[use-dyn-for-heterogeneous-collections]] — shared trait-object collections
-  are the call site that forces the superbounds
+  are the call site that forces the supertrait bounds
 - [[prefer-static-dispatch-trait-objects-when-open]] — on the `dyn` side of the
   dispatch dispute, the shared-dispatch trait is where markers earn their keep
 - [[wrap-shared-mutability-at-boundary]] — the Cell-versus-Mutex seam the

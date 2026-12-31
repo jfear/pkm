@@ -27,9 +27,9 @@ Use when:
 Avoid when:
 
 - The struct you want is the caller's option set for a single call — that is a
-  public `Config`, built by the caller and passed explicitly; the same style
-  guide forbids storing it as state ([[config-struct-over-many-params]]), while
-  `Ctx` is exactly callee-side state of the computation.
+  public `Config`, built by the caller and passed explicitly; rust-analyzer's
+  style guide forbids storing it as state ([[config-struct-over-many-params]]),
+  while `Ctx` is exactly callee-side state of the computation.
 - The threaded value changes along the way (an accumulator, a visited set):
   mutable plumbing stays a visible `&mut` parameter — the source's own GOOD
   example keeps `visited` in the argument list while hoisting `graph`.

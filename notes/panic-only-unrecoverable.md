@@ -16,8 +16,8 @@ Use a panic (`panic!`, `unreachable!()`, `expect`):
 
 - An invariant the code itself establishes is broken — an `unreachable` match
   arm, a postcondition that only a source edit can violate. The message
-  convention: lowercase if it may be wrapped, and `internal error:` to signal
-  whose fault it is.
+  convention ([[error-message-style]]): lowercase if it may be wrapped, and
+  `internal error:` to signal whose fault it is.
 - Tests: rust-best-practices names tests as an explicit exception, because a
   failed `unwrap()` prints a trace pointing at the failing line, while `?` in a
   test loses the origin of the error.
@@ -101,14 +101,14 @@ under `panic = "abort"` (a build option dependents can set) there isn't even
 guaranteed cleanup. The `unwrap()`s also rely on preconditions that live only in
 prose above them; when that code changes, "production code may panic," and the
 panic message says `called Option::unwrap() on a None value` instead of naming
-the missing `PORT`. The fixes the chapter prescribes are, in order of
+the missing `PORT`. The fixes rust-best-practices prescribes are, in order of
 preference: let the type system make the failure unrepresentable, propagate with
 `?` (with `ok_or`/`ok_or_else` for the `Option`), or `expect` with a documented
 precondition.
 
 **The counter-position.** The pattern books use `unwrap()` liberally outside
-libraries, and the practice is not indefensible. The chapter-5 calculator's
-`main` unwraps factory results and a builder chain —
+libraries, and the practice is not indefensible. The Design-Patterns book's
+chapter-5 calculator `main` unwraps factory results and a builder chain —
 `.close_paren().unwrap() .build().unwrap()` — where `close_paren` and `build`
 return `Result<Self, String>`, so `?` has nowhere to go in a plain `fn main()`
 without inventing error plumbing the demo doesn't need; and the cheats.rs "Don't

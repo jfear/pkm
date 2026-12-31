@@ -14,9 +14,9 @@ updated: 2026-12-29
 
 Use when:
 
-- You wrap storage in your own type (a newtype over `Vec`, an arena, a tree) and
-  callers should loop it in all three ownership positions: shared, exclusive, by
-  value.
+- You wrap storage in your own type (a newtype — a single-field wrapper — over
+  `Vec`, an arena, a tree) and callers should loop it in all three ownership
+  positions: shared, exclusive, by value.
 - You have written one `IntoIterator` impl and stopped — the handshake is three:
   for `&C`, for `&mut C`, and for `C`. The missing two are why `for x in &c`
   fails to compile on half-written collections.

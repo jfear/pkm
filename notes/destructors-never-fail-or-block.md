@@ -6,9 +6,9 @@ updated: 2026-12-29
 
 # Destructors never fail or block; expose `close()`/`flush()` returning `Result`, log and swallow in `Drop`
 
-> TL;DR: `Drop` cannot return `Result` and panicking inside it aborts the
-> process, so a resource-owning type must offer a `close()` that returns its
-> teardown errors; `Drop` is the last resort that logs and swallows.
+> TL;DR: `Drop` cannot return `Result`, and a panic inside it while unwinding
+> aborts the process, so a resource-owning type must offer a `close()` that
+> returns its teardown errors; `Drop` is the last resort that logs and swallows.
 
 ## Use when / avoid when
 
@@ -17,9 +17,9 @@ Use when:
 - Your type buffers or holds a resource whose real teardown can fail — file,
   socket, database handle — and losing the final flush silently would corrupt or
   truncate data.
-- Teardown can block (draining a network queue, waiting on a peer): the
-  guideline's companion rule asks for a separate method that does the blocking
-  work, leaving `Drop` an infallible, nonblocking formality.
+- Teardown can block (draining a network queue, waiting on a peer): the API
+  guidelines' blocking rule (C-DTOR-BLOCK) asks for a separate method that does
+  the blocking work, leaving `Drop` an infallible, nonblocking formality.
 - A caller needs a checkpoint to retry teardown — only a `Result`-returning
   `close()` gives failure back as a value it can act on.
 
@@ -27,9 +27,9 @@ Avoid when:
 
 - Teardown is genuinely infallible (dropping owned `Vec`s, closing a `Cursor`):
   the plain `Drop` is the whole design, no `close()` needed.
-- Callers can be trusted never to skip `close()` anyway — the `Drop` fallback is
-  still required; what you may skip is only the promise that errors surface
-  without it (they will not).
+- Tempted to treat the `Drop` fallback as optional because callers never skip
+  `close()` — it is still required; what you may skip is only the promise that
+  errors surface without it (they will not).
 
 ## Idiomatic
 
@@ -162,18 +162,18 @@ fn main() {
 ```
 
 Worse: the failure mode is inverted — a routine scope exit turns a recoverable
-I/O condition into a panic. C-DTOR-FAIL's reason is precisely this: "destructors
-are executed while panicking, and in that context a failing destructor causes
-the program to abort," so an `unwrap()`/`panic!` in `Drop` converts any
-in-flight panic into a hard abort with the remaining destructors skipped. And
-even the non-panicking alternative — silently ignoring the flush inside `Drop`,
-as the idiomatic block does — gives the caller no signal at all. That is the
-guideline's actual prescription: "provide a separate method for checking for
-clean teardown, e.g. a `close` method, that returns a `Result`"; the `Drop` impl
-only tears down when `close` was never called, ignoring or logging. C-DTOR-BLOCK
-adds the blocking twin: destructors should not block (e.g., a synchronous
-network flush with retries), so the preparatory method should absorb that work
-too.
+I/O condition into a panic. The API guidelines' C-DTOR-FAIL rule gives precisely
+this reason: "destructors are executed while panicking, and in that context a
+failing destructor causes the program to abort," so an `unwrap()`/`panic!` in
+`Drop` converts any in-flight panic into a hard abort with the remaining
+destructors skipped. And even the non-panicking alternative — ignoring or merely
+logging the flush inside `Drop`, as the idiomatic block does — gives the caller
+no signal at all. That is the guidelines' actual prescription: "provide a
+separate method for checking for clean teardown, e.g. a `close` method, that
+returns a `Result`"; the `Drop` impl only tears down when `close` was never
+called, ignoring or logging. C-DTOR-BLOCK adds the blocking twin: destructors
+should not block (e.g., a synchronous network flush with retries), so the
+preparatory method should absorb that work too.
 
 ## Related
 
@@ -181,6 +181,8 @@ too.
   panicking on it in `Drop` violates the panic policy at its worst location
 - [[propagate-errors-with-question-mark]] — how a caller threads `close()`'s
   `Result` up instead of swallowing it
+- [[release-resources-in-drop]] — the RAII guard whose `Drop` is the release
+  path; this note constrains what that `Drop` may do
 - [[error-result-at-root]] — the binary's root where `close()`'s error finally
   gets reported
 

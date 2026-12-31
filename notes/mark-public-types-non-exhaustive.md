@@ -7,7 +7,7 @@ updated: 2026-12-30
 # Mark public types `#[non_exhaustive]` when adding fields or variants must stay legal
 
 > TL;DR: decide extension at publish time — `#[non_exhaustive]` on the public
-> struct/enum (a private `()` field inside your own crate) keeps adding fields
+> struct/enum (a private `()` field inside your own crate) makes adding fields
 > or variants a non-breaking change; an unmarked public type freezes them.
 
 ## Use when / avoid when
@@ -15,7 +15,7 @@ updated: 2026-12-30
 Use `#[non_exhaustive]` when:
 
 - The type models an external resource that changes out of sync with your
-  library — the book's own case — so new fields or enum variants will
+  library — the patterns book's own case — so new fields or enum variants will
   legitimately appear in a semver-minor release.
 - You must add a public field or variant later without a major bump, and you
   accept that every downstream `match` is forced to carry a wildcard arm and

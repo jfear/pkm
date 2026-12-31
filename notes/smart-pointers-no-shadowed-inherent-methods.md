@@ -6,10 +6,11 @@ updated: 2026-12-30
 
 # Give smart pointers no inherent methods that `Deref` would shadow
 
-> TL;DR: an inherent method whose name matches a `Deref`-target method silently
-> wins method resolution — the call compiles and does something the reader did
-> not intend; name pointer capabilities uniquely, or make them associated
-> functions like `Box::into_raw`.
+> TL;DR: an inherent method (defined on the type itself, not in a trait impl)
+> whose name matches a `Deref`-target method silently wins method resolution —
+> the call compiles and does something the reader did not intend; name pointer
+> capabilities uniquely, or make them associated functions taking the pointer by
+> value, like `Box::into_raw`.
 
 ## Use when / avoid when
 
@@ -32,8 +33,8 @@ Rename or restructure when:
 - You find both meanings legitimately needed at one call site: that is the
   signal the names, not just the methods, are wrong.
 - The type does not implement `Deref` at all: no shadowing exists, though
-  C-DEREF says a non-smart-pointer probably should not have implemented `Deref`
-  in the first place ([[reserve-deref-for-smart-pointers]]).
+  api-guidelines' C-DEREF says a non-smart-pointer probably should not have
+  implemented `Deref` in the first place ([[reserve-deref-for-smart-pointers]]).
 
 ## Idiomatic
 
@@ -104,13 +105,13 @@ methods on the receiver's type before candidates reachable through `Deref`, so
 `note.len()` silently means `Envelope::len`, while the very next line
 `note.to_uppercase()` silently means a `String` method reached through `Deref`.
 Both calls are legal, both compile at `-D warnings`, and the call site gives the
-reader no way to see which type answered. That unanswerable "this is a method on
-`Box<str>`...?" is precisely the confusion C-SMART-PTR names: with an inherent
-`into_raw` on `Box<T>`, `boxed_str.into_raw()` could be the box's operation or
-something reached through the `Deref` impl — which is why the real
-`Box::into_raw` is an associated function taking the box by value, spelling its
-receiver out at every call. Rename or delete the colliding method; never make
-the caller audit method resolution.
+reader no way to see which type answered. That unanswerable "which type answered
+this call?" moment is precisely the confusion api-guidelines' C-SMART-PTR names:
+with an inherent `into_raw` on `Box<T>`, a call like `boxed_str.into_raw()`
+could be the box's operation or something reached through the `Deref` impl —
+which is why the real `Box::into_raw` is an associated function taking the box
+by value, spelling its receiver out at every call. Rename or delete the
+colliding method; never make the caller audit method resolution.
 
 ## Related
 

@@ -7,8 +7,10 @@ updated: 2026-12-30
 # Keep public traits object-safe; quarantine generic methods behind `where Self: Sized`
 
 > TL;DR: Decide early whether the trait must work as `dyn Trait`; keep the core
-> methods object-safe and push generic or `Self`-dependent methods behind
-> `where Self: Sized` so they leave the vtable instead of poisoning the trait.
+> methods object-safe (dyn-compatible: callable through `dyn`, which dispatches
+> through a runtime vtable of method pointers) and push generic or
+> `Self`-dependent methods behind `where Self: Sized` so they leave the vtable
+> instead of poisoning the trait.
 
 ## Use when / avoid when
 
@@ -109,15 +111,16 @@ fn main() {
 }
 ```
 
-Worse — the entire trait can no longer be made into an object (E0038).
-`format_all` carries its own generic parameter, so rustc cannot build a vtable
-covering it, and the error fires at the `Box<dyn Formatter>` line, far from the
-method that caused it. C-OBJECT lists what trait objects fundamentally cannot do
-— generic methods, `Self` outside receiver position — and what they cost:
-"dynamic dispatch and fat pointers", indirection that forfeits inlining. The fix
-is not deleting the convenience: `where Self: Sized` keeps it callable on every
-concrete type and keeps `dyn Formatter` legal; the method simply leaves the
-vtable, and the trait's object story stays intact.
+Worse — the entire trait can no longer be made into an object (rustc's E0038
+object-safety error). `format_all` carries its own generic parameter, so rustc
+cannot build a vtable covering it, and the error fires at the
+`Box<dyn Formatter>` line, far from the method that caused it. C-OBJECT lists
+what trait objects fundamentally cannot do — generic methods, `Self` outside
+receiver position — and what they cost: "dynamic dispatch and fat pointers" (a
+`dyn` reference is data address plus vtable), indirection that forfeits
+inlining. The fix is not deleting the convenience: `where Self: Sized` keeps it
+callable on every concrete type and keeps `dyn Formatter` legal; the method
+simply leaves the vtable, and the trait's object story stays intact.
 
 ## Related
 

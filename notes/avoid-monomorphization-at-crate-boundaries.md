@@ -29,8 +29,9 @@ Use concrete types when:
 Avoid concrete types (keep the generic) when:
 
 - The call path is hot: api-guidelines C-GENERIC lists "static dispatch and
-  optimization" among generics' advantages — where the 20% of hot code lives,
-  specialization is exactly what you paid for.
+  optimization" (calls resolve to the concrete type at compile time) among
+  generics' advantages — where the 20% of hot code lives, specialization is
+  exactly what you paid for.
 - You are writing the widely used library itself, where each instantiation is
   amortized over many users; `File::open(AsRef<Path>)` is that trade made by
   std.
@@ -94,26 +95,26 @@ Worse, per rust-analyzer's accounting: `&str` and `String` call sites here are
 two compilations of the body, and the count grows across every crate that uses
 the helper — "for each instantiation of a generic function with concrete types,
 the function is compiled afresh, *per crate*". The ergonomic gain is one omitted
-`.as_ref()`; the guide's verdict is that only widely used libraries recoup that.
-The idiomatic shape keeps both halves: callers still write `frobnicate(|| ...)`
-with any closure type, but the body sits behind a `&mut dyn FnMut()` core that
-compiles exactly once.
+`.as_ref()`; rust-analyzer's verdict is that only widely used libraries recoup
+that. The idiomatic shape keeps both halves: callers still write
+`frobnicate(|| ...)` with any closure type, but the body sits behind a
+`&mut dyn FnMut()` core that compiles exactly once.
 
 The other camp, fairly stated: api-guidelines C-GENERIC pushes the opposite
 default — "the fewer assumptions a function makes about its inputs, the more
 widely usable it becomes" — and credits generics with reusability, inlining,
-inline layout, inference, and precise types. It is not silent on cost: its own
-disadvantage list names code size, which "must be weighed against the
-performance benefits of static dispatch", and signature verbosity. The dispute
-is a weighting disagreement over the same machinery, resolved mostly by
-audience: C-GENERIC speaks for APIs published to strangers
-([[generics-minimize-parameter-assumptions]]), this rule speaks for everyone's
-compile times.
+inline layout (fields stored inline, no indirection), inference, and precise
+types. It is not silent on cost: its own disadvantage list names code size,
+which "must be weighed against the performance benefits of static dispatch", and
+signature verbosity. The dispute is a weighting disagreement over the same
+machinery, resolved mostly by audience: C-GENERIC speaks for APIs published to
+strangers ([[generics-minimize-parameter-assumptions]]), this rule speaks for
+everyone's compile times.
 
 ## Related
 
-- [[generics-minimize-parameter-assumptions]] — the other half of this register
-  entry: narrow bounds as flexibility, api-guidelines' side
+- [[generics-minimize-parameter-assumptions]] — the other side of the same
+  trade-off: narrow bounds as flexibility, api-guidelines' side
 - [[prefer-static-dispatch-trait-objects-when-open]] — static dispatch first,
   except for open sets; this rule adds when *not even* to specialize
 - [[use-dyn-for-heterogeneous-collections]] — `dyn` here buys compile time;

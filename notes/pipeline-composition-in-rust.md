@@ -49,17 +49,18 @@ Three composition layers, smallest first:
 
 The chain itself is std's: `Iterator` combinators (`filter`, `map`, `fold`,
 `flat_map`) each wrap the previous iterator, do their work when the next item is
-pulled, and — because they are generic over the closure types — monomorphize to
-one fused loop.[^3] The chain's slots take closures, which is only pleasant
-because combinator-style APIs are generic over the `Fn` family rather than `fn`
-pointers ([[accept-callbacks-as-generic-fn-traits]]).
+pulled, and — because they are generic over the closure types — monomorphize
+(compile a specialized copy per closure type) to one fused loop.[^3] The chain's
+slots take closures, which is only pleasant because combinator-style APIs are
+generic over the `Fn` family rather than `fn` pointers
+([[accept-callbacks-as-generic-fn-traits]]).
 
 Domain vocabulary comes back by writing *custom combinators as extension traits
-on `Iterator`* — the book's chapter-11 pipeline module is built exactly this
-way: a trait bounded on `Iterator<Item = …>` whose methods return
-`impl Iterator`, then one blanket `impl` for every qualifying iterator, so the
-domain methods appear on plain iterators with no wrapper type.[^1] The QC
-analogue — named, composable, still lazy:
+on `Iterator`* ([[extension-trait-in-rust]]) — the book's chapter-11 pipeline
+module is built exactly this way: a trait bounded on `Iterator<Item = …>` whose
+methods return `impl Iterator`, then one blanket `impl` for every qualifying
+iterator, so the domain methods appear on plain iterators with no wrapper
+type.[^1] The QC analogue — named, composable, still lazy:
 
 ```rust,warn
 use std::collections::HashMap;
@@ -156,9 +157,10 @@ fn main() {
 }
 ```
 
-Point-free composition — `compose(f, g)` — is the book's other helper, and it
-exists in Rust only as a three-line local function; std has no composition
-operator, and the method-chain style makes it rare in practice.[^1]
+Point-free composition — `compose(f, g)`, two functions joined without naming
+the value between them — is the book's other helper, and it exists in Rust only
+as a three-line local function; std has no composition operator, and the
+method-chain style makes it rare in practice.[^1]
 
 ```rust,warn
 fn compose<A, B, C, F, G>(f: F, g: G) -> impl Fn(A) -> C
@@ -178,15 +180,17 @@ fn main() {
 }
 ```
 
-The absorbed half of this row is the deeper claim: Rust generics behave like
-Haskell *type classes*, not Java generics. A generic parameter creates a "type
-class constraint", and each filled-in parameter "actually changes the type" —
-`Vec<isize>` and `Vec<char>` are two different types to every part of the type
-system, instantiated by monomorphization.[^2] The practical payoff is the *split
-API*: put the variant in a generic parameter, share the common `impl<P: Kind>`
-block, and give each variant its own `impl` block with only the methods that
-variant may have — misusing a variant-specific method is a type error, not an
-`Option` every caller must unwrap.[^2]
+The absorbed half of the pipeline pattern is the deeper claim: Rust generics
+behave like Haskell *type classes* (interfaces keyed on the type parameter), not
+Java generics. A generic parameter creates a "type class constraint", and each
+filled-in parameter "actually changes the type" — `Vec<isize>` and `Vec<char>`
+are two different types to every part of the type system, instantiated by
+monomorphization.[^2] The practical payoff is the *split API*: put the variant
+in a generic parameter, share the common `impl<P: Kind>` block, and give each
+variant its own `impl` block with only the methods that variant may have —
+misusing a variant-specific method is a type error, not an `Option` every caller
+must unwrap.[^2] The `PhantomData<P>` field is a zero-sized placeholder: it puts
+`P` in the struct's type without storing a value.
 
 ```rust,warn
 use std::marker::PhantomData;

@@ -33,8 +33,9 @@ their reasons).
   failure mode gets a variant
 - [[domain-error-enum-per-crate]] — one crate-wide error enum is the public
   failure vocabulary
-- [[concrete-error-types-not-erased]] — libraries name a concrete enum; erase
-  only at the binary root *(contested; note shows both positions)*
+- [[concrete-error-types-not-erased]] — libraries name a concrete enum; erase to
+  a trait object only at the binary root or where an API already returns trait
+  objects *(contested; note shows both positions)*
 - [[error-types-implement-error-send-sync]] — implement `Error` + `Display`,
   keep `Send + Sync`, never override `description()`
 - [[error-source-field]] — wrap causes in a field named `source`; hide
@@ -51,7 +52,8 @@ their reasons).
 - [[panic-only-unrecoverable]] — a panic means the programmer is wrong, never
   the input *(contested; binaries and demos get carve-outs)*
 - [[unwrap-in-tiny-scopes]] — `unwrap()` only where you can see the guarantee
-  from the call site; elsewhere `expect` with a reason
+  from the call site; elsewhere `expect` with a reason *(contested; note shows
+  both positions)*
 
 ## Control flow around `Result`
 
@@ -82,7 +84,8 @@ their reasons).
 - [[implement-deref-to-expose-borrowed-view]] — an owning collection derefs to
   its borrowed view: `Vec<T>`→`[T]`, `String`→`str`
 - [[freeze-ownership-with-deref-only-newtype]] — wrap a finalized value in a
-  `Deref`-only newtype so callers read it but cannot mutate it
+  `Deref`-only newtype (one-field wrapper struct) so callers read it but cannot
+  mutate it
 
 ## Types that carry meaning
 
@@ -119,8 +122,8 @@ their reasons).
   non-`Copy` fields through a shared reference
 - [[break-rc-cycles-with-weak]] — back-references `upgrade()` from `Weak`;
   child-pointing-up is a leak
-- [[lazy-init-globals-with-once-lock]] — `OnceCell`/`OnceLock` (plus `Mutex`
-  when shared), never `static mut`
+- [[lazy-init-globals-with-once-lock]] — `OnceCell`/`OnceLock` for lazy init
+  (plus `Mutex` when shared), never `static mut`
 - [[avoid-global-mutable-state]] — thread config and state through arguments;
   Singleton globals are hidden coupling
 - [[intern-shared-immutable-state-with-rc]] — share bulk immutable data behind
@@ -180,9 +183,9 @@ their reasons).
 - [[generics-minimize-parameter-assumptions]] — bound the capability you use
   (`impl IntoIterator`), not the container you imagined *(contested; note shows
   both positions)*
-- [[avoid-monomorphization-at-crate-boundaries]] — keep public faces concrete;
-  funnel generics through a `&mut dyn` core *(contested; note shows both
-  positions)*
+- [[avoid-monomorphization-at-crate-boundaries]] — keep public faces concrete (a
+  generic body recompiles per caller type); funnel generics through a `&mut dyn`
+  core *(contested; note shows both positions)*
 - [[express-preconditions-in-signature]] — demand the proof in the parameter
   type (`&User`, not `Option<&User>` that swallows `None`)
 - [[hide-generic-params-where-possible]] — elision and `impl Trait` hide type
@@ -259,8 +262,8 @@ their reasons).
   `dyn` or an enum; generics are not subclasses
 - [[bind-dyn-trait-in-binding-for-stack-dispatch]] — `&mut dyn Trait` on the
   binding gets dynamic dispatch without a heap allocation
-- [[keep-public-traits-object-safe]] — keep public traits dyn-compatible;
-  quarantine generic methods with `where Self: Sized`
+- [[keep-public-traits-object-safe]] — keep public traits object-safe
+  (dyn-compatible); quarantine generic methods with `where Self: Sized`
 - [[avoid-downcasting-trait-objects]] — reaching for `downcast_ref` means the
   trait is missing the behavior *(contested; note shows both positions)*
 - [[share-behavior-via-traits-not-struct-hierarchies]] — trait impls share
@@ -277,8 +280,8 @@ their reasons).
   the capabilities it needs
 - [[model-trait-outputs-as-associated-types]] — one output per implementor means
   an associated type; a generic parameter only for multiple inputs
-- [[encode-typestate-in-generic-parameter]] — protocol state in a `PhantomData`
-  parameter: illegal calls don't compile
+- [[encode-typestate-in-generic-parameter]] — protocol state in a type-only
+  `PhantomData` parameter: illegal calls don't compile
 
 ## API surface and future-proofing
 
@@ -310,8 +313,8 @@ their reasons).
 
 ## Rendering GoF patterns: creational
 
-Human-readable counterparts — the pattern's OOP origin, structure, and full
-verdict — are in [[rust-design-patterns-moc]].
+Human-readable counterparts — each GoF (Gang of Four) pattern's OOP origin,
+structure, and full verdict — are in [[rust-design-patterns-moc]].
 
 Prior question for all three GoF sections:
 
@@ -363,7 +366,8 @@ Prior question for all three GoF sections:
   passes itself per call; no `Rc<RefCell<_>>` mesh *(contested; note shows both
   positions)*
 - [[render-template-method-as-default-trait-method]] — a default trait method is
-  the skeleton; Rust has no super-call, and the fix is contested
+  the skeleton; Rust has no super-call, and the fix is contested *(note shows
+  both positions)*
 - [[snapshot-state-with-serialize]] — a Memento is a `Clone`/`Serialize`
   snapshot; hand-rolled memento types rot
 - [[express-problems-as-mini-language]] — when ad-hoc branching recurs, the
@@ -413,12 +417,15 @@ Prior question for all three GoF sections:
 
 ## Crossing the FFI boundary
 
+The foreign function interface (FFI): calling C from Rust and exposing Rust to
+C.
+
 - [[accept-ffi-strings-as-borrowed-cstr]] — turn `*const c_char` into `&CStr`
   inside a minimal `unsafe` block; validate before use
 - [[keep-cstring-alive-across-ffi-call]] — bind the `CString` so it outlives the
   call; hand C a `Vec<u8>` when it may write
-- [[export-opaque-pointer-apis]] — hand out opaque pointers Rust owns; keep
-  caller-side transactional types transparent
+- [[export-opaque-pointer-apis]] — hand out opaque pointers Rust owns; plain
+  caller-owned data crosses as transparent `#[repr(C)]` values
 - [[consolidate-exported-types-into-one-wrapper]] — fold related exported
   handles into one wrapper so no cross-type lifetime can be violated in C
 - [[map-rust-errors-to-ffi-int-codes]] — error enums become C int codes at the
@@ -427,7 +434,7 @@ Prior question for all three GoF sections:
 ## Crate structure and lint policy
 
 - [[prefer-small-single-purpose-crates]] — split at reuse boundaries, but weigh
-  the conflicting-versions dependency cost the chapter documents
+  the dependency hell: two versions of the same crate are incompatible types
 - [[keep-lint-policy-out-of-crate-source]] — `-D warnings` belongs in CI; a
   published crate denies *named* lints, never `deny(warnings)` *(contested; note
   shows both positions)*
@@ -453,8 +460,9 @@ Prior question for all three GoF sections:
 ## Related
 
 - [[rust-idioms]] — the project these notes serve
-- [[rust-idioms-ledger]] — the backlog; status of every row behind a note
+- [[rust-idioms-ledger]] — the backlog; status of every row, kept or cut
 - [[rust-idioms-recipe]] — the contract each note's shape and verification
+  follow
 
 ## References
 

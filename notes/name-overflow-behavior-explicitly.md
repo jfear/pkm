@@ -98,14 +98,15 @@ fn main() {
 ```
 
 Worse: the bare `-` means two different programs. The cheat sheet's Arithmetic
-Pitfalls table spells out the split — `200_u8 + _200` panics in a debug build
-but yields `144` in release ("In release mode this will overflow"), and
-`-128_i8 * _1neg` overflows back to `-128`; only fully constant expressions (its
-`-128_i8 * -1` row) are caught at compile time, and here the operands are
-runtime values, so the divergence ships. Debug and CI see a panic; release sees
-`65486` credited from an overdraft. Branching on `#[cfg(debug_assertions)]` is
-not the fix either — the question is not which profile ran but what overflow
-*should mean*, and only `checked_`, `saturating_`, or `wrapping_` answers it.
+Pitfalls table spells out the split — `200_u8 + _200` (a leading `_` marks a
+compiler-opaque value) panics in a debug build but yields `144` in release ("In
+release mode this will overflow"), and `-128_i8 * _1neg` overflows back to
+`-128`; only fully constant expressions (its `-128_i8 * -1` row) are caught at
+compile time, and here the operands are runtime values, so the divergence ships.
+Debug and CI see a panic; release sees `65486` (`50 - 100` wrapped in `u16`)
+credited from an overdraft. Branching on `#[cfg(debug_assertions)]` is not the
+fix either — the question is not which profile ran but what overflow *should
+mean*, and only `checked_`, `saturating_`, or `wrapping_` answers it.
 
 ## Related
 

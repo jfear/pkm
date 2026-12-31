@@ -27,7 +27,8 @@ Avoid when:
 
 - The function sits on a crate boundary and its body is large — rust-analyzer's
   guide opens "Avoid making a lot of code type parametric, *especially* on the
-  boundaries between crates"; take `&Path` or shim to a concrete core
+  boundaries between crates"; take `&Path` or put a thin shim (a small generic
+  wrapper) over a concrete core
   ([[avoid-monomorphization-at-crate-boundaries]]).
 - It is an internal helper and the bound only saves the caller one `.as_ref()`:
   "Avoid `AsRef` polymorphism, it pays back only for widely used libraries"
@@ -73,24 +74,25 @@ fn main() {
 
 Worse: the signature says "heap-allocated growable buffer" when the body only
 needs *one pass over `i64` values*. Every caller whose data lives elsewhere — an
-array on the stack, a `VecDeque`, the iterator chain above — pays an allocation
-and a copy just to satisfy a type, not a capability. api-guidelines C-GENERIC
-states the principle exactly: "The fewer assumptions a function makes about its
-inputs, the more widely usable it becomes", preferring
+array on the stack, a `VecDeque`, the lazy iterator chain above — pays an
+allocation and a copy just to satisfy a type, not a capability. api-guidelines
+C-GENERIC states the principle exactly: "The fewer assumptions a function makes
+about its inputs, the more widely usable it becomes", preferring
 `fn foo<I: IntoIterator<Item = i64>>` over `&[i64]`, `&Vec<i64>`, or any other
 concrete collection.
 
 The other camp, fairly stated: rust-analyzer's style guide does not dispute the
-mechanism — it grants that monomorphization "allows for exceptionally good
-performance" — but answers on cost: "Compile time **does not** obey this rule --
-all code has to be compiled", and it marks `fn frobnicate(f: impl AsRef<Path>)`
-BAD against a concrete `&Path`, calling the polymorphism something that "pays
-back only for widely used libraries". The two camps agree on the machinery and
-disagree on scope: C-GENERIC addresses an API published to thousands of unknown
-callers, rust-analyzer addresses boundaries inside one codebase where you can
-see the whole caller graph. Narrowing the bound is rarely contested even by the
-skeptics — a simple `impl AsRef<Path>` is easy to read; it is *heavy* generic
-surface they reject ([[avoid-monomorphization-at-crate-boundaries]]).
+mechanism — it grants that monomorphization (compiling a copy of the body per
+concrete type) "allows for exceptionally good performance" — but answers on
+cost: "Compile time **does not** obey this rule -- all code has to be compiled",
+and it marks `fn frobnicate(f: impl AsRef<Path>)` BAD against a concrete
+`&Path`, calling the polymorphism something that "pays back only for widely used
+libraries". The two camps agree on the machinery and disagree on scope:
+C-GENERIC addresses an API published to thousands of unknown callers,
+rust-analyzer addresses boundaries inside one codebase where you can see the
+whole caller graph. Narrowing the bound is rarely contested even by the skeptics
+— a simple `impl AsRef<Path>` is easy to read; it is *heavy* generic surface
+they reject ([[avoid-monomorphization-at-crate-boundaries]]).
 
 ## Related
 

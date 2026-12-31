@@ -30,8 +30,8 @@ Avoid when:
   [[split-function-called-with-literal-bool]] explicitly asks for; this rule is
   only about helpers that stay single-use.
 - The step needs its own early exit via `return` or `?`: inside a block those
-  leave the *enclosing* function, so a helper whose return type carries the
-  early-out is the guide's stated exception.
+  leave the *enclosing* function, so the step has to stay a helper — the guide's
+  stated exception.
 - The step must be named to exist — it recurses (a block cannot call itself;
   nest an `fn` at the end of the enclosing function instead), or the seam is one
   you want documented, unit-tested, or benchmarked, which is common when the

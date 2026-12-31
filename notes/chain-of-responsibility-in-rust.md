@@ -23,10 +23,10 @@ of receivers until one handles it.[^1]
 ### Motivation
 
 Some requests have several plausible handlers that differ in kind or in
-authority — GoF's expense approval passes through colleague after colleague,
-each entitled to approve up to a limit. The sender should not know which
-handler, or how many, sit behind it; each handler decides to act or to forward
-to its successor.[^1]
+authority — the Gang of Four's (GoF) expense-approval example passes through
+colleague after colleague, each entitled to approve up to a limit. The sender
+should not know which handler, or how many, sit behind it; each handler decides
+to act or to forward to its successor.[^1]
 
 ### Structure
 
@@ -160,7 +160,7 @@ rule, including the test for whether a chain is justified at all, is
 [[chain-handlers-only-when-order-is-domain-data]].
 
 *(contested)* **Position one — a living shape for request pipelines.** Both
-local sources run the pattern in anger. Design-patterns-rust presents the clinic
+cited sources run the pattern in anger. Design-patterns-rust presents the clinic
 chain as the straightforward way to let each department handle what it
 recognizes;[^2] Williams's REPL genuinely dispatches three kinds of input —
 commands, assignments, expressions — through handler stages, with new stages
@@ -184,9 +184,9 @@ edge, and most Rust code that wants a "handler chain" wants a function sequence.
 - Request ingest where stages accept by inspection and the accepted kind is
   runtime data: commands before assignments before expressions, as in Williams's
   REPL.[^3]
-- Plugins or config assemble the pipeline: chain membership must stay open at
-  compile time, which is precisely the generics-vs-`Box` trade
-  design-patterns-rust walks through.[^2]
+- Plugins or config assemble the pipeline: chain membership must stay open
+  rather than fixed at compile time, which is precisely the generics-vs-`Box`
+  trade design-patterns-rust walks through.[^2]
 - Several owners each contribute a handler and no single module knows the full
   order — the decoupling GoF sold originally.[^1]
 

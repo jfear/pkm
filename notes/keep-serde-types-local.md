@@ -157,8 +157,8 @@ marker comment tells the next reader they may ignore it.
 
 ## Related
 
-- [[gate-serde-impls-behind-feature]] — the companion serde rule: which types
-  may carry impls, and who pays to compile them
+- [[gate-serde-impls-behind-feature]] — the companion serde rule: gating the
+  impls behind a feature, and who pays to compile them
 - [[hide-return-representation-behind-newtype-or-impl-trait]] — the same refusal
   to leak a representation you do not control, aimed at return types
 - [[use-newtype-to-distinguish-same-shaped-values]] — when the parsed boundary

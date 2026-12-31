@@ -6,11 +6,12 @@ updated: 2026-12-30
 
 # Iterator in Rust — not a pattern to port but a language trait: implement `Iterator` with `next` alone and the whole adapter stack arrives free
 
-> TL;DR: GoF's Iterator exists because their languages had no first-class
-> traversal abstraction; Rust *is* that abstraction — `std::iter::Iterator` with
-> one required method, `for`-loop desugaring, and lazy combinators — so the
-> pattern reduces to `impl Iterator` for custom traversals, and inventing any
-> private `Iterator` interface is the anti-pattern.
+> TL;DR: the Gang of Four's (GoF) Iterator exists because their languages had no
+> first-class traversal abstraction; Rust *is* that abstraction —
+> `std::iter::Iterator` with one required method, `for`-loop desugaring, and
+> lazy combinators — so the pattern reduces to `impl Iterator` for custom
+> traversals, and inventing any private `Iterator` interface is the
+> anti-pattern.
 
 ## The pattern (OOP origin)
 
@@ -56,15 +57,15 @@ combinator vocabulary — every codebase reinvents `hasNext`/`next`.[^1]
 
 Rust skipped the reinvention stage: `Iterator` is a standard-library trait with
 an associated `Item` type and exactly one required method, `next`, returning
-`Option<Item>` — `None` is the end of the sequence, so the pattern's `is_done`
-sentinel and GoF's `is_done()/current_item()` pair collapse into the return
-value.[^4] Implementing it grants the full lazy combinator library (`map`,
-`filter`, `fold`, `zip`, …) for free, and `for` loops are syntax for
-`IntoIterator::into_iter` plus `next`. Design-patterns-rust's verdict is flat:
-the recommended way to define a custom iterator *is* the standard trait — "the
-example doesn't contain a synthetic iterator interface" — with `iter` as the de
-facto method name on the collection.[^2] Williams's calculator history iterator
-(and its reverse twin) is the same `impl Iterator`, hand-indexed over a
+`Option<Item>` — `None` is the end of the sequence, so GoF's
+`is_done()/current_item()` pair — the end sentinel and the value — collapses
+into the return value.[^4] Implementing it grants the full lazy combinator
+library (`map`, `filter`, `fold`, `zip`, …) for free, and `for` loops are syntax
+for `IntoIterator::into_iter` plus `next`. Design-patterns-rust's verdict is
+flat: the recommended way to define a custom iterator *is* the standard trait —
+"the example doesn't contain a synthetic iterator interface" — with `iter` as
+the de facto method name on the collection.[^2] Williams's calculator history
+iterator (and its reverse twin) is the same `impl Iterator`, hand-indexed over a
 slice.[^3]
 
 A streaming FASTQ parser shows why the trait is the right shape for real

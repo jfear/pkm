@@ -6,14 +6,16 @@ updated: 2026-12-30
 
 # Reach for `macro_rules!` only after functions and traits fail to remove the repetition
 
-> TL;DR: the book's ordering is functions, then traits, then macros — a macro is
-> justified only where the repetition uses material no function or trait can
-> abstract over: names chosen at the call site, syntax categories instead of
-> values, or whole generated types.
+> TL;DR: the idiomatic-rust-book's ordering is functions, then traits, then
+> macros — a macro is justified only where the repetition uses material no
+> function or trait can abstract over: names chosen at the call site, syntax
+> categories (e.g. expression vs statement) instead of values, or whole
+> generated types.
 
 ## Use when / avoid when
 
-Use a macro when the repetition is over something the type system cannot
+Use a macro (`macro_rules!`, a compile-time code template that expands at each
+call site) when the repetition is over something the type system cannot
 parameterize:
 
 - Method or type names are part of the repetition: the builder chapter's
@@ -28,7 +30,8 @@ parameterize:
   macro parameter.
 - Laziness or hygiene is required: a macro sees token streams, so arguments can
   go unevaluated (the `format!` inside `special_println!` never touches its
-  arguments as values).
+  arguments as values), and hygiene keeps the macro's own local variables from
+  colliding with the caller's.
 
 Reach for a function or trait first when:
 

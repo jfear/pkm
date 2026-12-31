@@ -7,9 +7,10 @@ updated: 2026-12-30
 # Accept `&str`, `&[T]`, `&T` in signatures; return owned for data you built
 
 > TL;DR: parameters take the borrowed type — `&str` not `&String`, `&[T]` not
-> `&Vec<T>`, `&T` not `&Box<T>` — because deref coercion accepts strictly more
-> call sites for free; accessors hand out `&[T]`/`&str` views, and only data the
-> function itself constructed comes back as owned `String`/`Vec<T>`.
+> `&Vec<T>`, `&T` not `&Box<T>` — because deref coercion (automatic conversion
+> such as `&String → &str`) accepts strictly more call sites for free; accessors
+> hand out `&[T]`/`&str` views, and only data the function itself constructed
+> comes back as owned `String`/`Vec<T>`.
 
 ## Use when / avoid when
 
@@ -108,7 +109,7 @@ type" — `&String` also adds a second layer of indirection on top of the one
 mistake seen from the type system's side: `Vec<T>` implements
 `Deref<Target = [T]>` precisely so the borrowed view carries the methods, and
 rust-analyzer's "Useless Types" rule lists `&[T]`/`&str`/`Option<&T>`/`&Path`
-over their owned-borrowed twins — the left column is "strictly more general",
+over their owned-borrowed twins — the borrowed form is "strictly more general",
 and a borrowed owned type "discloses irrelevant details about internal
 representation".
 

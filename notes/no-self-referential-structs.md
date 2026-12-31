@@ -6,9 +6,9 @@ updated: 2026-12-29
 
 # Do not store borrowed fields pointing into data the same struct owns
 
-> TL;DR: a struct that owns a buffer and also holds a reference (or `Cursor`)
-> into it is self-referential and will not compile; store indices or owned
-> slices instead.
+> TL;DR: a struct that owns a buffer and also holds a reference (or a `Cursor`,
+> a byte-slice reader) into it is self-referential and will not compile; store
+> indices or owned slices instead.
 
 ## Use when / avoid when
 
@@ -58,6 +58,9 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 ```
+
+`BlockReader` owns every byte it reads: no lifetime parameter, no borrowed
+field, so the struct is free to move and return from functions.
 
 ## Non-idiomatic
 

@@ -6,10 +6,10 @@ updated: 2026-12-30
 
 # Encode protocol state in a `PhantomData` type parameter so invalid calls do not compile
 
-> TL;DR: give the struct a state type parameter held by `PhantomData`, put each
-> state's methods in that state's `impl` block, and have transitions consume
-> `self` and return the next state's type — out-of-protocol calls then name a
-> method the type does not have.
+> TL;DR: give the struct a state type parameter held by `PhantomData` (a marker
+> field that stores no data), put each state's methods in that state's `impl`
+> block, and have transitions consume `self` and return the next state's type —
+> out-of-protocol calls then name a method the type does not have.
 
 ## Use when / avoid when
 
@@ -29,13 +29,13 @@ Avoid when:
 
 - The split comes from construction or partial initialization — the patterns
   book's alternative is the builder ([[use-builder-for-complex-construction]]).
-- Only behavior differs while the API stays the same — the book's other
+- Only behavior differs while the API stays the same — the patterns book's other
   alternative is the Strategy pattern ([[render-strategy-as-trait-or-closure]]).
 - The state is a runtime input that must move or live in one collection:
   instantiating a type parameter per state makes the states different types,
   which `dyn` or an enum does not ([[use-dyn-for-heterogeneous-collections]]).
 - Code size matters at a crate boundary: each instantiation compiles its own
-  copy — the book flags the binary growth monomorphization brings
+  copy — the patterns book flags the binary growth monomorphization brings
   ([[avoid-monomorphization-at-crate-boundaries]]).
 
 ## Idiomatic
@@ -159,13 +159,14 @@ fail, so in-protocol call sites still pay a `?` or `unwrap`, and "already open"
 The guards themselves are voluntary: add a method tomorrow and forget the check,
 and the impossible sequence is simply accepted. Adding a state is a grep over
 every guard, with no exhaustiveness help because the checks are `if`s, not
-`match`es. The book's verdict on the runtime-enum shape: "every caller of
-`mount_point()` must check for `None` and write code to handle it", even code
+`match`es. The patterns book's verdict on the runtime-enum shape: "every caller
+of `mount_point()` must check for `None` and write code to handle it", even code
 paths that provably never see the other state — it would be "far more optimal to
 cause a compile-time error if the different request types were confused".
 
-The same mistake against the typestate API never reaches runtime; there is no
-`send` on `Connection<Closed>` to call:
+The same mistake against the typestate API — protocol state carried in the type
+parameter, so each state exposes only its own methods — never reaches runtime;
+there is no `send` on `Connection<Closed>` to call:
 
 ```rust,ignore
 // fails: no method named `send` found for struct `Connection<Closed>` in the current scope
@@ -224,8 +225,8 @@ fn main() {
   when the split comes from partial initialization, not a protocol
 - [[prefer-static-dispatch-trait-objects-when-open]] — typestate is static
   dispatch on the state parameter; that note covers when to erase instead
-- [[avoid-monomorphization-at-crate-boundaries]] — the cost the book admits:
-  per-state instantiation duplicates code
+- [[avoid-monomorphization-at-crate-boundaries]] — the cost the patterns book
+  admits: per-state instantiation duplicates code
 - [[seal-traits-for-controlled-extension]] — how to keep the state marker
   unimplementable so outsiders cannot add states
 - [[use-newtype-to-distinguish-same-shaped-values]] — the same instinct at value

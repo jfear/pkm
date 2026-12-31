@@ -18,7 +18,7 @@ Use when:
   nesting is telling you the match is really on the pair.
 - Validating a flag pair from argument parsing (`--bin`/`--lib`): the small grid
   of combinations *is* the spec, and tuple arms read as that truth table,
-  including a `(false, true)`-vs-`(_, false)` default arm for the remainder.
+  including a `(_, false)` default arm for the remainder.
 - Unpacking two `Option`s whose presence/absence cases all differ — the flat
   `(Some(a), Some(b))` / `(Some(a), None)` / … table replaces match-inside-
   match.

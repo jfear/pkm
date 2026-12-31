@@ -6,9 +6,9 @@ updated: 2026-12-29
 
 # Break `Rc`/`Arc` reference cycles with `Weak`
 
-> TL;DR: strong links own, weak links remember — give the back-reference
-> direction (parent pointer, observer list) a `Weak` and `upgrade()` at use, or
-> the cycle keeps every node alive forever and `Drop` never runs.
+> TL;DR: strong links own, weak links remember — give the non-owning link
+> (parent pointer, observer list) a `Weak` and `upgrade()` at use, or the cycle
+> keeps every node alive forever and `Drop` never runs.
 
 ## Use when / avoid when
 
@@ -29,8 +29,8 @@ Avoid `Weak` when:
 - You must keep the target alive across the operation: `upgrade()` once and hold
   the upgraded `Rc`/`Arc` for the duration; a `Weak` can drop its value between
   two calls.
-- The graph is single-threaded but you reach for `Arc`/`Weak` anyway (or the
-  reverse): match the pointer to the threading story — the book's observer uses
+- The graph is single-threaded but you reach for `Arc`/`Weak` anyway: match the
+  pointer to the threading story — idiomatic-rust-book's observer uses
   `Arc`/`Weak` because a subject may notify across threads.
 
 ## Idiomatic
@@ -82,8 +82,8 @@ fn main() {
 }
 ```
 
-The book's observer applies the same rule to notification lists: `Subject`
-stores `Vec<Weak<dyn Observer<Subject = Self>>>`, `attach` pushes
+That observer applies the same rule to notification lists: `Subject` stores
+`Vec<Weak<dyn Observer<Subject = Self>>>`, `attach` pushes
 `Arc::downgrade(&observer)`, `update` iterates
 `self.observers.iter().flat_map(|o| o.upgrade())` — a dead observer simply
 disappears from the round — and `detach` compares `Weak::ptr_eq`. The subject
@@ -145,8 +145,8 @@ other, so dropping every external handle takes both counts from 2 to 1 — and
 stops. The memory is unreachable (no way to name either node) yet never freed,
 and `Drop` never runs, so any file, socket, or lock released there silently
 stays held — the leak is loudest exactly where cleanup mattered
-([[release-resources-in-drop]]). Note also that the counter proves the leak
-rather than trusting it: with `Weak` the same program asserts `LIVE == 0`.
+([[release-resources-in-drop]]). Note also that the `LIVE` counter proves the
+leak rather than trusting it: with `Weak` the same program asserts `LIVE == 0`.
 
 ## Related
 

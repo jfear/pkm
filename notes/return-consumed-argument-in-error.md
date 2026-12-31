@@ -138,9 +138,9 @@ even though on success the clone is pure waste — and the rejected value can
 never be inspected or re-routed, only conjured again from the original. The
 Community Patterns book's motivation is exactly this: "you are forced to clone
 it on every call, which is not very efficient," and its stated costs are mild —
-"slightly more complex error types." The standard library uses the idiom at face
-value: `String::from_utf8` returns `FromUtf8Error`, from which `into_bytes()`
-recovers the original vector.
+"slightly more complex error types." The standard library uses the idiom itself:
+`String::from_utf8` returns `FromUtf8Error`, from which `into_bytes()` recovers
+the original vector.
 
 ## Related
 

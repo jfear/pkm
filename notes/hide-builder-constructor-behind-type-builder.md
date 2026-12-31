@@ -29,7 +29,7 @@ Use `MyType::builder()` when:
 
 Skip the indirection when:
 
-- The builder has earned a name of its own as a domain concept — the
+- The builder has earned a name of its own as a domain concept — std's
   `Command`-style builder that is itself the API;
   [[use-builder-for-complex-construction]] carries that case, where no
   `::builder()` wrapper exists because the builder is what users mean.

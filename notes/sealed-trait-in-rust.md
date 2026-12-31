@@ -6,9 +6,10 @@ updated: 2026-12-30
 
 # Sealed trait in Rust — not architecture but semver armor: three lines of privacy keep a published trait's implementation set in-crate, so the trait can grow without breaking anyone
 
-> TL;DR: make the public trait require a supertrait that lives in a private
-> module (`pub trait T: private::Sealed`); downstream code can call it and bound
-> on it but cannot name `Sealed`, so only your crate implements `T` — and a new
+> TL;DR: make the public trait require a supertrait (a trait implementors must
+> also implement) that lives in a private module
+> (`pub trait T: private::Sealed`); downstream code can call it and bound on it
+> but cannot name `Sealed`, so only your crate implements `T` — and a new
 > required method on `T` stops being a breaking change.
 
 ## The problem in unidiomatic Rust
@@ -177,14 +178,14 @@ decision: close the set with privacy, open it only where extension is the point.
 ## When the language ate it
 
 - You actually wanted invisibility: sealing leaves the trait and all its public
-  methods fully visible; hidden things are
-  `pub(crate)`.[[seal-traits-for-controlled-extension]]
+  methods fully visible; hidden things are `pub(crate)`.
+  [[seal-traits-for-controlled-extension]]
 - The extensible set is fields or enum variants, not trait impls:
   `#[non_exhaustive]` (or a private `_field` crate-internally) is the
   built-in.[^3]
 - The trait is an extension point — users must plug in their own types: sealing
-  turns it into a wall; seal for semver, not
-  hygiene.[[seal-traits-for-controlled-extension]]
+  turns it into a wall; seal for semver, not hygiene.
+  [[seal-traits-for-controlled-extension]]
 - You expect full future-proofing: removing a method or changing a public
   signature on a sealed trait is still breaking.[^1]
 

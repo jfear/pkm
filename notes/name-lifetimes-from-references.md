@@ -98,7 +98,7 @@ fn main() {
 ```
 
 Compiles, and tells the reader nothing. `'a` is a placeholder: when a signature
-grows to `fn tag(catalog: &Catalog<'a>, label: &'a str)` you must replay region
+grows to `fn tag(catalog: &Catalog<'a>, label: &'a str)` you must redo lifetime
 inference to learn that label and rows share a buffer — with role names the
 sharing is literally spelled out. `'report` makes the opposite mistake, naming
 the *type* rather than the reference (the source's mirror counter-example is

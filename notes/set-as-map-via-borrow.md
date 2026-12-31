@@ -6,8 +6,8 @@ updated: 2026-12-29
 
 # Store a `HashSet` and look up by key type via `Borrow` instead of cloning keys into a map
 
-> TL;DR: give a wrapper type `Borrow<str>` plus `Eq`/`Hash` consistent with it,
-> collect the wrappers into a `HashSet`, and `set.get(name)` /
+> TL;DR: implement `Borrow<str>` on a wrapper type, with `Eq`/`Hash` consistent
+> with it, collect the wrappers into a `HashSet`, and `set.get(name)` /
 > `set.contains(name)` find entries by the key without storing a second copy of
 > it.
 

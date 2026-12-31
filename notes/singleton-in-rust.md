@@ -6,11 +6,11 @@ updated: 2026-12-30
 
 # Singleton in Rust — repudiated as architecture, exact as mechanism: pass the value, and let `OnceLock` be the last resort
 
-> TL;DR: Rust implements the GoF mechanism perfectly (`OnceLock`/`Mutex`
-> statics, no `unsafe`) and the culture still says no: the pattern's global
-> access point is treated as a design smell to be threaded through arguments,
-> surviving only behind macro and callback signatures that cannot take a
-> parameter.
+> TL;DR: Rust implements the GoF (Gang of Four) mechanism perfectly
+> (`OnceLock`/`Mutex` statics, no `unsafe`) and Rust culture still says no: the
+> pattern's global access point is treated as a design smell to be threaded
+> through arguments, surviving only behind macro and callback signatures that
+> cannot take a parameter.
 
 ## The pattern (OOP origin)
 
@@ -122,14 +122,15 @@ design.[^4] The safe-static menu in the ecosystem literature (`OnceLock`,
 `thread_local!`, boxed `Lazy`) exists because macro and C-callback seams keep
 forcing the question.[^6]
 
-The positions agree on an ordering and disagree only on the tail: inject by
-default; a static is the last resort, never the first shape.
+The positions agree on an ordering — inject by default, never the first shape —
+and disagree only on the tail: Position two keeps a static as the last resort;
+Position one recommends avoiding globals altogether.
 
 ## When it earns its keep
 
 - The access point genuinely cannot take an argument: a `log`-style macro, a
-  third-party callback with a fixed signature, an interner used from `Display`
-  impls that cannot thread state.
+  third-party callback with a fixed signature, an interner (a shared-value
+  deduplicator) used from `Display` impls that cannot thread state.
 - True process constants with expensive setup: a compiled regex table, a
   read-only font atlas — initialize once with `OnceLock<T>` (no `Mutex` needed,
   the value stays immutable) and hand out `&'static T`.
@@ -140,7 +141,7 @@ default; a static is the last resort, never the first shape.
 
 The pattern's other half — *enforced* uniqueness — is what Rust culture eats,
 not its compiler. Constructors are ordinary associated functions, so "private
-constructor" is just module privacy; nothing stops every `main` from creating
+constructor" is just module privacy; nothing stops a `main` from creating
 another instance — and that freedom is treated as the point: two independent
 calculator runs, two tests, two sessions each get fresh state, which the GoF
 contract forbids.[^1] [^3] The replacement idiom is dependency injection by
@@ -149,6 +150,8 @@ inject it at construction) into every function that needs it, and let signatures
 state the dependency.[^3] The rule-level versions of both halves — refuse the
 global, and initialize the unavoidable static safely — live in
 [[avoid-global-mutable-state]] and [[lazy-init-globals-with-once-lock]].
+
+In code, the dependency enters through the constructor:
 
 ```rust
 struct QcThresholds {
@@ -186,6 +189,8 @@ fn main() {
     println!("injected thresholds: the dependency is in the type, not the room");
 }
 ```
+
+The dependency is in the type; the global access point has nothing left to do.
 
 ## Related
 

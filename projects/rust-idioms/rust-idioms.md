@@ -14,24 +14,26 @@ updated: 2026-12-30
 ## Question
 
 How do we turn nine overlapping local sources (Community Patterns book,
-VignetteLabs design-patterns, rust-best-practices, API guidelines, and friends
-in `~/Sources`) into one note per concept — each with a `Use when / avoid when`
-payload and a compiled good/bad example pair — without baking the sources' heavy
-duplication into the vault?
+design-patterns-rust, rust-best-practices, API guidelines, and five more, all in
+`~/Sources` and catalogued in [[rust-idioms-recipe]] §Source table) into one
+note per concept — each with a `Use when / avoid when` payload and a compiled
+good/bad example pair — without baking the sources' heavy duplication into the
+vault?
 
 ## Current answer
 
 The frozen recipe: see [[rust-idioms-recipe]]. Summary —
 
-- **Concept-first hybrid**: Wave A indexes every source's rules into one
-  deduplicated, tiered [[rust-idioms-ledger]]; waves 1–5 write one note per kept
-  concept. Source notes are coverage maps only, never summaries.
+- **Concept-first hybrid**: Wave A (the opening scan) indexes every source's
+  rules into one deduplicated, tiered [[rust-idioms-ledger]]; waves 1–5 write
+  one note per kept concept. Source notes are coverage maps only, never
+  summaries.
 - **Verified-only commits**: ledger statuses
   (`indexed → drafted → verified → committed`) carried the state wave to wave;
   only verify-green notes were committed.
-- **Five themed waves** (error handling; ownership & types; API design; GoF
-  patterns; Community/FFI patterns), worked after a wave-0 that builds the
-  snippet-compile script.
+- **Five themed waves** (error handling; ownership & types; API design; the
+  Gang-of-Four (GoF) patterns; Community/FFI (foreign-function-interface)
+  patterns), worked after a wave-0 that builds the snippet-compile script.
 - **Skill shipped** (wave 6): `.agents/skills/rust-idioms/SKILL.md` triggers on
   writing/refactoring/reviewing Rust and names the 161 note slugs by wave — it
   retrieves notes, it does not restate rules.
@@ -48,7 +50,8 @@ The frozen recipe: see [[rust-idioms-recipe]]. Summary —
   `Design-Patterns-and-Best-Practices-in-Rust` — guidance only in `.rs`) and a
   third (`design-patterns-rust`) splits its advice between markdown and code, so
   Wave A indexes Rust files as well as prose. The 150–250 candidate estimate
-  predates the census and is treated as unverified until Wave A counts for real.
+  predated the census; Wave A replaced it with measured counts (234 rows: 161
+  kept, 73 cut).
 
 ## How it was built
 
@@ -68,13 +71,13 @@ the recipe, not a prompt, carries the contract.
   | 5    | Community & FFI                                          | 18 notes                                                          | 2026-12-30 |
   | 6    | skill                                                    | `.agents/skills/rust-idioms/SKILL.md`, retrieval-only             | 2026-12-30 |
 
-Notes were written by serial worker subagents in batches of four (ivy serves one
-model at a time, so no parallel fan-out); every note went verify-green (compile
-`-D warnings`, assertions run, `ignore` blocks fail as declared),
-`panache format`, then the `pkm-note-review` gate before commit. The verify
-script lives at `.agent-work/verify_snippets.py` (untracked scratch — save it
-before cleaning if the contract will ever be enforced again). The per-wave task
-file this section replaces is preserved in git history:
+Notes were written by serial worker subagents in batches of four (the local
+model server serves one model at a time, so no parallel fan-out); every note
+went verify-green (compile `-D warnings`, assertions run, `ignore` blocks fail
+as declared), `panache format`, then the `pkm-note-review` gate before commit.
+The verify script lives at `.agent-work/verify_snippets.py` (untracked scratch —
+save it before cleaning if the contract will ever be enforced again). The
+per-wave task file this section replaces is preserved in git history:
 `git log --follow -- projects/rust-idioms/rust-idioms-tasks.md`.
 
 ## Done when

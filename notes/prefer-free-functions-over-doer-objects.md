@@ -28,7 +28,8 @@ Keep a free function when:
 Give the behavior a receiver when:
 
 - The object holds real state across calls or beyond them — then the receiver is
-  not incidental and C-METHOD applies ([[prefer-methods-over-free-functions]]).
+  not incidental and api-guidelines' C-METHOD applies
+  ([[prefer-methods-over-free-functions]]).
 - Construction is validated, expensive, or reused for several operations: that
   is an object, not a doer; a builder accumulating options across setter calls
   is state, not staging ([[use-builder-for-complex-construction]]).
@@ -126,8 +127,8 @@ accept: does the struct's state outlive the call? Yes — method; no — functio
 
 ## Related
 
-- [[prefer-methods-over-free-functions]] — the other half of this register
-  entry: with a real receiver, api-guidelines wants a method
+- [[prefer-methods-over-free-functions]] — the other side of the same dispute:
+  with a real receiver, api-guidelines wants a method
 - [[show-mutation-in-self-receiver]] — the receiver earns its place by
   advertising state change; a doer has no state to advertise
 - [[use-builder-for-complex-construction]] — the object that is not a doer: a

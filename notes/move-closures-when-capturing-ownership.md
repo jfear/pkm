@@ -48,10 +48,11 @@ fn main() {
 
 `move || cookie` is the book's `consumer` example: the `String` moves into the
 closure, and the closure is now its owner — which is also why the book notes a
-second `consumer()` call is an error: `FnOnce` bodies consume the captures, and
-the moved-out slot is empty the second time. In `greeter`, `move` is what lets
-the returned `impl Fn()` carry `name` past the function's scope: the closure
-owns its environment, so nothing points back into a dead frame.
+second `consumer()` call is a compile error: a `FnOnce` closure (callable only
+once) consumes its captures, so there is nothing left to move out on a second
+call. In `greeter`, `move` is what lets the returned `impl Fn()` carry `name`
+past the function's scope: the closure owns its environment, so nothing points
+back into a dead frame.
 
 ## Non-idiomatic
 

@@ -20,8 +20,8 @@ Use `Default` when:
   `#[derive(Default)] struct Foo { bar: Option<Bar> }` where the BAD one is
   `impl Foo { fn new() -> Foo { Foo { bar: None } } }`.
 - The empty value is real but `derive` cannot produce it (a non-zero starting
-  capacity, a tuned size): the guide says "Prefer `Default` even if it has to be
-  implemented manually."
+  capacity, a tuned size): rust-analyzer's guide says "Prefer `Default` even if
+  it has to be implemented manually."
 - You maintain a family of such types and want one construction vocabulary — the
   guide's rationale is "less typing in the common case, uniformity".
 
@@ -36,8 +36,8 @@ Avoid `Default` when:
   caller has more context to determine better defaults"
   ([[config-struct-over-many-params]]).
 - Zero-arg `new` carries established expectations: the same guide rules "Use
-  `Vec::new` rather than `vec![]`", and the patterns book argues users expect
-  `new` to exist "even if it is functionally identical to default"
+  `Vec::new` rather than `vec![]`", and the Community Patterns book argues users
+  expect `new` to exist "even if it is functionally identical to default"
   ([[provide-new-associated-constructors]]).
 
 ## Idiomatic
@@ -122,8 +122,8 @@ the mediation recorded at [[provide-new-associated-constructors]].
 
 ## Related
 
-- [[provide-new-associated-constructors]] — the other half of this register
-  entry, and the api-guidelines mediation ("both, same behaviour")
+- [[provide-new-associated-constructors]] — the other side of the same dispute,
+  and the api-guidelines mediation ("both, same behaviour")
 - [[implement-default-for-composeable-types]] — what choosing the trait buys:
   `..Default::default()` and `*_or_default` composition
 - [[config-struct-over-many-params]] — the guide's own no-`Default` carve-out: a

@@ -29,7 +29,7 @@ Use instead:
 - `Vec<Box<dyn Animal>>` when the set is open — anyone can implement the trait,
   elements are chosen at runtime.
 - An enum (`enum Pet { Dog(Dog), Cat(Cat) }`) when you own every variant: no
-  heap, no vtable, and `match` stays exhaustive.
+  heap, no vtable (the runtime dispatch table), and `match` stays exhaustive.
 - One generic call per site — `fn describe<A: Animal>(a: A)` — when the values
   never need to live in the same collection
   ([[prefer-static-dispatch-trait-objects-when-open]]).
@@ -134,29 +134,30 @@ fn main() {
 Worse — this *cannot compile*, and no legal rewrite keeps the generic. The
 book's ch2 files this under its "Designing for Object Orientation" anti-pattern:
 traits are not inheritance, so `Pet<Dog>` and `Pet<Cat>` are distinct types that
-share no supertype; `Vec` needs one `T`, and E0308 says so. api-guidelines names
-the same wall from the generic side (C-GENERIC, "homogeneous types"): "if `T` is
-a type parameter, it stands for a *single* actual type. [...] Sometimes
-heterogeneous collections are useful; see trait objects." The fix is to stop
-encoding "the animal's species" in the struct's type: erase it
-(`Box<dyn Animal>` above), or, if the set is closed and owned, make the
-collection itself the enum and keep dispatch as `match`.
+share no supertype; `Vec` needs one `T`, and E0308 (rustc's mismatched-types
+error) says so. api-guidelines names the same wall from the generic side
+(C-GENERIC, "homogeneous types"): "if `T` is a type parameter, it stands for a
+*single* actual type. [...] Sometimes heterogeneous collections are useful; see
+trait objects." The fix is to stop encoding "the animal's species" in the
+struct's type: erase it (`Box<dyn Animal>` above), or, if the set is closed and
+owned, make the element type an enum and keep dispatch as `match`.
 
 The other camp, fairly stated: erasure is not free, so don't reach for `dyn`
 where nothing is actually heterogeneous. C-OBJECT's disadvantage list — "Dynamic
 dispatch and fat pointers [...] indirection and vtable dispatch, which can carry
 a performance penalty", no generic methods, no `Self` — applies to every boxed
-pet, and idiomatic-rust-book's ch02 shows the default when call sites do know
-their types: a generic `describe_type<T: SelfDescribing>` compiled to direct
-calls. If each pet is handled one at a time by statically-known code, keep
-`Pet<T>`; erase only at the boundary where mixing actually happens, and prefer
-an enum when you own the variant list
-([[match-exhaustively-on-internal-enums]]).
+pet (a `&dyn`/`Box<dyn>` value is a fat pointer: data address plus vtable), and
+idiomatic-rust-book's ch02 shows the default when call sites do know their
+types: a generic `describe_type<T: SelfDescribing>` compiled to direct calls. If
+each pet is handled one at a time by statically-known code, keep `Pet<T>`; erase
+only at the boundary where mixing actually happens, and prefer an enum when you
+own the variant list ([[match-exhaustively-on-internal-enums]]).
 
 ## Related
 
-- [[generics-minimize-parameter-assumptions]] — the same register entry from
-  api-guidelines' side; its "homogeneous types" disadvantage *is* this note
+- [[generics-minimize-parameter-assumptions]] — the api-guidelines side of the
+  same dyn-vs-generics decision; its "homogeneous types" disadvantage *is* this
+  note
 - [[avoid-monomorphization-at-crate-boundaries]] — another reason the `dyn` fix
   helps: the erased core compiles once
 - [[prefer-static-dispatch-trait-objects-when-open]] — the decision rule this

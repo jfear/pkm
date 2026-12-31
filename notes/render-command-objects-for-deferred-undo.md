@@ -19,12 +19,14 @@ Use when:
   "executed or invoked in some order later at different time", stored so
   "reapply the changes later if the system crashes".
 - You need undo/redo: push each successful command onto a history vector, pop
-  and invert in reverse (design-patterns-rust's history array; DPBP ch7 adds an
-  `undo_stack` for redo and captures `previous_*` state at `execute` time).
+  and invert in reverse (design-patterns-rust's history array; Design Patterns
+  and Best Practices in Rust (DPBP) ch7 adds an `undo_stack` for redo and
+  captures `previous_*` state at `execute` time).
 - The commands are bare functions with no captures: skip the trait and store
   `fn`/closures — the patterns book's function-pointer approach "does not
-  exploit dynamic dispatch"; a command that grows its own state (a `backup`
-  field for undo) graduates to a trait object.
+  exploit dynamic dispatch" (the runtime method choice through a trait object);
+  a command that grows its own state (a `backup` field for undo) graduates to a
+  trait object.
 
 Avoid when:
 
@@ -186,10 +188,10 @@ runtime borrow-flag checks inside every method: a UI callback that holds a
 borrow while running history meets `borrow_mut` and panics. `Rc`/`RefCell` are
 also `!Send`, so a command queue can no longer move to a worker thread. And the
 cycle is one refactor away: undo history belongs to the app, and once `App` owns
-the history vector, app → commands → app is a reference cycle needing `Weak`
-([[break-rc-cycles-with-weak]]). The idiomatic block passes `&mut App` into
-`execute`/`undo` per call — same information, checked at compile time. DPBP ch7
-is the same object-capability shape scaled up:
+the history vector, app → commands → app is a reference cycle needing `Weak`,
+the non-owning handle ([[break-rc-cycles-with-weak]]). The idiomatic block
+passes `&mut App` into `execute`/`undo` per call — same information, checked at
+compile time. DPBP ch7 is the same context-as-argument shape scaled up:
 `Command::execute(&mut self, calculator: &mut Calculator)` with
 `CommandProcessor` keeping `history` and an `undo_stack` for redo.
 

@@ -7,10 +7,10 @@ updated: 2026-12-31
 # Ledger: design-patterns reference backlog
 
 > TL;DR: the durable state of [[rust-design-patterns]], frozen at close
-> 2026-12-31: all 36 rows `committed` — 23 GoF rows (waves 1–3) + 13 Rust-native
-> rows (waves 5–7, curated in wave 4). To extend the corpus, claim a new row and
-> follow [[rust-design-patterns-recipe]] as waves 1–7 did. ⚔ = sources disagree;
-> the note shows both positions.
+> 2026-12-31: all 36 rows `committed` — 23 GoF (Gang-of-Four) rows (waves 1–3) +
+> 13 Rust-native rows (waves 5–7, curated in wave 4). To extend the corpus,
+> claim a new row and follow [[rust-design-patterns-recipe]] as waves 1–7 did. ⚔ =
+> sources disagree; the note shows both positions.
 
 Source keys: **RG** = RefactoringGuru/design-patterns-rust (CC BY-NC-ND:
 link/paraphrase only); **EW** = Williams, *Design Patterns and Best Practices in
@@ -61,8 +61,8 @@ meta-verdict, already `contested` in the atomics).
 
 ## Wave 4 — curation (done 2026-12-30, frozen with the owner)
 
-Candidate pool: EW ch9–12, CB idiom/pattern pages, web staples (pre-freeze table
-in git history `eba7042`). Curation decisions:
+Candidate pool: EW ch9–12, CB idiom/pattern pages, web staples (widely cited
+blog posts; pre-freeze table in git history `eba7042`). Curation decisions:
 
 - **EW ch9 → 2 notes**: `modules-as-interfaces-in-rust` absorbs "data flows
   downward"; `contained-mutability-in-rust` stands alone; "pack lightly" dropped
@@ -74,16 +74,17 @@ in git history `eba7042`). Curation decisions:
   [[return-consumed-argument-in-error]]; constructor/default idioms — already
   atomics [[prefer-default-over-zero-arg-new]],
   [[provide-new-associated-constructors]], [[builder-in-rust]].
-- **Web staples**: ZST zero-value markers absorbed by `typestate-in-rust`;
-  handles/capabilities dropped — no single source, adjacent idea already in
-  [[capability-flags-not-version-negotiation]].
+- **Web staples**: zero-sized-type (ZST) marker types absorbed by
+  `typestate-in-rust`; handles/capabilities dropped — no single source, adjacent
+  idea already in [[capability-flags-not-version-negotiation]].
 
-Frozen shape: waves 5–7, three batches of 4–5, one `pkm-note-review` gate per
-batch as in waves 1–3. Schema = recipe schema **without**
-`## The pattern (OOP origin)`, replaced by `## The problem in unidiomatic Rust`;
-filenames keep the `<slug>-in-rust.md` convention. Ecosystem lens carries into
-every note: record the de facto crate(s) embodying the pattern via
-[blessed.rs/crates](https://blessed.rs/crates) and cite them alongside std.
+Frozen shape: waves 5–7, three batches of 4–5, one `pkm-note-review` gate (a
+different model reviews the batch) per batch as in waves 1–3. Schema = recipe
+schema **without** `## The pattern (OOP origin)`, replaced by
+`## The problem in unidiomatic Rust`; filenames keep the `<slug>-in-rust.md`
+convention. Ecosystem lens carries into every note: record the de facto crate(s)
+embodying the pattern via [blessed.rs/crates](https://blessed.rs/crates) and
+cite them alongside std.
 
 ## Wave 5 — Rust-native: type system
 
@@ -117,8 +118,14 @@ every note: record the de facto crate(s) embodying the pattern via
 
 - RG has no `interpreter` directory (README claims "all 23" but ships 22 +
   simple-factory + static-creation-method). Interpreter needs CB + web sourcing;
-  flag a Kagi pass when its batch starts. (resolved in wave 3: the note shipped
-  with CB + web sourcing and the alive-vs-dissolved ⚔ on 2026-12-30)
+  flag a Kagi web-search pass when its batch starts. (resolved in wave 3: the
+  note shipped with CB + web sourcing and the alive-vs-dissolved ⚔ on
+  2026-12-30)
+- Wave-6 web-pass keys: **Bos ch1** = Joshua (Mara) Bos, *Rust Atomics and
+  Locks* (O'Reilly, 2023), ch1 §"Interior Mutability"; **pitdicker** = Sebastian
+  Dröge, "Interior mutability patterns" (pitdicker.github.io); "Rust Reference"
+  and "std docs" = the Rust Reference's "Interior mutability" page plus the
+  `std::cell` module docs.
 - EW chapter numbers are pattern-level sections confirmed from the book's TOC
   (Apr 2026 edition); writers paraphrase, never quote long.
 - Rows marked "thin": the atomic covers an adjacent idiom, not the pattern — the

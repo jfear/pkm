@@ -7,8 +7,8 @@ updated: 2026-12-30
 # Render Strategy as a trait bound or a stored `fn`/closure, not an abstract-class hierarchy
 
 > TL;DR: pluggable behavior enters a Rust API as a generic bound or a stored
-> `fn` pointer/closure; the GoF abstract-class-plus-subclasses scaffolding is
-> what traits and function values already give you for free.
+> `fn` pointer/closure; the Gang of Four (GoF) abstract-class-plus-subclasses
+> scaffolding is what traits and function values already give you for free.
 
 ## Use when / avoid when
 
@@ -31,8 +31,8 @@ Avoid when:
 
 - Nothing is extensible but you still box a base trait — a `Box<dyn Strategy>`
   field for two algorithms named in `main` pays an allocation and a vtable hop
-  for openness nobody consumes
-  ([[prefer-static-dispatch-trait-objects-when-open]]).
+  (the runtime method lookup a `dyn` trait object performs) for openness nobody
+  consumes ([[prefer-static-dispatch-trait-objects-when-open]]).
 - You are transliterating the GoF "abstract class" itself: Rust has no
   subclassing, so the base trait grows an `as_any` downcast hatch for
   subclass-specific knobs ([[avoid-downcasting-trait-objects]],
@@ -174,15 +174,17 @@ functions and closures "inject behavior right into the object without complex
 interface definition" (design-patterns-rust).
 
 The counter-position, fairly stated: trait-object Strategy is right when the set
-is genuinely open. DPBP's ch7 calculator keeps `Box<dyn EvaluationStrategy>` and
-`Box<dyn PrecisionStrategy>` fields on `ExpressionEvaluator` with
+is genuinely open. Design Patterns and Best Practices in Rust (DPBP) ch7's
+calculator keeps `Box<dyn EvaluationStrategy>` and `Box<dyn PrecisionStrategy>`
+fields on `ExpressionEvaluator` with
 `set_evaluation_strategy`/`set_precision_strategy` setters, because it swaps a
 recursive-descent parser for a shunting-yard one and the precision policy at
 runtime. The trade-off in one place: closures and `fn` items — zero ceremony,
 static dispatch at the call site, captures need `Box<dyn Fn>`; enum + `match` —
 one type, data per variant, exhaustiveness, but every consumer recompiles when a
 variant changes; `Box<dyn Trait>` — independent extensibility, per-call
-indirection, and no return of `Self` from the trait.
+indirection, and no return of `Self` from the trait
+([[keep-public-traits-object-safe]]).
 
 ## Related
 
@@ -191,7 +193,7 @@ indirection, and no return of `Self` from the trait.
 - [[accept-callbacks-as-generic-fn-traits]] — the signature side: take `F: Fn…`
   bounds, not `&dyn Fn`
 - [[use-dyn-for-heterogeneous-collections]] — when a queue of strategies forces
-  erasure
+  erasure (hiding the concrete types behind `dyn`)
 - [[simple-factory-function-returns-enum-or-dyn]] — where the closed enum choice
   gets constructed
 - [[match-exhaustively-on-internal-enums]] — the checking enum-as-strategy keeps

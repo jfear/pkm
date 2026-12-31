@@ -7,9 +7,9 @@ updated: 2026-12-30
 # Prefer a method with a receiver over a free function taking the value as first argument
 
 > TL;DR: an operation clearly associated with a type lives in `impl T` behind a
-> `self` receiver — no import, autoborrow, discoverable in the type's rustdoc;
-> the contested case is a "receiver" that is only a bag of arguments
-> ([[prefer-free-functions-over-doer-objects]]).
+> `self` receiver — no import, no `&` written at the call, discoverable in the
+> type's rustdoc; the contested case is a "receiver" that is only a bag of
+> arguments ([[prefer-free-functions-over-doer-objects]]).
 
 ## Use when / avoid when
 
@@ -17,13 +17,13 @@ Use a method when:
 
 - The operation is clearly associated with a particular type: `deck.draw(2)`
   belongs on `Deck`, and a reader browsing rustdoc should find it there —
-  C-METHOD sells methods on the question "what can I do with a value of type
-  `T`".
+  api-guidelines' C-METHOD sells methods on the question "what can I do with a
+  value of type `T`".
 - You want the call site short without imports or qualification: the caller
-  needs only a value of the type, and invocation autoborrows, mutable borrows
-  included.
+  needs only a value of the type, and invocation autoborrows — the `.` call
+  writes the `&` or `&mut` for you, mutable borrows included.
 - Ownership distinctions belong at the call site: `self`, `&self`, `&mut self`
-  convey consumption more clearly than a first argument, and the receiver shows
+  convey them more clearly than a first argument, and the receiver shows
   mutation in the type the caller already holds
   ([[show-mutation-in-self-receiver]]).
 
@@ -111,8 +111,8 @@ types ([[prefer-free-functions-over-doer-objects]]).
 
 ## Related
 
-- [[prefer-free-functions-over-doer-objects]] — the other half of this register
-  entry: when the "receiver" is only a bag of arguments, free function wins
+- [[prefer-free-functions-over-doer-objects]] — the other side of the same
+  dispute: when the "receiver" is only a bag of arguments, free function wins
 - [[show-mutation-in-self-receiver]] — the receiver's payoff once the operation
   is a method: the signature advertises state change
 - [[extend-foreign-types-via-extension-traits]] — for foreign types the answer

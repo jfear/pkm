@@ -23,7 +23,7 @@ Use `TryFrom` when:
   ([[domain-error-enum-per-crate]]): a `Result` is a value; a panic is an abort
   of the caller's control flow.
 
-Keep `From` (avoid `TryFrom`) when:
+Keep `From` (avoid `TryFrom`: std supplies it for every `From` type) when:
 
 - The conversion truly cannot fail: widening (`From<u16> for u32`), or when the
   input's *type* already proves the invariant — idiomatic-rust-book's

@@ -75,7 +75,7 @@ compiles even though every consumer was written against the sorted invariant.
 The reader — or a future editor — must scan the entire remaining scope to find
 out whether the value can still change; the sealed version answers that in one
 look. The book lists the honest cost of the idiom: one extra line, and in the
-nested-block variant, extra indentation.
+nested-block variant ([[scope-mut-to-construction]]), extra indentation.
 
 ## Related
 

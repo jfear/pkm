@@ -7,17 +7,18 @@ updated: 2026-12-30
 # Use Visitor only for open or foreign type sets; prefer `match` on your enums
 
 > TL;DR: if you own the enum, the operation is a method and `match` gives
-> exhaustiveness for free; Visitor earns its double dispatch only where the set
-> of producers or element types is open or foreign — the serde data-model shape.
+> exhaustiveness for free; the Visitor pattern earns its double dispatch
+> (element type and visitor type each pick a method) only where the set of
+> producers or element types is open or foreign — the serde data-model shape.
 
 ## Use when / avoid when
 
 Use Visitor when:
 
-- The producer side is open or foreign: many formats must drive one operation,
-  as in serde's data model — a `Visitor` is implemented for the deserializable
-  type and passed to a `Deserializer`, which "accepts and drives" it
-  (design-patterns-rust).
+- The producer side is open or foreign (owned outside this crate): many formats
+  must drive one operation, as in serde's data model — a `Visitor` is
+  implemented for the deserializable type and passed to a `Deserializer`, which
+  "accepts and drives" it (design-patterns-rust).
 - The elements are trait objects or heterogeneous trees you cannot enumerate in
   one `match`, and the walk must accumulate state between nodes — the patterns
   book: a visitor object "allows the visitor to be stateful and thus communicate
@@ -25,8 +26,9 @@ Use Visitor when:
 
 Avoid when:
 
-- You own every variant of an enum: write an inherent method with `match` —
-  exhaustiveness checking points at every site when a variant changes
+- You own every variant of an enum: write an inherent method (a plain method
+  defined directly on the enum, not in a trait) with `match` — exhaustiveness
+  checking points at every site when a variant changes
   ([[match-exhaustively-on-internal-enums]]); the Visitor alternative routes the
   same dispatch through `&mut dyn` and per-visitor methods that cannot return a
   value, so results ride on visitor state.
@@ -34,9 +36,9 @@ Avoid when:
   you can use an iterator-like pattern".
 - Watch the hollow core either way: the patterns book's own AST visitor does its
   real work inside `match *e`, and its suggested "noop default methods" let a
-  new node type pass silently instead of failing the build; DPBP ch8's
-  accept-based Visitor still dispatches through an
-  `as_any().downcast_ref::<…>()` ladder — the match retold at runtime
+  new node type pass silently instead of failing the build; Design Patterns and
+  Best Practices in Rust (DPBP) ch8's accept-based Visitor still dispatches
+  through an `as_any().downcast_ref::<…>()` ladder — the match retold at runtime
   ([[avoid-downcasting-trait-objects]]).
 
 ## Idiomatic

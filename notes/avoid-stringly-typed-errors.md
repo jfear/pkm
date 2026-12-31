@@ -123,7 +123,7 @@ break. `?` stops cooperating — there is no meaningful
 `impl From<ParseFloatError> for String`, so each boundary needs a hand-written
 `map_err(format!)`, and no downstream crate can sensibly implement `From` for
 your error either; that last argument is the API guidelines' stated case against
-`()`, and `String` inherits it (plus `()` gets `Error` and `Display` not at
+`()`, and `String` inherits it (plus `()` gets neither `Error` nor `Display` at
 all). And `Err(())` says nothing: a failed `unwrap()` prints the literal `()`,
 leaving the user to write the error message for you.
 

@@ -20,7 +20,7 @@ stable toolchain with `-D warnings` — and chapter-level source citations.
 ## How to use
 
 1. Scan the slugs below for the situations in your task — the slug **is** the
-   rule, in imperative kebab-case. Read every match in full; copy its
+   rule, compressed to kebab-case. Read every match in full; copy its
    `Idiomatic` shape and heed its `avoid when` clauses.
 2. Reviewing a diff: map each hunk to applicable slugs and cite slugs in
    feedback, so advice is checkable.
@@ -127,8 +127,8 @@ module hygiene:
 
 ## GoF patterns in Rust (wave 4 — 19)
 
-Always start at `skip-gof-patterns-rust-features-cover` — the pattern may
-already be an enum, iterator, `Drop`, or closure:
+Always start at `skip-gof-patterns-rust-features-cover` — the GoF (Gang of Four)
+pattern may already be an enum, iterator, `Drop`, or closure:
 
 `abstract-factory-via-associated-types`,
 `chain-handlers-only-when-order-is-domain-data`,
@@ -147,8 +147,8 @@ already be an enum, iterator, `Drop`, or closure:
 
 ## Unsafe, FFI & crate engineering (wave 5 — 18)
 
-Unsafe policy, the FFI boundary, crate structure and lint policy, macros,
-performance and async:
+Unsafe policy, the FFI (foreign function interface) boundary, crate structure
+and lint policy, macros, performance and async:
 
 `accept-ffi-strings-as-borrowed-cstr`, `avoid-intermediate-collections`,
 `benchmark-data-structure-choices`, `buffer-raw-file-io`,

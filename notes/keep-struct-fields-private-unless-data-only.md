@@ -36,9 +36,9 @@ Private fields are required when:
   methods" for hidden fields, while rust-analyzer is blunt — "Never provide
   setters." A setter that does not re-enforce the invariant undoes the privacy
   that motivated hiding the field; a setter that does re-enforce it is an
-  intent-named method with a field-shaped name (`rename`, not `set_first_name`).
-  Where an invariant exists, expose intent or reconstruction; where none exists,
-  the debate dissolves — make the field public.
+  intent-named method, not a field-shaped setter (`rename`, not
+  `set_first_name`). Where an invariant exists, expose intent or reconstruction;
+  where none exists, the debate dissolves — make the field public.
 
 ## Idiomatic
 
@@ -137,9 +137,9 @@ struct; no — private field, enforced constructor, borrowed getter.
 - [[config-struct-over-many-params]] — the data-transfer config struct whose
   public fields this rule endorses
 - [[mark-public-types-non-exhaustive]] — what lets a public-field struct absorb
-  new fields without breaking literal construction
-- [[use-builder-for-complex-construction]] — the construction path when a model
-  struct outgrows plain constructors
+  new fields as a non-breaking change, at the cost of downstream struct literals
+- [[use-builder-for-complex-construction]] — the construction path when an
+  invariant-bearing struct outgrows plain constructors
 - [[implement-default-for-composeable-types]] — `..Default::default()` above:
   public fields plus `Default` are the composing pair
 

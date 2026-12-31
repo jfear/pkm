@@ -9,8 +9,8 @@ updated: 2026-12-30
 > TL;DR: the pattern's conditional-soup problem is real, but Rust's answer is
 > usually the machine rendered as an enum — states as variants, events as
 > `match` arms, exhaustiveness for free; trait-object states stay alive where
-> the state set is genuinely open, and typestate beats both when invalid
-> transitions should be rejected before runtime.
+> the state set is genuinely open, and typestate (state carried in the type)
+> beats both when invalid transitions should be rejected before runtime.
 
 ## The pattern (OOP origin)
 
@@ -55,13 +55,14 @@ states remain representable.[^1]
 
 Rust has three renderings on a spectrum of how much of the machine the type
 system checks, and the local sources cover the dynamic end of it.
-Design-patterns-rust's music player is the pattern straight from the FSM
-playbook: a `State` trait whose event methods consume `self: Box<Self>` and
-return the `Box<dyn State>` that follows, so a transition moves the token and
-the old state cannot be used again; state-neutral buttons (`next`, `prev`) get
-default implementations on the `impl dyn State` block. The chapter points at the
-Rust Book's object-oriented walkthrough as the canonical detailed treatment.[^2]
-Williams runs the same shape for calculator modes — the context holds
+Design-patterns-rust's music player is the pattern straight from the
+finite-state-machine (FSM) playbook: a `State` trait whose event methods consume
+`self: Box<Self>` and return the `Box<dyn State>` that follows, so a transition
+moves the token and the old state cannot be used again; state-neutral buttons
+(`next`, `prev`) get default implementations on the `impl dyn State` block
+(methods callable on any `dyn State`). The chapter points at the Rust Book's
+object-oriented walkthrough as the canonical detailed treatment.[^2] Williams
+runs the same shape for calculator modes — the context holds
 `Box<dyn CalculatorState>` with Standard/Scientific/Programmer
 implementations.[^3]
 
@@ -146,11 +147,11 @@ fn main() {
 Why the rendering takes this shape: the pattern exists because OOP states had to
 be objects to get polymorphism; Rust gets dispatch on a *closed* choice from
 `match` on an enum — zero-sized or payload-carrying variants, no allocation, no
-vtable, and the entire transition table visible to both the exhaustiveness
-checker and anyone reading the file. `Box<dyn State>` buys only one thing enum
-cannot: states added without recompiling the machine. If what you want is *this
-call sequence does not compile*, neither rendering applies — state moves into a
-generic parameter, which is typestate:
+vtable (the runtime dispatch table), and the entire transition table visible to
+both the exhaustiveness checker and anyone reading the file. `Box<dyn State>`
+buys only one thing enum cannot: states added without recompiling the machine.
+If what you want is *this call sequence does not compile*, neither rendering
+applies — state moves into a generic parameter, which is typestate:
 [[encode-typestate-in-generic-parameter]]. The write-time rule, enum first and
 `dyn State` for open sets, is [[prefer-enum-state-machines-over-state-objects]].
 
@@ -171,11 +172,11 @@ catches new states at compile time where dyn silently falls through, and enum
 states are values — `Debug`, comparable, and serializable, so a machine can be
 checkpointed or sent over the wire (see [[memento-in-rust]]). On this reading,
 the Book's chapter teaches the pattern precisely so readers can see the
-trade-off, and the community verdict — the write-time rule — is enum first:
-trait-object states only when the set is
-open.[[prefer-enum-state-machines-over-state-objects]] And where the goal is
-preventing invalid transitions at all, both lose to typestate, which moves the
-state from a runtime value to a compile-time parameter.
+trade-off, and the community verdict — the write-time rule
+[[prefer-enum-state-machines-over-state-objects]] — is enum first: trait-object
+states only when the set is open. And where the goal is preventing invalid
+transitions at all, both lose to typestate, which moves the state from a runtime
+value to a compile-time parameter.
 
 ## When it earns its keep
 
@@ -192,9 +193,11 @@ state from a runtime value to a compile-time parameter.
 - Closed state set (which is most of them): enum + `match` — smaller, faster,
   checkable; the trait-object scaffold adds nothing to prove.[^1]
 - Invalid sequences must be impossible, not handled: typestate via a
-  `PhantomData` state parameter — [[encode-typestate-in-generic-parameter]].
-- Stateless "shared state instances" GoF hinted at: Rust states with no data are
-  ZSTs; if you need the object style, you instantiate nothing.
+  `PhantomData` state parameter (a zero-sized marker encoding the state type) —
+  [[encode-typestate-in-generic-parameter]].
+- Stateless "shared state instances" the Gang of Four (GoF) hinted at: Rust
+  states with no data are ZSTs (zero-sized types); if you need the object style,
+  you instantiate nothing.
 - One-off stage checks in a linear flow (`if phase == X`): a plain ordering of
   function calls with owned tokens — move the value to the next step's signature
   — eats the machine wholesale.

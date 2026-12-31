@@ -7,8 +7,8 @@ updated: 2026-12-30
 # Add the behavior to the trait instead of downcasting `&dyn Any` to concrete types
 
 > TL;DR: when a trait-object call site needs a concrete type's method, extend
-> the trait so `dyn` can see it; reserve `as_any`/`downcast_ref` for traits you
-> cannot change.
+> the trait so `dyn` can see it; reserve `as_any`/`downcast_ref` (runtime type
+> tests) for traits you cannot change.
 
 ## Use when / avoid when
 
@@ -173,24 +173,24 @@ fn main() {
 ```
 
 Worse: dispatch written by hand, and silently incomplete. The ladder re-creates
-what a vtable already does — pick the arm for the runtime type — but does it
-outside the type system: adding `Frost` compiles, and every ladder that forgot
-it contributes the `else` branch's `0` at runtime, no error, no warning. The
-same argument applies one notch earlier: `as_any` on the trait advertises
-"downcast me" to every downstream crate forever, so a trait you extend by adding
-a method stays extensible, while a trait you extend by adding type tests freezes
-its consumer code into guess-which-type chains.
+what a vtable (the runtime dispatch table) already does — pick the arm for the
+runtime type — but does it outside the type system: adding `Frost` compiles, and
+every ladder that forgot it contributes the `else` branch's `0` at runtime, no
+error, no warning. The same argument applies one notch earlier: `as_any` on the
+trait advertises "downcast me" to every downstream crate forever, so a trait you
+extend by adding a method stays extensible, while a trait you extend by adding
+type tests freezes its consumer code into guess-which-type chains.
 
 The other camp, fairly stated: idiomatic-rust-book ch02 codes `as_any` +
-`downcast_ref` as *the* answer for reaching inherent methods through a
-`Vec<Box<dyn MyTrait>>`, and the technique has real merits — it is completely
-safe (`downcast_ref` returns `Option`, no `unsafe`), and when the trait is
-foreign or frozen it is the only tool available. Read the book's own example
-closely, though: its `trait_hello` impls already delegate to each struct's
-inherent `struct_hello`, so the trait carried the behavior before a single
-downcast ran; the ladder only re-derives what trait dispatch had printed one
-line earlier. Extend the trait first; reach for `Any` when the trait is truly
-not yours to change.
+`downcast_ref` as *the* answer for reaching inherent methods (defined on the
+struct, not on the trait) through a `Vec<Box<dyn MyTrait>>`, and the technique
+has real merits — it is completely safe (`downcast_ref` returns `Option`, no
+`unsafe`), and when the trait is foreign or frozen it is the only tool
+available. Read the book's own example closely, though: its `trait_hello` impls
+already delegate to each struct's inherent `struct_hello`, so the trait carried
+the behavior before a single downcast ran; the ladder only re-derives what trait
+dispatch had printed one line earlier. Extend the trait first; reach for `Any`
+when the trait is truly not yours to change.
 
 ## Related
 

@@ -107,11 +107,11 @@ fn main() {
 }
 ```
 
-Worse: `Finalized` *looks* like a freeze but leaks the inner value through a
-public field, so any owner with `&mut` rewrites the "final" config at will —
-finality is convention, and the compiler enforces nothing. A `Deref`-only
-newtype moves that promise into the type: the same mutation attempt under the
-idiomatic wrapper is E0594 ("cannot assign to data in dereference of
+Worse: `Finalized` *looks* like a freeze but leaks the inner value as a plain
+field, so any owner with `&mut` rewrites the "final" config at will — finality
+is convention, and the compiler enforces nothing. A `Deref`-only newtype moves
+that promise into the type: the same mutation attempt under the idiomatic
+wrapper is E0594 ("cannot assign to data in dereference of
 `Immutable<Config>`"), because nothing can produce `&mut Config` through
 `deref`.
 

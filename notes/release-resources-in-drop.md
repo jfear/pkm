@@ -104,15 +104,16 @@ fn main() {
 }
 ```
 
-`PoolGuard` is the RAII shape from the patterns book: acquisition in `acquire`,
-finalisation in `Drop`, and — while the guard lives — the pool is borrowed, so
-no other path through the pool compiles; use-after-release is a compile error,
-not a runtime hazard. Bind the guard to a name (`let guard = …` or
-`let _guard = …`): a bare `let _ = pool.acquire()` drops the guard
-*immediately*, and the leading-underscore name silences the unused-variable
-warning without changing when the destructor runs. Implementing `Deref` for the
-guard is optional ergonomics (how `MutexGuard` lets you call through to the
-lock's data), not part of the pattern.
+`PoolGuard` is the RAII shape — resource acquisition is initialization — from
+the patterns book: acquisition in `acquire`, finalisation in `Drop`, and — while
+the guard lives — the pool is borrowed, so no other path through the pool
+compiles; use-after-release is a compile error, not a runtime hazard. Bind the
+guard to a name (`let guard = …` or `let _guard = …`): a bare
+`let _ = pool.acquire()` drops the guard *immediately*, and the
+leading-underscore name silences the unused-variable warning without changing
+when the destructor runs. Implementing `Deref` for the guard is optional
+ergonomics (how `MutexGuard` lets you call through to the lock's data), not part
+of the pattern.
 
 ## Non-idiomatic
 

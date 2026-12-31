@@ -18,8 +18,8 @@ Measure when:
   your lookup mix) and the winner will hide behind a public signature or a hot
   loop.
 - Folklore is driving the choice — "linked lists are for insertion", "hash maps
-  are always fast" — the idiomatic-rust-book chapter's answer is a `#[bench]`,
-  not an argument.
+  are always fast" — the idiomatic-rust-book chapter's answer is a `#[bench]`
+  (libtest's nightly benchmark attribute), not an argument.
 - A refactor claims a speedup: without a before/after number it is a style
   change that might be a pessimization.
 
@@ -135,11 +135,12 @@ quietly assumes you already hold the position. The book's shape is the
 corrective: one `#[bench]` per candidate (vec_find / list_find / set_find), a
 realistic corpus built once per bench, and the loop body consuming the result
 (`assert_eq!(nums.iter().find(..), Some(&n))` inside `b.iter`) so the timed work
-cannot be elided — the concern `black_box` makes explicit. Note what the block
-above is *not*: the hand-rolled `Instant` pair is a compile-able sketch of that
-shape. For anything you will act on, use the harness — libtest's `b.iter` as the
-book does, or criterion in newer projects — which calibrates iterations, warms
-up, and flags outliers, none of which a single pair of `elapsed()` calls does.
+cannot be elided — the concern `black_box` makes explicit. Note what the
+Idiomatic block is *not*: a harness. The hand-rolled `Instant` pair is a
+compile-able sketch of that shape. For anything you will act on, use the harness
+— libtest's `b.iter` as the book does, or the `criterion` crate in newer
+projects — which calibrates iterations, warms up, and flags outliers, none of
+which a single pair of `elapsed()` calls does.
 
 ## Related
 

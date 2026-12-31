@@ -7,7 +7,7 @@ updated: 2026-12-30
 # Prototype in Rust — absorbed into the language: `Clone` is the derived prototype, and what is left is a depth question
 
 > TL;DR: Prototype stops being a design decision the moment the compiler derives
-> it — `#[derive(Clone)]` gives every type a copy-me operation — so the
+> it — `#[derive(Clone)]` gives any struct a copy-me operation — so the
 > remaining Rust questions are what a clone shares (`Rc` clones shallow) and,
 > for trees, whether to copy-and-modify or rebuild, which the local sources
 > answer differently.
@@ -22,7 +22,7 @@ new objects by copying the prototype.[^1]
 ### Motivation
 
 Class hierarchies that exist only to instantiate a handful of configured
-varieties are repartitioning; instead keep a few fully-configured instances —
+varieties are avoidable; instead keep a few fully-configured instances —
 prototypes — register them, and hand out `clone()`s: clients add varieties at
 runtime without a line of subclassing, and copying an already-built object
 avoids repeating expensive initialization.[^1]
@@ -48,8 +48,9 @@ avoids repeating expensive initialization.[^1]
 
 Runtime-configurable object kinds, no creation vocabulary in the class graph,
 and per-subclass clone logic (subclassing `clone` to deep-copy internals). GoF
-flags the trap in the same breath: defining `Clone` correctly is the hard part —
-shallow copy silently aliases nested objects, deep copy silently costs.[^1]
+(Gang of Four) flags the trap in the same breath: defining `Clone` correctly is
+the hard part — shallow copy silently aliases nested objects, deep copy silently
+costs.[^1]
 
 ## The Rust rendering
 
@@ -96,9 +97,10 @@ fn main() {
 ```
 
 Two corners keep real GoF machinery alive. First, `Clone` is not object-safe —
-it returns `Self` — so copying through a trait object needs the pattern's own
-shape back: a `clone_box` hook on the trait, each impl forwarding to its
-concrete `Clone`.[^6] That is GoF's "polymorphic clone" diagram, drawn in `Box`:
+it cannot be called on a `dyn` trait object, because `clone` returns `Self` — so
+copying through one needs the pattern's own shape back: a `clone_box` hook on
+the trait, each impl forwarding to its concrete `Clone`.[^6] That is GoF's
+"polymorphic clone" diagram, drawn in `Box`:
 
 ```rust,warn
 trait Locus {
@@ -195,8 +197,8 @@ The pattern's creation-vocabulary half — runtime prototype registries, cloning
 by erased type, "specify kinds by instances instead of classes" — dissolves in a
 language where the compiler already knows every type: you clone concrete values,
 and generic code gets copying with the `Clone` bound, not with a registry.
-Configured-but-not-cloned construction goes through `Default` and struct-literal
-update instead. What no language feature eats is the *depth* question: whether
+Configured-but-not-cloned construction goes through `Default` and struct-update
+syntax instead. What no language feature eats is the *depth* question: whether
 `clone` copies or shares (with `Rc`/`Arc` internals) stays a design decision —
 see [[intern-shared-immutable-state-with-rc]] for choosing sharing on purpose.
 

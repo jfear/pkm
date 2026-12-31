@@ -15,15 +15,15 @@ updated: 2026-12-30
 
 Use when:
 
-- You are porting a GoF template-method sketch and reach for an abstract base
-  class: the Rust rendering is one trait whose template is a default method —
-  design-patterns-rust defines the pattern as "a default implementation of a
-  trait method that defines a skeleton of an algorithm, and other methods can be
-  redefined in concrete types".
-- The step *order* is fixed but some steps vary per type: DPBP ch7's
-  `ExpressionEvaluator::evaluate` default chains tokenize → validate → parse →
-  evaluate, leaving `parse` and `evaluate_parsed` as the required steps each
-  evaluator implements.
+- You are porting a Gang of Four (GoF) template-method sketch and reach for an
+  abstract base class: the Rust rendering is one trait whose template is a
+  default method — design-patterns-rust defines the pattern as "a default
+  implementation of a trait method that defines a skeleton of an algorithm, and
+  other methods can be redefined in concrete types".
+- The step *order* is fixed but some steps vary per type: Design Patterns and
+  Best Practices in Rust (DPBP) ch7's `ExpressionEvaluator::evaluate` default
+  chains tokenize → validate → parse → evaluate, leaving `parse` and
+  `evaluate_parsed` as the required steps each evaluator implements.
 - Some steps are optional extensions: give them a default body (empty, or a
   sensible string) and let impls override only the ones they care about.
 
@@ -124,11 +124,11 @@ fn main() {
 ```
 
 `render` is the algorithm: order fixed in one place, steps dispatched through
-`self`, so each impl changes the steps without touching the skeleton — the
-README's claim in executable form. `footer` is the hook: `Audit` never mentions
-it and gets the empty default, `Incident` overrides it. Note what neither impl
-can do: call the *replaced* default of any step from inside an override —
-dispatch has only one slot per method.
+`self`, so each impl changes the steps without touching the skeleton —
+design-patterns-rust's claim in executable form. `footer` is the hook: `Audit`
+never mentions it and gets the empty default, `Incident` overrides it. Note what
+neither impl can do: call the *replaced* default of any step from inside an
+override — dispatch has only one slot per method.
 
 ## Non-idiomatic
 
@@ -208,12 +208,12 @@ logic in steps *nobody overrides* rather than in copies.
 - [[render-strategy-as-trait-or-closure]] — the neighbor pattern: strategy swaps
   the whole algorithm, template method fixes the skeleton and varies steps
 - [[prefer-static-dispatch-trait-objects-when-open]] — DPBP ships
-  `Box<dyn ExpressionEvaluator>` at its factory; generic clients skip the vtable
-- [[keep-public-traits-object-safe]] — required for the erased `Box<dyn Trait>`
-  form of the evaluator factory
-- [[seal-traits-for-controlled-extension]] — sealing says outsiders may
-  implement the trait but not add their own skeleton elsewhere; template-method
-  traits often want the hooks internal
+  `Box<dyn ExpressionEvaluator>` at its factory; generic clients skip vtable
+  dispatch (the runtime method lookup a `dyn` trait object performs)
+- [[keep-public-traits-object-safe]] — required for the `Box<dyn Trait>` form of
+  the evaluator factory
+- [[seal-traits-for-controlled-extension]] — sealing closes the implementor set,
+  so it fits only when callers should not fill the steps
 
 ## Sources
 

@@ -8,7 +8,7 @@ updated: 2026-12-30
 
 > TL;DR: a `mod.rs` states a module's structure and nothing else — sub-module
 > declarations, then re-exports, "no other items"; every definition belongs in
-> the file of the module it names.
+> the file of the module that owns it.
 
 ## Use when / avoid when
 
