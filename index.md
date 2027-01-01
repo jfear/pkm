@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [moc]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Index — Map of Content
@@ -67,10 +67,27 @@ accumulating.
   and pushed events
 - Sources: [[openai-codex-app-server-architecture]], [[agent-client-protocol]]
 
+## Genome visualization (seedling)
+
+Seed of a new area: what a mature genome browser is made of, mined while
+designing a Rust viewer.
+
+- [[igv-desktop]] — IGV Desktop's architecture and domain data models, reviewed
+  at a pinned commit; the case this area grew from
+- [[genomic-coordinates-half-open-one-boundary]] — 0-based half-open convention;
+  1-based conversion is the intended parse edge, though IGV leaks it
+- [[whole-genome-view-kb-scaled-virtual-chromosome]] — "All" is a kb-measured
+  virtual chromosome; small contigs filtered out at load
+- [[zoom-keyed-tile-cache-not-pyramid]] — recompute per zoom, cache by
+  `(region, zoom, window-fn)`; pyramids come from file formats
+- [[interval-packing-is-layout-not-aggregation]] — packing arranges rows, it
+  merges nothing; collapsing is a separate mode
+
 ## Seedling areas
 
 No further area has earned its own MOC yet; promote one from `notes/` when it
-accumulates three or more related notes.
+accumulates three or more related notes (genome visualization above now has four
+graduated notes plus the source — a promotion candidate).
 
 ## How to navigate
 

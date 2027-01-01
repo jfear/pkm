@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [tooling, research]
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 # Rust GUI frameworks, 2026: pick for the render plane, not the widgets
@@ -55,6 +55,9 @@ updated: 2026-12-29
   daemon-pushed client
 - [[iced-elm-rust-gui]] — subscription-driven alternative with built-in async
 - [[tauri-rust-webview-framework]] — JS-ecosystem path and its IPC tax
+- [[igv-desktop]] — the workload this ranking was built for: a mature genome
+  browser's paint cycle (viewport-keyed reload, pull-based loading, deferred
+  repaint while data is in flight)
 
 ## References
 
