@@ -12,3 +12,4 @@ drafts-*.md
 # Tool state
 .qmd/
 .markdownlintcache
+.worktrees/
