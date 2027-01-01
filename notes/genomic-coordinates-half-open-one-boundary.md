@@ -64,9 +64,27 @@ interval-shaped application of parse, don't validate
 distinct types where both must cross a boundary
 ([[use-newtype-to-distinguish-same-shaped-values]]).
 
+## Geneious cross-check: two conventions, but typed
+
+Geneious Prime splits the difference differently — and arguably worse, though
+more honestly. It runs **two coordinate conventions by purpose**: residue
+indices are 0-based half-open, while annotation intervals are 1-based inclusive,
+and the public API ships the converter (`asInterval()` bridges "1-based
+inclusive max co-ordinates used by SequenceAnnotationInterval" into 0-based
+exclusive) rather than unifying the shape.[^5] Its intervals also carry
+semantics a per-base model lacks: zero-length between-bases ranges
+(`max == min - 1` — cut sites) and orientation-swapped `getFrom()/getTo()`
+(direction is per-interval). The lesson sharpens rather than weakens the claim
+above: if you must expose both shapes (GenBank-style cut sites make
+1-based-inclusive genuinely user-visible), make the **type** carry the
+convention and keep exactly one named conversion — which is what Geneious
+manages and IGV's five leaky edges do not.
+
 ## Related
 
 - [[igv-desktop]] — the source reviewed for this pattern
+- [[geneious-prime]] — the two-convention counterpoint: typed boundary, still
+  two conventions
 - [[whole-genome-view-kb-scaled-virtual-chromosome]] — the second unit change
   hiding in the same interval type: kb-scaled virtual-chromosome coordinates
 - [[parse-dont-validate-in-rust]] — the general idiom: reject/convert at the
@@ -101,3 +119,9 @@ distinct types where both must cross a boundary
     `feature/tribble/GFFCodec.java:198-207`, `variant/vcf/VCFVariant.java:371`,
     `alignment/SAMAlignment.java:130-132`, same commit,
     <https://github.com/igvteam/igv/blob/aa47fe9d5bcd1fb6d03b8f63b97ec7840e3f12cf/src/main/java/org/igv/feature/Range.java#L117>.
+
+[^5]: Geneious `SequenceAnnotationInterval` javadoc (`asInterval()`,
+    between-bases case, per-interval direction) and `SequenceGapInformation`
+    javadoc ("indices used in this class are 0-based"), Geneious Public API
+    2027.0.1,
+    <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/documents/sequence/SequenceAnnotationInterval.html>.
