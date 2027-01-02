@@ -27,14 +27,16 @@ updated: 2027-01-02
                                       store is source of truth
 ```
 
-IGV never copies data: the BAM index *is* the access architecture — precomputed
-indices and on-demand loading at the visible resolution are the 2011 paper's own
-claim.[^1] It can open a 100 GB remote BAM in seconds and has no editing story
-at all. Geneious converts everything at import — its SAM importer ships htsjdk
-3.0.5 and turns BAM into a `SequenceAlignmentDocument` per reference with
-qualities as graph objects — and afterwards the file format is dead to the
-application; scale is then handled inside the model (`SequenceListOnDisk` lazy
-row lists, ingest-time `SequenceListSummary` aggregates).[^2]
+IGV never copies the source: indexed files are read on demand, tile by tile and
+zoom by zoom (the BAM index is the access architecture — see [[igv-desktop]]),
+and the 2011 correspondence's framing is tools able to "scale to very large data
+sets".[^1] Remote BAMs are range-read rather than imported, and there is no
+editing story at all. Geneious converts everything at import — its SAM importer
+ships htsjdk 3.0.5 and turns BAM into a `SequenceAlignmentDocument` per
+reference with qualities as graph objects — and afterwards the file format is
+dead to the application; scale is then handled inside the model
+(`SequenceListOnDisk` lazy row lists, ingest-time `SequenceListSummary`
+aggregates).[^2]
 
 ## What each choice buys and forfeits
 
@@ -85,8 +87,10 @@ normalized to one representation).
 ## References
 
 [^1]: Robinson et al., "Integrative Genomics Viewer", *Nature Biotechnology* 29,
-    24–26 (2011), <http://www.nature.com/nbt/journal/v29/n1/abs/nbt.1754.html>;
-    see also [[igv-desktop]].
+    24–26 (2011) (the correspondence's accessible text calls for tools able to
+    "scale to very large data sets"),
+    <http://www.nature.com/nbt/journal/v29/n1/abs/nbt.1754.html>; index and
+    on-demand access details from [[igv-desktop]].
 
 [^2]: Geneious SDK devkit for Geneious Prime 2027: `SamImporterPlugin` bundles
     `htsjdk-3.0.5.jar` (+ `ngs-java` for SRA); `SequenceListOnDisk` ("loaded

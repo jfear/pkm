@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [research]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Whole-genome view is a kb-scaled virtual chromosome
@@ -86,10 +86,6 @@ flag for the storage strategy — neither smuggled through the position integer.
   types, not a sentinel string
 - [[use-newtype-to-distinguish-same-shaped-values]] — kb vs bp is the textbook
   same-shaped-units bug; split them by type
-- [[validate-newtypes-at-construction]] — enforce the coordinate-space invariant
-  in the constructor
-- [[parse-dont-validate-in-rust]] — filter the keep-set once at load instead of
-  re-validating per frame
 
 ## References
 

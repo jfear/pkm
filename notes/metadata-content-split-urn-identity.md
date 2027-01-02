@@ -28,12 +28,13 @@ updated: 2027-01-02
 ```
 
 The wrapper javadoc makes the discipline concrete: metadata accessors are free;
-`getDocument()` "loads the entire document from disk into memory and can be
-time-consuming"; content is held by `SoftReference` (the GC can reclaim it, the
-wrapper reloads); a memory pre-flight hook (`getSizeRequiredToLoadIntoMemory`)
-lets the app refuse rather than thrash.[^1] Identity is a URN per document,
-"persistent, location-independent", and is the primary key of every database —
-move a document between folders/servers and references keep working; aliases
+calling `getDocument()` "will cause the entire document to be loaded from disk
+into memory if it is not already loaded. This can be very time-consuming";
+content is held by `SoftReference` (the GC can reclaim it, the wrapper reloads);
+a memory pre-flight hook (`getSizeRequiredToLoadIntoMemory`) lets the app refuse
+rather than thrash.[^1] Identity is a URN per document, "persistent,
+location-independent", and is the primary key of every database — move a
+document between folders/servers and references keep working; aliases
 (`AliasDocument`) are URN-following symlinks the UI resolves while operations
 always act on the original.[^2]
 
@@ -52,8 +53,8 @@ Two mechanisms pay for the split:
 And querying gets the payoff: because fields live on the wrapper, "search a
 million documents" and "filter by sample" never touch content — Geneious's
 Lucene-indexed field queries run entirely against metadata,[^5] the opposite of
-IGV, where there is no metadata layer and sample filtering walks visible tracks
-in the render path ([[igv-desktop]] samples).
+IGV, where there is no metadata layer and sample filtering is a
+presentation-layer pass in the UI ([[igv-desktop]] samples).
 
 ## Rust rendering
 
@@ -87,8 +88,8 @@ bump.
     Public API 2027.0.1,
     <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/documents/AnnotatedPluginDocument.html>.
 
-[^2]: `URN` javadoc ("persistent, location-independent resource identifier") and
-    `AliasDocument` javadoc (originals always passed to viewers/operations),
+[^2]: `URN` javadoc ("persistent, location-independent, resource identifiers")
+    and `AliasDocument` javadoc (originals always passed to viewers/operations),
     <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/documents/URN.html>.
 
 [^3]: `SummaryDocument` javadoc (Download-button placeholder;
@@ -100,7 +101,7 @@ bump.
     <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/databaseservice/WritableDatabaseService.html>.
 
 [^5]: `DocumentField` javadoc; local repository Lucene index and per-document
-    `<id>.xml` files evidenced in `LocalDatabasePlugin.jar` constant pool
+    XML files (`.xml`) evidenced in `LocalDatabasePlugin.jar` constant pool
     (`FSDirectory`, `IndexWriter`, `data.index`, `commit.lock`), Geneious SDK
     devkit for Geneious Prime 2027,
     <https://assets.geneious.com/developer/geneious-devkit.zip>.

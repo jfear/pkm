@@ -29,7 +29,7 @@ instruments.[^2]
   | Forward/Forward (Solid)               | `+ , −`                        | order may swap → signs swap        |
   | Forward/Reverse (Illumina short-read) | `+ , +`                        | left read `+`, right read `−`      |
   | Reverse/Forward (Illumina long-read)  | `− , −`                        | left `+`, right `−` after negation |
-  | Reverse/Reverse (454/NCBI)            | `− , +`                        | as given                           |
+  | Reverse/Reverse (454/NCBI)            | `− , +`                        | order swaps → left `+`, right `−`  |
 
 The normalization rule, verbatim: "no matter what the sequencing technology
 used, when reads are correctly orientated in the alignment, the left-hand read
@@ -67,6 +67,8 @@ by design (`getEnd()` throws), Geneious's mate has no object at all.
 - [[igv-desktop]] — mate-as-position-only, the weaker form of the same rule
 - [[store-ungapped-derive-gapped-views]] — the sibling Geneious trick; both
   exist to make read rows cheap views over shared truth
+- [[interval-packing-is-layout-not-aggregation]] — the row layout whose
+  none/nearby/all variants consume this signed distance for mate linking
 - [[parse-dont-validate-in-rust]] — parse library conventions into the sign at
   import; downstream code never sees FF/RF/RR
 

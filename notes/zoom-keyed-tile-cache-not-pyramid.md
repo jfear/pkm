@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [research, software-architecture]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Zoomed-out views: recompute zoom-keyed tiles, don't build a pyramid
@@ -75,21 +75,19 @@ Geneious Prime needs no zoom-keyed tiles, because it has no streaming regime:
 the source format is decoded once at import and every scale reads the same
 in-model rows (`SequenceListOnDisk` lazy row lists). Its multi-resolution need —
 millions-of-reads contigs — is answered at the opposite end of the lifecycle: a
-**fixed summary set precomputed during ingest** and XML-inlined into the
-document (`SequenceListSummary`: coverage with a *declared* approximation — ask
-for residues 70–90, may answer 64–96, i.e. 2^k buckets — plus per-column
-pairwise similarity, %GC, distributions).[^7] Same underlying principle as this
-note, opposite mechanism, and the API is honest about approximation either way:
-**recompute lazily where access is random and the source is remote; precompute
-once where the write is one-shot**. Which spine you're on is decided by
-[[ingest-vs-stream-genome-data]], not by taste.
+**fixed summary set precomputed during ingest** and serialized with the document
+(`SequenceListSummary`: coverage with a *declared* approximation — ask for
+residues 70–90, may answer 64–96; power-of-two buckets are my inference — plus
+per-column pairwise similarity, %GC, distributions).[^7] Same underlying
+principle as this note, opposite mechanism, and the API is honest about
+approximation either way: **recompute lazily where access is random and the
+source is remote; precompute once where the write is one-shot**. Which spine
+you're on is decided by [[ingest-vs-stream-genome-data]], not by taste.
 
 ## Related
 
 - [[igv-desktop]] — the source reviewed for this pattern
 - [[geneious-prime]] — the ingest-spine complement: precompute-once summaries
-- [[ingest-vs-stream-genome-data]] — the decision that picks which of the two
-  summary strategies you owe the user
 - [[whole-genome-view-kb-scaled-virtual-chromosome]] — whole-genome mode is just
   zoom 0 of this same pipeline, in kb units
 - [[interval-packing-is-layout-not-aggregation]] — the feature-track analogue at
@@ -97,8 +95,6 @@ once where the write is one-shot**. Which spine you're on is decided by
 - [[avoid-global-mutable-state]] — IGV mixes global singletons/static caches
   with per-instance tile caches; this pattern needs only per-instance ownership,
   which Rust makes structural
-- [[rust-gui-framework-tradeoffs]] — the render-plane workload this pull-based
-  caching feeds
 - [[prefer-enum-state-machines-over-state-objects]] —
   `Resource<T> { Loading, Ready(T) }` as the view-model cell
 
@@ -136,7 +132,7 @@ once where the write is one-shot**. Which spine you're on is decided by
     <https://github.com/igvteam/igv/blob/aa47fe9d5bcd1fb6d03b8f63b97ec7840e3f12cf/src/main/java/org/igv/alignment/AlignmentDataManager.java#L45>.
 
 [^7]: Geneious `SequenceListSummary` javadoc (ingest-time build, disk-backed
-    during construction, XML-inlined; coverage approximation example "residues
-    70 through 90 … range 64 to 96") and `SequenceListOnDisk` javadoc, Geneious
-    Public API 2027.0.1,
+    during construction, `XMLSerializable`; coverage approximation example
+    "residues 70 through 90 … range 64 to 96") and `SequenceListOnDisk` javadoc,
+    Geneious Public API 2027.0.1,
     <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/documents/sequence/SequenceListSummary.html>.

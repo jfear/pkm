@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [research]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Genomic coordinates: one 0-based half-open convention, many 1-based parse edges

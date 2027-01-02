@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [moc]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Index — Map of Content
@@ -75,8 +75,9 @@ designing a Rust viewer. Two reviewed products, opposite spines:
 
 - [[igv-desktop]] — IGV Desktop's architecture and domain data models, reviewed
   at a pinned commit; the streaming spine; the case this area grew from
-- [[geneious-prime]] — Geneious Prime SDK review: a true plugin microkernel with
-  the whole product on the public API; the ingest spine
+- [[geneious-prime]] — Geneious Prime SDK review: a plugin microkernel — the
+  product ships as ~111 plugins over its plugin API (first-party plugins also
+  link internal jars); the ingest spine
 - [[store-ungapped-derive-gapped-views]] — store sequences ungapped, gapped rows
   are live views over a gap map (Geneious's signature move)
 - [[mate-as-signed-expected-distance]] — pairing as one signed number per read;

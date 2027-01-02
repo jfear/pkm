@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [research, software-architecture]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Interval packing is layout, not aggregation
@@ -63,11 +63,12 @@ See [[zoom-keyed-tile-cache-not-pyramid]].
 Geneious Prime's contig/alignment row assignment, `AlignmentLayout`, is the same
 algorithm discovered twice: "Each sequence is assigned to a row number such that
 all the sequences in a row do not overlap", with three stock variants that only
-change whether mates get linked into the same row (none / nearby / all) — and
-nothing about it merges, dedupes, or summarizes.[^4] The variant knob being
-*mate-linking rather than collapsing* is telling: collapsing remains a separate
-display concern there too. Two teams, two decades, same invariant: packing
-arranges, aggregation informs.
+change whether mates get linked into the same row (none / nearby / all — the
+signed mate distance is what those variants consume, see
+[[mate-as-signed-expected-distance]]) — and nothing about it merges, dedupes, or
+summarizes.[^4] The variant knob being *mate-linking rather than collapsing* is
+telling: collapsing remains a separate display concern there too. Two teams, two
+products, same invariant: packing arranges, aggregation informs.
 
 ## Related
 

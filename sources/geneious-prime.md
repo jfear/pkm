@@ -8,14 +8,15 @@ updated: 2027-01-02
 
 > TL;DR: Geneious Prime is a closed-source app whose entire product surface —
 > sequence viewer, local database, assemblers, importers — is a set of ~111
-> plugins over one public API (1,341 classes); its data model inverts IGV's at
-> the ingest boundary (**documents are ingested and edited, not streamed**) and
-> independently reinvents the same representation truths: packing is layout,
-> aggregation is declared, and the gap model is its one genuinely novel move —
-> store every sequence ungapped, keep gaps as a cheap transform, and let gapped
-> rows be live views over ungapped originals.
+> plugins over its plugin API (1,341 classes; first-party plugins also link
+> internal shared jars); its data model inverts IGV's at the ingest boundary
+> (**documents are ingested and edited, not streamed**) and independently
+> reinvents the same representation truths: packing is layout, aggregation is
+> declared, and the gap model is its one genuinely novel move — store every
+> sequence ungapped, keep gaps as a cheap transform, and let gapped rows be live
+> views over ungapped originals.
 
-- Author: Biomerics (Geneious team; GitHub org `biomatters`)
+- Author: Biomatters (Geneious team; GitHub org `biomatters`)
 - Kind: repo (Plugin Development Kit: closed-source app runtime + public plugin
   API + devkit docs)
 - Canonical URL: <https://geneious.com/api-developers>; devkit
@@ -37,19 +38,25 @@ obfuscation allows; anything beyond that is flagged.
 
 ### Architecture
 
-**One API, everything else plugins.** The devkit bundles a full runtime: the
-kernel (`iSeek.jar`, ~1,890 classes — the product's 1990s name survives) is
+**One plugin API, everything else plugins.** The devkit bundles a full runtime:
+the kernel (`iSeek.jar`, ~1,890 classes — the product's 1990s name survives) is
 bootstrap, plugin manager, the central document table, licensing, and CLI; the
-API jars are `GeneiousPublicAPI.jar` plus the open-source ancestors re-exported
-as platform: **jebl** (Java Evolutionary Biology Library — Geneious's academic
-ancestor, by the same founders) and `org.virion.jam` (its Swing kit), plus
-jdom.[^1] All 111 bundled plugins — including the real sequence viewer
-(`SequenceViewerPlugin.jar`, 1,286 classes), the local database, and the
-htsjdk-based SAM importer — compile against only those three, and the README
-says the quiet part out loud: the shipped application's own features are
-"implemented through" this API.[^2] Dependency arrows are strictly inward to the
-API; no plugin depends on another plugin's internals. IGV's package tangle
-(`track→ui`, `alignment→ui`) has no counterpart here.[^3]
+documented plugin-development classpath is `GeneiousPublicAPI.jar` plus
+`jebl.jar` (which bundles the open-source ancestors **jebl**, the Java
+Evolutionary Biology Library — Geneious's academic ancestor, by the same
+founders — and `org.virion.jam`, its Swing kit) and `jdom.jar`.[^1] The README
+says the quiet part out loud: "many parts of the standard Geneious application,
+such as the sequence viewer and local database service, are implemented through"
+this API.[^2] First-party plugins are not restricted to that classpath, though:
+75 of the 111 bundled plugin directories also reference internal classes in
+`lib/common.jar` (69) or `lib/PrivateAPI.jar` (31) — including the sequence
+viewer (`SequenceViewerPlugin.jar`, 1,285 classes), the local database, and the
+htsjdk-based SAM importer — and `CloudPlugin` references a class in another
+plugin's jar (`AlignmentPlugin`'s `AssemblyReportDocumentHtmlExporter`).
+Dependency arrows still point inward to the platform (no public-API → plugin
+edge); the public API is the external contract, while first-party plugins are
+privileged insiders. IGV's package tangle (`track→ui`, `alignment→ui`) has no
+counterpart here.[^3]
 
 **Registration is manual by design.** A plugin is one `GeneiousPlugin` subclass
 named in a two-key `plugin.properties`, distributed as `.gplugin`; extensions
@@ -193,32 +200,37 @@ into `ImmutableSequence`s; when rows may have gaps, they are **sorted by
 leading-gap count** for fast column access); an `AlignmentData` bundle = on-disk
 rows + `EndGapsManager` + `PairedReadManager` + 3 layouts.[^24]
 `SequenceListSummary` is computed once during import (disk-backed while
-building, then XML-inlined in the document): coverage with **declared
-approximation** (ask 70–90, may answer 64–96 — 2^k buckets), coverage
-mean/max/stddev, columns-with-gaps BitSet, per-column pairwise similarity
-(identical vs potential pairs), char frequency, %GC, length/quality
-distributions, annotation counts, multi-location mapping flag.[^25] There are no
-zoom-keyed tiles because there is no zoom-dependent aggregation regime — rows
-are rows at every scale. Contrast [[zoom-keyed-tile-cache-not-pyramid]] and
-[[ingest-vs-stream-genome-data]].
+building, then serialized via `XMLSerializable`): coverage with **declared
+approximation** (ask 70–90, may answer 64–96 — power-of-two buckets are my
+inference), coverage mean/max/stddev, columns-with-gaps BitSet, per-column
+pairwise similarity (identical vs non-identical pairs), char frequency, %GC,
+length/quality distributions, annotation counts, multi-location mapping
+flag.[^25] There are no zoom-keyed tiles because there is no zoom-dependent
+aggregation regime — rows are rows at every scale. Contrast
+[[zoom-keyed-tile-cache-not-pyramid]] and [[ingest-vs-stream-genome-data]].
 
 **Annotations are one flat record; variants are annotations.**
 `SequenceAnnotation` = name + **string** type + qualifier key-values +
-intervals; ~70 well-known type constants, open vocabulary, grouping by type
+intervals; 80 well-known type constants, open vocabulary, grouping by type
 (`SequenceAnnotationGroup`: EDITING_HISTORY, PRIMER, STRUCTURE) or by qualifier
 (`KEY_ANNOTATION_GROUP`); trims and editing history are annotations too.[^26]
-The public API has **no Variant/Allele/Genotype types**: the bundled VCF
-importer writes annotations with intervals and qualifiers onto `SequenceTrack`s
-(constant-pool evidence: `VcfDocumentImporter` references exactly
-`SequenceAnnotation{,Interval, Qualifier}` + `SequenceTrack`).[^27] Genotypes
-are qualifier payloads. IGV builds a typed variant object model; Geneious
-normalizes everything into one attribute-bag record.
+The public API has **no Variant/Allele/Genotype types**: the bundled VCF plugin
+parses records into `SequenceAnnotation`s with intervals and qualifiers and
+writes them through the shared annotation-importer framework, which attaches
+them via `SequenceTrack`s (constant-pool evidence: `VcfParser` references
+`SequenceAnnotation{,Interval,Qualifier}`; the `lib/common.jar`
+`fileimportexport/annotationimporter` classes reference both
+`SequenceAnnotation` and `SequenceTrack`; `VcfDocumentExporter` references
+`SequenceTrack`).[^27] The plugin's own `VcfParser$Variant` is a private parsing
+helper, not a public model type. Genotypes are qualifier payloads. IGV builds a
+typed variant object model; Geneious normalizes everything into one
+attribute-bag record.
 
 **Qualities and traces are separate optional axes.** `NucleotideGraph`:
 per-residue Phred-like quality *and/or* raw 4-channel trace values with a
 monotonic base-call→trace-position mapping ("a base isn't called at every
 position"); capability added by interface mixin
-(`NucleotideGraphSequence Document`), FASTQ being the quality-only degenerate
+(`NucleotideGraphSequenceDocument`), FASTQ being the quality-only degenerate
 case (`CompactQualityOnlyGraph`).[^28] No IGV analogue — IGV reads qualities,
 never traces.
 
@@ -226,8 +238,10 @@ never traces.
 document **fields** (`DocumentField` + typed `Constraint` family — date/
 string/numeric comparisons — over `AnnotatedPluginDocument`, Lucene-indexed by
 the local repo); filtering is a query executed by the database service, the
-opposite of IGV's `SampleFilter.evaluate()` walking visible tracks in the
-UI.[^29] See [[metadata-content-split-urn-identity]].
+opposite of IGV's presentation-layer `SampleFilter` (it walks all tracks,
+setting visibility; the live path is `evaluateSamples()`, `evaluate()` itself
+uncalled at this commit — [[igv-desktop]] samples).[^29] See
+[[metadata-content-split-urn-identity]].
 
 ### My take (my claims, linked to my notes)
 
@@ -262,47 +276,51 @@ variable: *does the user edit the data or only observe it* — see
 **Representation truths that replicate across codebases** (the point of this
 review): packing is layout and never aggregation (Geneious: `AlignmentLayout`,
 corroborated); aggregate summaries must declare their semantics and their
-approximation (Geneious inlines a fixed summary set at ingest *with* a
-documented 2^k slop, where IGV keys tiles by window function
-[[zoom-keyed-tile-cache-not-pyramid]]); coordinates want one internal shape —
-Geneious instead *types* the two shapes it has (0-based residues vs 1-based
-inclusive intervals) and ships the converter, which is better than IGV's
+approximation (Geneious serializes a fixed summary set at ingest with a declared
+range widening — ask 70–90, may answer 64–96 — where IGV keys tiles by window
+function [[zoom-keyed-tile-cache-not-pyramid]]); coordinates want one internal
+shape — Geneious instead *types* the two shapes it has (0-based residues vs
+1-based inclusive intervals) and ships the converter, which is better than IGV's
 leaky-single-convention but still two conventions
-([[genomic-coordinates-half-open-one-boundary]]); no `-1` sentinels anywhere
-public (optionality is absent interfaces/annotations, unlike IGV's
-`AbstractFeature.start = -1`).
+([[genomic-coordinates-half-open-one-boundary]]); optionality is often encoded
+by absent interfaces/annotations rather than sentinels, though not universally —
+`getMateIndex` returns `-1` for "no mate" — so Geneious does not abolish IGV's
+`AbstractFeature.start = -1` anti-pattern ([[igv-desktop]]).
 
 **Fresh patterns, graduated:** [[store-ungapped-derive-gapped-views]] (the gap
 model — Geneious's most transferable idea, portable even into an IGV-style
 streaming viewer), [[mate-as-signed-expected-distance]] (kills the mate object;
 subsumes IGV's mate-as-position-only),
-[[open-string-vocabulary-annotation-types]] (20 years of never releasing for a
-new feature type), [[metadata-content-split-urn-identity]] (identity decoupled
-from storage and content), [[ingest-vs-stream-genome-data]] (the spine choice
-both products embody). Remaining unknowns are kernel-internal: undo strategy,
-deep-zoom paint path, session restore — obfuscated or outside the public API;
-the review passes state them as open rather than guessing.
+[[open-string-vocabulary-annotation-types]] (an open type vocabulary that
+accretes constants instead of forcing a type-list release),
+[[metadata-content-split-urn-identity]] (identity decoupled from storage and
+content), [[ingest-vs-stream-genome-data]] (the spine choice both products
+embody). Remaining unknowns are kernel-internal: undo strategy, deep-zoom paint
+path, session restore — obfuscated or outside the public API; the review passes
+state them as open rather than guessing.
 
 ## References
 
 [^1]: Geneious Plugin Development Kit, bundled runtime: `iSeek.jar` class
     listing (`com/biomatters/iseek/{application,plugin,doctable,...}`),
     `lib/jebl.jar` (`jebl/**`, `org/virion/jam/**`), `lib/common.jar`;
-    `setup.html` restricts plugin compilation to `GeneiousPublicAPI.jar`,
-    `jebl.jar`, `jdom.jar`, devkit for Geneious Prime 2027 (branch
-    `release/2027_0`),
+    `setup.html` documents the plugin-development classpath as
+    `GeneiousPublicAPI.jar`, `jebl.jar`, `jdom.jar`, devkit for Geneious Prime
+    2027 (branch `release/2027_0`),
     <https://assets.geneious.com/developer/geneious-devkit.zip>.
 
 [^2]: `READ_ME_FIRST.html`, Plugin Development Kit ("many parts of the standard
     Geneious application, such as the sequence viewer and local database
     service, are implemented through" the public API), same devkit;
-    `SequenceViewerPlugin.jar` contents (1,286 classes incl.
+    `SequenceViewerPlugin.jar` contents (1,285 classes incl.
     `SequenceViewerPanel`, `SequenceCanvas`, `rendering/SequenceViewerPainter`).
 
 [^3]: Devkit jar bytecode constant-pool inspection (class references only, no
     decompilation): bundled-plugin jars reference `publicapi`/`jebl`/`virion`/
-    `jdom` and third-party libs, not sibling plugins' classes; contrast the IGV
-    import-edge counts in [[igv-desktop]].
+    `jdom` and third-party libs; 75/111 plugin directories also reference
+    internal `lib/common.jar` (69) or `lib/PrivateAPI.jar` (31); `CloudPlugin`
+    references `AlignmentPlugin`'s `AssemblyReportDocumentHtmlExporter`;
+    contrast the IGV import-edge counts in [[igv-desktop]].
 
 [^4]: `GeneiousPlugin` javadoc,
     <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/plugin/GeneiousPlugin.html>;
@@ -346,9 +364,9 @@ the review passes state them as open rather than guessing.
     (`LocalDatabaseService extends WritableDatabaseService`,
     `DirectoryRepositorySearchIndex`, `LuceneQuery`) and constant-pool strings
     (`FSDirectory`, `IndexWriter`, `data.index`, `files.index`, `commit.lock`,
-    `<id>.xml`, "Will wipe index and rebuild"); `lib/lucene-core-2.9.3.jar`
-    bundled. (A developer handle survives verbatim in one shipped user-facing
-    repository error string; genericized here.)
+    "Will wipe index and rebuild"); `lib/lucene-core-2.9.3.jar` bundled. (A
+    developer handle survives verbatim in one shipped user-facing repository
+    error string; genericized here.)
 
 [^12]: `SequenceViewerPlugin.jar` structure:
     `SequenceCanvas.paint(Graphics, Rectangle, SequenceViewerPainter.PaintParameters.Region)`,
@@ -407,16 +425,21 @@ the review passes state them as open rather than guessing.
     `SequenceListOnDisk.Builder` javadoc (two-pass name compression; leading-gap
     sort; `shouldCreateContigOnDisk`).
 
-[^25]: `SequenceListSummary` javadoc (build-phase disk backing; coverage
-    approximation example "residues 70 through 90 … range 64 to 96"; metric
-    list) and `SequenceListSummary.Coverage`/`.PairwiseSimilarity`.
+[^25]: `SequenceListSummary` javadoc (build-phase disk backing;
+    `XMLSerializable`; coverage approximation example "residues 70 through 90 …
+    range 64 to 96"; metric list) and
+    `SequenceListSummary.Coverage`/`.PairwiseSimilarity`.
 
 [^26]: `SequenceAnnotation` javadoc (GenBank "features"; type constants; group
     keys), `SequenceAnnotationQualifier`, `SequenceAnnotationGroup` javadocs.
 
-[^27]: `VcfImportPlugin.jar` constant-pool references: `SequenceAnnotation`,
-    `SequenceAnnotationInterval`, `SequenceAnnotationQualifier`, `SequenceTrack`
-    (no Variant/Genotype classes exist in the public API; grep of the API jar).
+[^27]: `VcfImportPlugin.jar` constant-pool references: `VcfParser` →
+    `SequenceAnnotation`, `SequenceAnnotationInterval`,
+    `SequenceAnnotationQualifier`; `lib/common.jar`
+    `fileimportexport/annotationimporter/*` → `SequenceAnnotation`,
+    `SequenceTrack`; `VcfDocumentExporter`/`VcfExportOptions` → `SequenceTrack`
+    (no Variant/Genotype classes exist in the public API; grep of the API jar;
+    `VcfParser$Variant` is a private parser helper).
 
 [^28]: `NucleotideGraph` javadoc (quality vs chromatogram axes; state numbers
     0=A,1=C,2=G,3=T; monotone `getChromatogramPositionForResidue`),

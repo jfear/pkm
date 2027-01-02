@@ -86,6 +86,8 @@ types because the alphabets genuinely differ).
   originals hang off
 - [[snapshot-attach-not-event-replay]] — derive views from state; heal by
   re-derive, not by dual-write
+- [[observer-in-rust]] — two-way propagation listeners are Observer; Rust
+  refuses that aliasing shape, hence the owning-document rendering
 
 ## References
 
