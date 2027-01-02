@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [research]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Whole-genome view is a kb-scaled virtual chromosome
@@ -59,19 +59,33 @@ space part of the type: a `CoordinateSpace { Chromosome, WholeGenome }` enum or
 a distinct `WgPosition(u32 /* kb */)` newtype next to `Position(u32 /* bp */)`,
 so mixing them is a compile error ([[newtype-in-rust]]).
 
+## Geneious cross-check: the no-whole-genome answer
+
+Geneious Prime has **no whole-genome scale at all** — no virtual chromosome, no
+second unit. Its answer to "this sequence is genome-sized" is a threshold on a
+single sequence: `GENOME_SEQUENCE_THRESHOLD = 100_000`, above which "sequences …
+are serialized differently and have a different set of defaults/preferences in
+the sequence view" (the javadoc's own justification: "A String representation of
+human chr1 requires 500 MB").[^7] The two designs are answering different
+products: IGV compares loci across chromosomes (needs the concatenation scale,
+and with it the kb-unit hazard); Geneious works *within* sequences (needs a
+memory-strategy switch, and nothing else). If a Rust tool needs both, keep them
+orthogonal: a `CoordinateSpace` type for the comparison scale, and a size-class
+flag for the storage strategy — neither smuggled through the position integer.
+
 ## Related
 
 - [[igv-desktop]] — the source reviewed for this pattern
+- [[geneious-prime]] — the counterpoint: no WGV scale, a per-sequence size
+  threshold instead
+- [[ingest-vs-stream-genome-data]] — why the two products answer "genome scale"
+  so differently
 - [[genomic-coordinates-half-open-one-boundary]] — the other unit convention
   pinned to one boundary in the same interval type
 - [[newtype-in-rust]] — the rendering: kb-scaled vs bp positions as distinct
   types, not a sentinel string
 - [[use-newtype-to-distinguish-same-shaped-values]] — kb vs bp is the textbook
   same-shaped-units bug; split them by type
-- [[validate-newtypes-at-construction]] — enforce the coordinate-space invariant
-  in the constructor
-- [[parse-dont-validate-in-rust]] — filter the keep-set once at load instead of
-  re-validating per frame
 
 ## References
 
@@ -100,3 +114,8 @@ so mixing them is a compile error ([[newtype-in-rust]]).
 [^6]: `feature/genome/Genome.java:526`
     (`int bp = (int) (genomeKBP - cumOffset) * 1000;`), same commit,
     <https://github.com/igvteam/igv/blob/aa47fe9d5bcd1fb6d03b8f63b97ec7840e3f12cf/src/main/java/org/igv/feature/genome/Genome.java#L526>.
+
+[^7]: Geneious `SequenceDocument` javadoc (`GENOME_SEQUENCE_THRESHOLD`,
+    serialization/view-default switch, chr1-500 MB quote), Geneious Public API
+    2027.0.1,
+    <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/documents/sequence/SequenceDocument.html>.

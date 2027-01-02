@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [research, software-architecture]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Interval packing is layout, not aggregation
@@ -58,9 +58,22 @@ zoom-keyed summary-tile pipeline is the numeric-track analogue and shows what an
 honest aggregation looks like: named semantics, cache-keyed by semantics.[^3]
 See [[zoom-keyed-tile-cache-not-pyramid]].
 
+## Geneious cross-check: an independent codebase agrees
+
+Geneious Prime's contig/alignment row assignment, `AlignmentLayout`, is the same
+algorithm discovered twice: "Each sequence is assigned to a row number such that
+all the sequences in a row do not overlap", with three stock variants that only
+change whether mates get linked into the same row (none / nearby / all — the
+signed mate distance is what those variants consume, see
+[[mate-as-signed-expected-distance]]) — and nothing about it merges, dedupes, or
+summarizes.[^4] The variant knob being *mate-linking rather than collapsing* is
+telling: collapsing remains a separate display concern there too. Two teams, two
+products, same invariant: packing arranges, aggregation informs.
+
 ## Related
 
 - [[igv-desktop]] — the source reviewed for this pattern
+- [[geneious-prime]] — independent corroboration via `AlignmentLayout`
 - [[zoom-keyed-tile-cache-not-pyramid]] — what real aggregation looks like for
   numeric tracks, by contrast
 - [[genomic-coordinates-half-open-one-boundary]] — the interval type packing
@@ -83,3 +96,9 @@ See [[zoom-keyed-tile-cache-not-pyramid]].
 
 [^3]: `data/AbstractDataSource.java:21-32,168-172`, same commit,
     <https://github.com/igvteam/igv/blob/aa47fe9d5bcd1fb6d03b8f63b97ec7840e3f12cf/src/main/java/org/igv/data/AbstractDataSource.java#L168>.
+
+[^4]: Geneious `AlignmentLayout` javadoc (row assignment quote; mate-linking
+    variants; streaming with bounded column cache) and
+    `SequenceListOnDisk.AlignmentData` javadoc (the three stock layouts),
+    Geneious Public API 2027.0.1,
+    <https://assets.geneious.com/developer/geneious/javadoc/latest/com/biomatters/geneious/publicapi/documents/sequence/AlignmentLayout.html>.

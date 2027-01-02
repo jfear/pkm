@@ -1,7 +1,7 @@
 ---
 status: growing
 tags: [moc]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Index — Map of Content
@@ -70,10 +70,22 @@ accumulating.
 ## Genome visualization (seedling)
 
 Seed of a new area: what a mature genome browser is made of, mined while
-designing a Rust viewer.
+designing a Rust viewer. Two reviewed products, opposite spines:
+[[ingest-vs-stream-genome-data]] is the fork between them.
 
 - [[igv-desktop]] — IGV Desktop's architecture and domain data models, reviewed
-  at a pinned commit; the case this area grew from
+  at a pinned commit; the streaming spine; the case this area grew from
+- [[geneious-prime]] — Geneious Prime SDK review: a plugin microkernel — the
+  product ships as ~111 plugins over its plugin API (first-party plugins also
+  link internal jars); the ingest spine
+- [[store-ungapped-derive-gapped-views]] — store sequences ungapped, gapped rows
+  are live views over a gap map (Geneious's signature move)
+- [[mate-as-signed-expected-distance]] — pairing as one signed number per read;
+  no mate object, no library-orientation code
+- [[metadata-content-split-urn-identity]] — URN identity, indexed metadata
+  wrapper, lazy content; GC by reachability
+- [[open-string-vocabulary-annotation-types]] — annotation types as open strings
+  with curated constants; vocabularies outgrow enums
 - [[genomic-coordinates-half-open-one-boundary]] — 0-based half-open convention;
   1-based conversion is the intended parse edge, though IGV leaks it
 - [[whole-genome-view-kb-scaled-virtual-chromosome]] — "All" is a kb-measured
@@ -86,8 +98,9 @@ designing a Rust viewer.
 ## Seedling areas
 
 No further area has earned its own MOC yet; promote one from `notes/` when it
-accumulates three or more related notes (genome visualization above now has four
-graduated notes plus the source — a promotion candidate).
+accumulates three or more related notes (genome visualization above now has nine
+graduated notes plus two sources — well past the promotion threshold, but the
+owner hasn't promoted it yet).
 
 ## How to navigate
 
